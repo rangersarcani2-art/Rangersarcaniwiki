@@ -19,10 +19,17 @@
             --accent: #55cfff;
             --text: #e0efff;
             --muted: #92adc4;
+            --success: #8fe4ba;
+            --danger: #ff8585;
+            --gold: #e4c078;
         }
 
         * {
             box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         body {
@@ -34,11 +41,7 @@
             isolation: isolate;
         }
 
-        [hidden] {
-            display: none !important;
-        }
-
-        button, input {
+        button, input, select {
             font: inherit;
         }
 
@@ -76,7 +79,7 @@
         }
 
         .admin-status {
-            color: #8fe4ba;
+            color: var(--success);
             font-size: 13px;
         }
 
@@ -139,7 +142,7 @@
         }
 
         .logout {
-            color: #ff9a9a;
+            color: var(--danger);
         }
 
 
@@ -158,6 +161,7 @@
         }
 
         h2 {
+            font-size: 23px;
             font-weight: normal;
             color: #b6e5ff;
         }
@@ -222,7 +226,7 @@
             transition: 0.25s;
         }
 
-        .button:hover {
+        .button:hover:not(:disabled) {
             background: #245c80;
             box-shadow: 0 0 20px rgba(0, 170, 255, 0.2);
         }
@@ -230,6 +234,11 @@
         .button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+        }
+
+        .primary-button {
+            background: #174e70;
+            border-color: var(--accent);
         }
 
         .actions {
@@ -252,7 +261,6 @@
         .panel h2 {
             margin-top: 0;
             margin-bottom: 25px;
-            font-size: 22px;
         }
 
         .empty {
@@ -269,6 +277,38 @@
         }
 
 
+        /* SEARCH AND FILTERS */
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .search {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        input, select {
+            padding: 13px 15px;
+            background: #050d18;
+            color: var(--text);
+            border: 1px solid #376987;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        input::placeholder {
+            color: #7195b1;
+        }
+
+
         /* QUEST TABLE */
 
         .table-container {
@@ -279,6 +319,7 @@
             width: 100%;
             border-collapse: collapse;
             text-align: left;
+            min-width: 760px;
         }
 
         th {
@@ -301,12 +342,73 @@
             background: rgba(40, 100, 150, 0.08);
         }
 
+        .quest-name {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quest-thumbnail {
+            width: 80px;
+            height: 50px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .quest-title {
+            color: #b6e5ff;
+            line-height: 1.5;
+        }
+
         .status-published {
-            color: #8fe4ba;
+            color: var(--success);
         }
 
         .status-draft {
-            color: #e4c078;
+            color: var(--gold);
+        }
+
+        .quest-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .small-button {
+            padding: 8px 12px;
+            color: #9edfff;
+            background: #102a40;
+            border: 1px solid #376987;
+            text-decoration: none;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .small-button:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: #173b55;
+        }
+
+        .small-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .delete-button {
+            color: var(--danger);
+            border-color: #613b45;
+        }
+
+        .delete-button:hover:not(:disabled) {
+            background: #49232c;
+            border-color: var(--danger);
+        }
+
+        #questCount {
+            margin: 15px 0;
+            color: var(--muted);
+            font-size: 12px;
         }
 
 
@@ -323,16 +425,24 @@
         }
 
         .online {
-            color: #8fe4ba;
+            color: var(--success);
         }
 
         .error {
-            color: #ff8585;
+            color: var(--danger);
         }
 
         .message {
-            color: #92adc4;
+            color: var(--muted);
             line-height: 1.6;
+        }
+
+        .message.success {
+            color: var(--success);
+        }
+
+        .message.error {
+            color: var(--danger);
         }
 
         #loadingScreen {
@@ -385,8 +495,28 @@
                 padding: 18px;
             }
 
+            .panel {
+                padding: 15px;
+            }
+
             h1 {
                 font-size: 27px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            * {
+                transition: none;
             }
 
         }
@@ -397,7 +527,10 @@
 
 <body>
 
-    <div class="background"></div>
+    <div class="background" aria-hidden="true"></div>
+
+
+    <!-- LOADING SCREEN -->
 
     <div id="loadingScreen" role="status">
 
@@ -405,18 +538,26 @@
 
     </div>
 
+
+    <!-- ADMIN APPLICATION -->
+
     <div id="adminApp" hidden>
+
 
         <!-- HEADER -->
 
         <header>
 
             <a class="brand" href="frontpage.html">
+
                 ✦ RANGERS ARCANI — ADMINISTRATION
+
             </a>
 
             <div class="admin-status">
+
                 ● Administrator
+
             </div>
 
         </header>
@@ -424,12 +565,15 @@
 
         <div class="layout">
 
+
             <!-- SIDEBAR -->
 
             <aside class="sidebar">
 
                 <div class="sidebar-title">
+
                     ADMINISTRATION
+
                 </div>
 
                 <a class="nav-item active"
@@ -440,9 +584,16 @@
                 </a>
 
                 <a class="nav-item"
-                   href="#recentQuests">
+                   href="#questManagement">
 
-                    ✧ Quests
+                    ✧ Manage Quests
+
+                </a>
+
+                <a class="nav-item"
+                   href="quest-creator.html">
+
+                    + Create New Quest
 
                 </a>
 
@@ -459,6 +610,13 @@
                 </button>
 
                 <hr class="separator">
+
+                <a class="nav-item"
+                   href="quests.html">
+
+                    ↗ Quest Archive
+
+                </a>
 
                 <a class="nav-item"
                    href="frontpage.html">
@@ -550,17 +708,16 @@
                 </div>
 
 
-                <!-- ACTIONS -->
+                <!-- MAIN ACTIONS -->
 
                 <div class="actions">
 
-                    <button class="button"
-                            id="createQuestButton"
-                            disabled>
+                    <a class="button primary-button"
+                       href="quest-creator.html">
 
-                        + CREATE NEW QUEST — SOON
+                        + CREATE NEW QUEST
 
-                    </button>
+                    </a>
 
                     <button class="button"
                             id="refreshButton">
@@ -571,17 +728,60 @@
 
                 </div>
 
+
                 <p id="dashboardMessage"
                    class="message"
-                   role="status"></p>
+                   role="status"
+                   aria-live="polite"></p>
 
 
-                <!-- RECENT QUESTS -->
+                <!-- QUEST MANAGEMENT -->
 
                 <section class="panel"
-                         id="recentQuests">
+                         id="questManagement">
 
-                    <h2>Recent Quests</h2>
+                    <h2>Quest Management</h2>
+
+                    <div class="filters">
+
+                        <input
+                            type="search"
+                            id="searchInput"
+                            class="search"
+                            placeholder="Search quests..."
+                            aria-label="Search quests"
+                        >
+
+                        <select id="statusFilter"
+                                aria-label="Filter by status">
+
+                            <option value="all">
+                                All Statuses
+                            </option>
+
+                            <option value="published">
+                                Published
+                            </option>
+
+                            <option value="draft">
+                                Drafts
+                            </option>
+
+                        </select>
+
+                        <select id="categoryFilter"
+                                aria-label="Filter by category">
+
+                            <option value="all">
+                                All Categories
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div id="questCount"
+                         aria-live="polite"></div>
 
                     <div id="questList">
 
@@ -596,7 +796,7 @@
                 </section>
 
 
-                <!-- SYSTEM STATUS -->
+                <!-- SYSTEM INFORMATION -->
 
                 <section class="panel">
 
@@ -644,7 +844,7 @@
 
                         <span>Wiki version</span>
 
-                        <span>0.3 — Development</span>
+                        <span>0.4 — Quest Management</span>
 
                     </div>
 
@@ -670,8 +870,47 @@
 
         const $ = id => document.getElementById(id);
 
+        let quests = [];
 
-        /* ADMINISTRATOR VERIFICATION */
+        let categories = [];
+
+        let deleting = false;
+
+        let refreshing = false;
+
+
+        /* ELEMENT HELPER */
+
+        function element(tag, text, className) {
+
+            const node = document.createElement(tag);
+
+            if (text !== undefined) {
+                node.textContent = text;
+            }
+
+            if (className) {
+                node.className = className;
+            }
+
+            return node;
+
+        }
+
+
+        /* MESSAGES */
+
+        function showMessage(text, type = "") {
+
+            $("dashboardMessage").textContent = text;
+
+            $("dashboardMessage").className =
+                "message " + type;
+
+        }
+
+
+        /* ADMIN SECURITY */
 
         async function verifyAdmin() {
 
@@ -691,7 +930,7 @@
                 error: adminError
             } = await supabase.rpc("is_wiki_admin");
 
-            if (adminError || !isAdmin) {
+            if (adminError || isAdmin !== true) {
 
                 await supabase.auth.signOut();
 
@@ -712,133 +951,524 @@
         }
 
 
-        /* LOAD DASHBOARD */
+        /* LOAD CATEGORIES */
 
-        async function loadDashboard() {
+        async function loadCategories() {
 
-            $("refreshButton").disabled = true;
+            const { data, error } = await supabase
+                .from("quest_categories")
+                .select("id, name")
+                .order("sort_order");
 
-            $("dashboardMessage").textContent =
-                "Loading dashboard data...";
+            if (error) throw error;
 
-            try {
+            categories = data || [];
 
-                const results = await Promise.all([
+            $("totalCategories").textContent =
+                categories.length;
 
-                    supabase
-                        .from("quests")
-                        .select("id", {
-                            count: "exact",
-                            head: true
-                        }),
+            const filter = $("categoryFilter");
 
-                    supabase
-                        .from("quests")
-                        .select("id", {
-                            count: "exact",
-                            head: true
-                        })
-                        .eq("status", "published"),
+            const previousValue = filter.value;
 
-                    supabase
-                        .from("quests")
-                        .select("id", {
-                            count: "exact",
-                            head: true
-                        })
-                        .eq("status", "draft"),
+            filter.replaceChildren();
 
-                    supabase
-                        .from("quest_categories")
-                        .select("id", {
-                            count: "exact",
-                            head: true
-                        }),
+            const allOption =
+                element("option", "All Categories");
 
-                    supabase
-                        .from("quests")
-                        .select(
-                            "id, title, status, updated_at"
-                        )
-                        .order("updated_at", {
-                            ascending: false
-                        })
-                        .limit(10)
+            allOption.value = "all";
 
-                ]);
+            filter.appendChild(allOption);
 
+            categories.forEach(category => {
 
-                const failed = results.find(
-                    result => result.error
-                );
+                const option =
+                    element("option", category.name);
 
-                if (failed) {
-                    throw failed.error;
-                }
+                option.value = category.id;
 
+                filter.appendChild(option);
 
-                $("totalQuests").textContent =
-                    results[0].count ?? 0;
+            });
 
-                $("publishedQuests").textContent =
-                    results[1].count ?? 0;
+            if (categories.some(
+                category => category.id === previousValue
+            )) {
 
-                $("draftQuests").textContent =
-                    results[2].count ?? 0;
-
-                $("totalCategories").textContent =
-                    results[3].count ?? 0;
-
-
-                renderQuests(results[4].data || []);
-
-
-                $("databaseStatus").textContent =
-                    "● Connected";
-
-                $("databaseStatus").className =
-                    "online";
-
-                $("dashboardMessage").textContent = "";
-
-
-            } catch (error) {
-
-                console.error(error);
-
-                $("databaseStatus").textContent =
-                    "Connection error";
-
-                $("databaseStatus").className =
-                    "error";
-
-                $("dashboardMessage").textContent =
-                    "Unable to load data: " + error.message;
-
-                $("questList").textContent =
-                    "Unable to load quests.";
-
-                [
-                    "totalQuests",
-                    "publishedQuests",
-                    "draftQuests",
-                    "totalCategories"
-                ].forEach(id => {
-
-                    $(id).textContent = "—";
-
-                });
-
-            } finally {
-
-                $("refreshButton").disabled = false;
+                filter.value = previousValue;
 
             }
 
         }
 
 
-        /* STORAGE STATUS */
+        /* LOAD ALL QUESTS */
+
+        async function loadQuests() {
+
+            const pageSize = 500;
+
+            let from = 0;
+
+            let allQuests = [];
+
+            while (true) {
+
+                const { data, error } = await supabase
+                    .from("quests")
+                    .select(`
+                        id,
+                        title,
+                        slug,
+                        category_id,
+                        thumbnail,
+                        location,
+                        status,
+                        updated_at
+                    `)
+                    .order("updated_at", {
+                        ascending: false
+                    })
+                    .order("id", {
+                        ascending: true
+                    })
+                    .range(from, from + pageSize - 1);
+
+                if (error) throw error;
+
+                const page = data || [];
+
+                allQuests.push(...page);
+
+                if (page.length < pageSize) {
+                    break;
+                }
+
+                from += pageSize;
+
+            }
+
+            quests = allQuests;
+
+            updateStatistics();
+
+            renderQuests();
+
+        }
+
+
+        /* UPDATE STATISTICS */
+
+        function updateStatistics() {
+
+            $("totalQuests").textContent =
+                quests.length;
+
+            $("publishedQuests").textContent =
+                quests.filter(
+                    quest => quest.status === "published"
+                ).length;
+
+            $("draftQuests").textContent =
+                quests.filter(
+                    quest => quest.status === "draft"
+                ).length;
+
+        }
+
+
+        /* CATEGORY NAME */
+
+        function categoryName(id) {
+
+            return categories.find(
+                category => category.id === id
+            )?.name || "Uncategorized";
+
+        }
+
+
+        /* SAFE IMAGE URL */
+
+        function safeImageUrl(value) {
+
+            if (!value) {
+                return "assets/background.png";
+            }
+
+            try {
+
+                const url = new URL(value);
+
+                if (url.protocol === "https:") {
+                    return url.href;
+                }
+
+            } catch {
+
+                // Invalid image address
+
+            }
+
+            return "assets/background.png";
+
+        }
+
+
+        /* FILTER QUESTS */
+
+        function getFilteredQuests() {
+
+            const search = $("searchInput")
+                .value.trim().toLowerCase();
+
+            const status = $("statusFilter").value;
+
+            const category = $("categoryFilter").value;
+
+            return quests.filter(quest => {
+
+                const searchableText = [
+                    quest.title,
+                    quest.location,
+                    categoryName(quest.category_id)
+                ].join(" ").toLowerCase();
+
+                const matchesSearch =
+                    searchableText.includes(search);
+
+                const matchesStatus =
+                    status === "all" ||
+                    quest.status === status;
+
+                const matchesCategory =
+                    category === "all" ||
+                    quest.category_id === category;
+
+                return matchesSearch &&
+                       matchesStatus &&
+                       matchesCategory;
+
+            });
+
+        }
+
+
+        /* RENDER QUEST TABLE */
+
+        function renderQuests() {
+
+            const container = $("questList");
+
+            container.replaceChildren();
+
+            const filtered = getFilteredQuests();
+
+            $("questCount").textContent =
+                `${filtered.length} of ${quests.length} quests`;
+
+
+            if (!filtered.length) {
+
+                const empty =
+                    element("div", undefined, "empty");
+
+                empty.append(
+                    element("div", "✧", "empty-symbol"),
+                    element(
+                        "p",
+                        quests.length
+                            ? "No matching quests found."
+                            : "No quests created yet."
+                    )
+                );
+
+                if (!quests.length) {
+
+                    const create = element(
+                        "a",
+                        "+ Create your first quest",
+                        "button"
+                    );
+
+                    create.href = "quest-creator.html";
+
+                    empty.appendChild(create);
+
+                }
+
+                container.appendChild(empty);
+
+                return;
+
+            }
+
+
+            const wrapper = element(
+                "div",
+                undefined,
+                "table-container"
+            );
+
+            const table = element("table");
+
+            const heading = table.createTHead()
+                .insertRow();
+
+            [
+                "Quest",
+                "Category",
+                "Status",
+                "Updated",
+                "Actions"
+            ].forEach(label => {
+
+                heading.appendChild(
+                    element("th", label)
+                );
+
+            });
+
+            const tbody = table.createTBody();
+
+
+            filtered.forEach(quest => {
+
+                const row = tbody.insertRow();
+
+
+                /* QUEST NAME AND THUMBNAIL */
+
+                const nameCell = row.insertCell();
+
+                const nameWrapper = element(
+                    "div",
+                    undefined,
+                    "quest-name"
+                );
+
+                const image = element(
+                    "img",
+                    undefined,
+                    "quest-thumbnail"
+                );
+
+                image.src = safeImageUrl(quest.thumbnail);
+
+                image.alt = "";
+
+                image.loading = "lazy";
+
+                image.addEventListener("error", () => {
+
+                    if (!image.src.endsWith(
+                        "/assets/background.png"
+                    )) {
+
+                        image.src = "assets/background.png";
+
+                    }
+
+                });
+
+                const title = element(
+                    "span",
+                    quest.title,
+                    "quest-title"
+                );
+
+                nameWrapper.append(image, title);
+
+                nameCell.appendChild(nameWrapper);
+
+
+                /* CATEGORY */
+
+                row.insertCell().textContent =
+                    categoryName(quest.category_id);
+
+
+                /* STATUS */
+
+                const status = row.insertCell();
+
+                status.textContent =
+                    quest.status === "published"
+                        ? "● Published"
+                        : "● Draft";
+
+                status.className =
+                    quest.status === "published"
+                        ? "status-published"
+                        : "status-draft";
+
+
+                /* LAST UPDATE */
+
+                row.insertCell().textContent =
+                    quest.updated_at
+                        ? new Date(
+                            quest.updated_at
+                          ).toLocaleString()
+                        : "—";
+
+
+                /* ACTION BUTTONS */
+
+                const actions = element(
+                    "div",
+                    undefined,
+                    "quest-actions"
+                );
+
+
+                /* EDIT */
+
+                const edit = element(
+                    "a",
+                    "EDIT",
+                    "small-button"
+                );
+
+                edit.href =
+                    "quest-creator.html?id=" +
+                    encodeURIComponent(quest.id);
+
+                actions.appendChild(edit);
+
+
+                /* VIEW */
+
+                if (quest.status === "published") {
+
+                    const view = element(
+                        "a",
+                        "VIEW",
+                        "small-button"
+                    );
+
+                    view.href =
+                        "quest.html?id=" +
+                        encodeURIComponent(quest.id);
+
+                    view.target = "_blank";
+
+                    view.rel = "noopener noreferrer";
+
+                    actions.appendChild(view);
+
+                }
+
+
+                /* DELETE */
+
+                const remove = element(
+                    "button",
+                    "DELETE",
+                    "small-button delete-button"
+                );
+
+                remove.type = "button";
+
+                remove.disabled = deleting || refreshing;
+
+                remove.addEventListener("click", () => {
+
+                    deleteQuest(quest);
+
+                });
+
+                actions.appendChild(remove);
+
+                row.insertCell().appendChild(actions);
+
+            });
+
+            wrapper.appendChild(table);
+
+            container.appendChild(wrapper);
+
+        }
+
+
+        /* DELETE QUEST */
+
+        async function deleteQuest(quest) {
+
+            if (deleting || refreshing) return;
+
+            const confirmed = confirm(
+                `Delete "${quest.title}"?\n\n` +
+                "This will permanently remove the quest " +
+                "and its content blocks.\n\n" +
+                "Uploaded image files will remain in Storage.\n\n" +
+                "This action cannot be undone."
+            );
+
+            if (!confirmed) return;
+
+            deleting = true;
+
+            $("refreshButton").disabled = true;
+
+            renderQuests();
+
+            showMessage("Deleting quest...");
+
+            try {
+
+                if (!await verifyAdmin()) return;
+
+                const { data, error } = await supabase
+                    .from("quests")
+                    .delete()
+                    .eq("id", quest.id)
+                    .select("id")
+                    .single();
+
+                if (error) throw error;
+
+                if (!data) {
+                    throw new Error(
+                        "Quest could not be deleted."
+                    );
+                }
+
+                quests = quests.filter(
+                    item => item.id !== quest.id
+                );
+
+                updateStatistics();
+
+                showMessage(
+                    "Quest deleted successfully.",
+                    "success"
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+                showMessage(
+                    "Unable to delete quest: " +
+                    error.message,
+                    "error"
+                );
+
+            } finally {
+
+                deleting = false;
+
+                $("refreshButton").disabled = false;
+
+                renderQuests();
+
+            }
+
+        }
+
+
+        /* CHECK STORAGE */
 
         async function checkStorage() {
 
@@ -850,9 +1480,7 @@
                         limit: 1
                     });
 
-                if (error) {
-                    throw error;
-                }
+                if (error) throw error;
 
                 $("storageStatus").textContent =
                     "● Accessible";
@@ -875,124 +1503,137 @@
         }
 
 
-        /* RENDER RECENT QUESTS */
+        /* LOAD DASHBOARD */
 
-        function renderQuests(quests) {
+        async function loadDashboard() {
 
-            const container = $("questList");
+            if (refreshing || deleting) return;
 
-            container.replaceChildren();
+            refreshing = true;
 
+            $("refreshButton").disabled = true;
 
-            if (quests.length === 0) {
+            renderQuests();
 
-                const empty =
-                    document.createElement("div");
+            showMessage("Loading dashboard data...");
 
-                empty.className = "empty";
+            try {
 
-                const symbol =
-                    document.createElement("div");
+                await loadCategories();
 
-                symbol.className = "empty-symbol";
+                await loadQuests();
 
-                symbol.textContent = "✧";
+                $("databaseStatus").textContent =
+                    "● Connected";
 
-                const text =
-                    document.createElement("p");
+                $("databaseStatus").className =
+                    "online";
 
-                text.textContent =
-                    "No quests created yet.";
+                showMessage("");
 
-                empty.append(symbol, text);
+            } catch (error) {
 
-                container.appendChild(empty);
+                console.error(error);
 
-                return;
+                $("databaseStatus").textContent =
+                    "Connection error";
 
-            }
+                $("databaseStatus").className =
+                    "error";
 
+                $("questList").textContent =
+                    "Unable to load quests.";
 
-            const wrapper =
-                document.createElement("div");
+                $("questCount").textContent = "";
 
-            wrapper.className = "table-container";
+                [
+                    "totalQuests",
+                    "publishedQuests",
+                    "draftQuests",
+                    "totalCategories"
+                ].forEach(id => {
 
-
-            const table =
-                document.createElement("table");
-
-
-            const header = table.createTHead();
-
-            const headingRow = header.insertRow();
-
-            ["Quest Title", "Status", "Last Updated"]
-                .forEach(label => {
-
-                    const th =
-                        document.createElement("th");
-
-                    th.textContent = label;
-
-                    headingRow.appendChild(th);
+                    $(id).textContent = "—";
 
                 });
 
+                quests = [];
 
-            const tbody = table.createTBody();
+                categories = [];
 
+                showMessage(
+                    "Unable to load dashboard: " +
+                    error.message,
+                    "error"
+                );
 
-            quests.forEach(quest => {
+            } finally {
 
-                const row = tbody.insertRow();
+                refreshing = false;
 
-                row.insertCell().textContent =
-                    quest.title;
+                $("refreshButton").disabled = false;
 
+                if ($("databaseStatus").className === "online") {
 
-                const status = row.insertCell();
+                    renderQuests();
 
-                status.textContent =
-                    quest.status === "published"
-                        ? "Published"
-                        : "Draft";
+                }
 
-                status.className =
-                    quest.status === "published"
-                        ? "status-published"
-                        : "status-draft";
-
-
-                row.insertCell().textContent =
-                    quest.updated_at
-                        ? new Date(
-                            quest.updated_at
-                        ).toLocaleString()
-                        : "—";
-
-            });
-
-
-            wrapper.appendChild(table);
-
-            container.appendChild(wrapper);
+            }
 
         }
 
 
+        /* SEARCH AND FILTER EVENTS */
+
+        $("searchInput").addEventListener(
+            "input",
+            renderQuests
+        );
+
+        $("statusFilter").addEventListener(
+            "change",
+            renderQuests
+        );
+
+        $("categoryFilter").addEventListener(
+            "change",
+            renderQuests
+        );
+
+
+        /* REFRESH */
+
+        $("refreshButton").addEventListener(
+            "click",
+            async () => {
+
+                if (!await verifyAdmin()) return;
+
+                await Promise.all([
+                    loadDashboard(),
+                    checkStorage()
+                ]);
+
+            }
+        );
+
+
         /* LOGOUT */
 
-        $("logoutButton")
-            .addEventListener("click", async () => {
+        $("logoutButton").addEventListener(
+            "click",
+            async () => {
 
                 const { error } =
                     await supabase.auth.signOut();
 
                 if (error) {
 
-                    $("dashboardMessage").textContent =
-                        "Logout failed. Please try again.";
+                    showMessage(
+                        "Logout failed. Please try again.",
+                        "error"
+                    );
 
                     return;
 
@@ -1000,27 +1641,17 @@
 
                 window.location.replace("login.html");
 
-            });
+            }
+        );
 
 
-        /* REFRESH */
+        /* SESSION SECURITY */
 
-        $("refreshButton")
-            .addEventListener("click", async () => {
-
-                await Promise.all([
-                    loadDashboard(),
-                    checkStorage()
-                ]);
-
-            });
-
-
-        /* SESSION CHANGES */
-
-        supabase.auth.onAuthStateChange((event) => {
+        supabase.auth.onAuthStateChange(event => {
 
             if (event === "SIGNED_OUT") {
+
+                $("adminApp").hidden = true;
 
                 window.location.replace("login.html");
 
@@ -1035,14 +1666,12 @@
 
             try {
 
-                if (await verifyAdmin()) {
+                if (!await verifyAdmin()) return;
 
-                    await Promise.all([
-                        loadDashboard(),
-                        checkStorage()
-                    ]);
-
-                }
+                await Promise.all([
+                    loadDashboard(),
+                    checkStorage()
+                ]);
 
             } catch (error) {
 
