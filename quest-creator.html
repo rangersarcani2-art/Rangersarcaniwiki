@@ -1,0 +1,1667 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quest Creator | Rangers Arcani Wiki</title>
+
+    <style>
+
+        :root {
+            --background: #050d18;
+            --panel: #0a1e32;
+            --border: #25465e;
+            --accent: #55cfff;
+            --text: #e0efff;
+            --muted: #92adc4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Georgia, serif;
+            color: var(--text);
+            background: var(--background);
+            isolation: isolate;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(
+                    rgba(5, 13, 24, 0.88),
+                    rgba(5, 13, 24, 0.96)
+                ),
+                url("assets/background.png") center / cover;
+            z-index: -1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px 5%;
+            background: rgba(3, 10, 20, 0.95);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: #8edcff;
+            letter-spacing: 3px;
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        nav a {
+            color: #a7bfd5;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        main {
+            width: min(1200px, 92%);
+            margin: 40px auto;
+        }
+
+        h1, h2, h3 {
+            font-weight: normal;
+            color: #b6e5ff;
+        }
+
+        h1 {
+            font-size: 36px;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 23px;
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .panel {
+            padding: 30px;
+            margin: 25px 0;
+            background: rgba(10, 30, 50, 0.9);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            color: #8edcff;
+            font-size: 13px;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #8edcff;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            color: var(--text);
+            background: #050d18;
+            border: 1px solid #376987;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(0,170,255,.15);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        button, .button {
+            padding: 12px 20px;
+            background: #173b55;
+            border: 1px solid #376987;
+            color: #c7edff;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: .25s;
+        }
+
+        button:hover:not(:disabled),
+        .button:hover {
+            border-color: var(--accent);
+            background: #245c80;
+            box-shadow: 0 0 15px rgba(0,170,255,.15);
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .upload-area {
+            padding: 25px;
+            text-align: center;
+            border: 1px dashed #376987;
+            background: rgba(5,13,24,.6);
+        }
+
+        .upload-area p {
+            color: var(--muted);
+        }
+
+        .upload-area img {
+            display: block;
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            margin-top: 20px;
+        }
+
+        .block {
+            padding: 20px;
+            margin-bottom: 20px;
+            background: rgba(5,13,24,.8);
+            border: 1px solid var(--border);
+        }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .block-name {
+            color: #79d5ff;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .block-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .block-controls button {
+            padding: 7px 12px;
+        }
+
+        .delete-button {
+            color: #ff9393;
+        }
+
+        .block img {
+            width: 100%;
+            max-height: 450px;
+            object-fit: contain;
+            margin: 15px 0;
+        }
+
+        .add-blocks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .add-blocks button {
+            background: rgba(10,30,50,.7);
+            padding: 18px 10px;
+        }
+
+        .tip-block {
+            border-left: 3px solid #55cfff;
+        }
+
+        .warning-block {
+            border-left: 3px solid #e4ad55;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 15px;
+            border: 1px dashed var(--border);
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .publish {
+            border-color: #55cfff;
+            background: #174e70;
+        }
+
+        #message {
+            color: var(--muted);
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        #message.error {
+            color: #ff8585;
+        }
+
+        #message.success {
+            color: #8fe4ba;
+        }
+
+        #loading {
+            text-align: center;
+            padding: 100px 20px;
+            color: #8edcff;
+            letter-spacing: 2px;
+        }
+
+        dialog {
+            width: min(850px, 94%);
+            max-height: 90vh;
+            overflow: auto;
+            padding: 30px;
+            background: #0a1e32;
+            color: var(--text);
+            border: 1px solid #489cce;
+        }
+
+        dialog::backdrop {
+            background: rgba(0,0,0,.85);
+        }
+
+        dialog img {
+            width: 100%;
+            max-height: 650px;
+            object-fit: contain;
+        }
+
+        dialog p {
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .preview-note {
+            padding: 15px;
+            margin: 15px 0;
+            background: #102a40;
+            border-left: 3px solid #55cfff;
+        }
+
+        .preview-note.warning {
+            border-color: #e4ad55;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #7195b1;
+            font-size: 11px;
+            letter-spacing: 2px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 700px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .add-blocks {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="background" aria-hidden="true"></div>
+
+    <header>
+        <a class="brand" href="frontpage.html">
+            ✦ RANGERS ARCANI — QUEST CREATOR
+        </a>
+
+        <nav>
+            <a href="admin.html">Dashboard</a>
+            <a href="quests.html">Quest Archive</a>
+            <a href="frontpage.html">View Wiki</a>
+        </nav>
+    </header>
+
+    <div id="loading" role="status">
+        VERIFYING ADMINISTRATOR ACCESS...
+    </div>
+
+    <main id="editor" hidden>
+
+        <h1 id="pageTitle">✦ Create New Quest</h1>
+
+        <p class="subtitle">
+            Create detailed quest walkthroughs using
+            text, screenshots, tips and illustrations.
+        </p>
+
+        <form id="questForm">
+
+            <!-- GENERAL INFORMATION -->
+
+            <section class="panel">
+
+                <div class="section-title">
+                    GENERAL INFORMATION
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="full-width">
+                        <label for="title">QUEST TITLE *</label>
+                        <input id="title"
+                               placeholder="Enter quest title"
+                               maxlength="200"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="category">CATEGORY *</label>
+                        <select id="category" required>
+                            <option value="">
+                                Select category
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="level">REQUIRED LEVEL</label>
+                        <input id="level"
+                               type="number"
+                               min="0"
+                               max="2147483647"
+                               placeholder="Optional">
+                    </div>
+
+                    <div>
+                        <label for="location">LOCATION</label>
+                        <input id="location"
+                               placeholder="Quest location">
+                    </div>
+
+                    <div>
+                        <label for="giver">QUEST GIVER</label>
+                        <input id="giver"
+                               placeholder="NPC name">
+                    </div>
+
+                    <div class="full-width">
+                        <label for="description">
+                            SHORT DESCRIPTION
+                        </label>
+                        <textarea id="description"
+                            placeholder="Describe the quest...">
+                        </textarea>
+                    </div>
+
+                    <div class="full-width">
+                        <label for="rewards">QUEST REWARDS</label>
+                        <textarea id="rewards"
+                            placeholder="Experience, gold, items...">
+                        </textarea>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- THUMBNAIL -->
+
+            <section class="panel">
+
+                <div class="section-title">
+                    QUEST THUMBNAIL
+                </div>
+
+                <div class="upload-area">
+
+                    <h2>◇ Upload Cover Image</h2>
+
+                    <p>
+                        JPG, PNG or WebP.
+                        Images are automatically compressed.
+                    </p>
+
+                    <input type="file"
+                           id="thumbnailInput"
+                           accept="image/jpeg,image/png,image/webp">
+
+                    <img id="thumbnailPreview"
+                         alt="Quest thumbnail"
+                         hidden>
+
+                    <button type="button"
+                            id="removeThumbnail"
+                            hidden>
+                        Remove Image
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- WALKTHROUGH -->
+
+            <section class="panel">
+
+                <div class="section-title">
+                    QUEST WALKTHROUGH
+                </div>
+
+                <div id="blocks"></div>
+
+                <div class="add-blocks">
+
+                    <button type="button" data-type="heading">
+                        + Heading
+                    </button>
+
+                    <button type="button" data-type="text">
+                        + Text
+                    </button>
+
+                    <button type="button" data-type="image">
+                        + Image
+                    </button>
+
+                    <button type="button" data-type="tip">
+                        + Tip
+                    </button>
+
+                    <button type="button" data-type="warning">
+                        + Warning
+                    </button>
+
+                    <button type="button" data-type="divider">
+                        + Divider
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- SAVE OPTIONS -->
+
+            <section class="panel">
+
+                <p id="message"
+                   role="status"
+                   aria-live="polite"></p>
+
+                <div class="actions">
+
+                    <button type="button" id="previewButton">
+                        PREVIEW QUEST
+                    </button>
+
+                    <button type="button" id="draftButton">
+                        SAVE DRAFT
+                    </button>
+
+                    <button type="button"
+                            id="publishButton"
+                            class="publish">
+                        ✦ PUBLISH QUEST
+                    </button>
+
+                </div>
+
+            </section>
+
+        </form>
+
+    </main>
+
+    <!-- PREVIEW WINDOW -->
+
+    <dialog id="previewDialog">
+
+        <div id="previewContent"></div>
+
+        <form method="dialog">
+            <button>CLOSE PREVIEW</button>
+        </form>
+
+    </dialog>
+
+    <footer>
+        RANGERS ARCANI WIKI — QUEST CREATION SYSTEM
+    </footer>
+
+    <script type="module">
+
+        import { supabase } from "./supabase.js";
+
+        const $ = id => document.getElementById(id);
+
+        const form = $("questForm");
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        let questId =
+            params.get("id") || crypto.randomUUID();
+
+        let existingSlug = "";
+        let currentStatus = "draft";
+
+        let thumbnail = null;
+        let blocks = [];
+        let busy = false;
+        let dirty = false;
+
+
+        /* MESSAGES */
+
+        function message(text, type = "") {
+
+            $("message").textContent = text;
+            $("message").className = type;
+
+        }
+
+        function markDirty() {
+            dirty = true;
+        }
+
+        function element(tag, text, className) {
+
+            const node = document.createElement(tag);
+
+            if (text !== undefined) {
+                node.textContent = text;
+            }
+
+            if (className) {
+                node.className = className;
+            }
+
+            return node;
+
+        }
+
+
+        /* SECURITY */
+
+        async function verifyAdmin() {
+
+            const {
+                data: { user },
+                error
+            } = await supabase.auth.getUser();
+
+            if (error || !user) {
+
+                window.location.replace("login.html");
+                return false;
+
+            }
+
+            const { data, error: adminError } =
+                await supabase.rpc("is_wiki_admin");
+
+            if (adminError || data !== true) {
+
+                await supabase.auth.signOut();
+                window.location.replace("login.html");
+
+                return false;
+
+            }
+
+            return true;
+
+        }
+
+
+        /* IMAGE COMPRESSION */
+
+        async function compressImage(file) {
+
+            const allowed = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowed.includes(file.type)) {
+                throw new Error("Unsupported image format.");
+            }
+
+            if (file.size > 25 * 1024 * 1024) {
+                throw new Error("Source image exceeds 25 MB.");
+            }
+
+            const bitmap = await createImageBitmap(file);
+
+            try {
+
+                const scale = Math.min(
+                    1,
+                    1920 / Math.max(bitmap.width, bitmap.height)
+                );
+
+                const canvas =
+                    document.createElement("canvas");
+
+                canvas.width =
+                    Math.max(1, Math.round(bitmap.width * scale));
+
+                canvas.height =
+                    Math.max(1, Math.round(bitmap.height * scale));
+
+                const ctx = canvas.getContext("2d");
+
+                ctx.drawImage(
+                    bitmap,
+                    0, 0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                let quality = 0.85;
+                let blob;
+
+                do {
+
+                    blob = await new Promise(resolve => {
+                        canvas.toBlob(
+                            resolve,
+                            "image/webp",
+                            quality
+                        );
+                    });
+
+                    if (!blob || blob.type !== "image/webp") {
+                        throw new Error("WebP conversion failed.");
+                    }
+
+                    quality -= 0.1;
+
+                } while (
+                    blob.size > 1024 * 1024 &&
+                    quality >= 0.45
+                );
+
+                if (blob.size > 5 * 1024 * 1024) {
+                    throw new Error("Compressed image exceeds 5 MB.");
+                }
+
+                return blob;
+
+            } finally {
+
+                bitmap.close();
+
+            }
+
+        }
+
+
+        /* IMAGE HANDLING */
+
+        function newImage(file) {
+
+            return {
+                file,
+                url: "",
+                preview: URL.createObjectURL(file)
+            };
+
+        }
+
+        function storedImage(url) {
+
+            return url
+                ? { file: null, url, preview: url }
+                : null;
+
+        }
+
+        function releaseImage(image) {
+
+            if (image?.preview?.startsWith("blob:")) {
+                URL.revokeObjectURL(image.preview);
+            }
+
+        }
+
+        function validImageUrl(url) {
+
+            try {
+
+                const parsed = new URL(url, location.href);
+
+                return ["https:", "blob:"].includes(parsed.protocol);
+
+            } catch {
+
+                return false;
+
+            }
+
+        }
+
+        async function uploadImage(image) {
+
+            if (!image) return null;
+
+            if (image.url) return image.url;
+
+            const compressed =
+                await compressImage(image.file);
+
+            const path =
+                `${questId}/${crypto.randomUUID()}.webp`;
+
+            const { error } = await supabase.storage
+                .from("quest-images")
+                .upload(path, compressed, {
+                    contentType: "image/webp",
+                    cacheControl: "3600",
+                    upsert: false
+                });
+
+            if (error) throw error;
+
+            const { data } = supabase.storage
+                .from("quest-images")
+                .getPublicUrl(path);
+
+            image.url = data.publicUrl;
+
+            return image.url;
+
+        }
+
+
+        /* THUMBNAIL */
+
+        function renderThumbnail() {
+
+            const preview = $("thumbnailPreview");
+
+            if (thumbnail &&
+                validImageUrl(thumbnail.preview)) {
+
+                preview.src = thumbnail.preview;
+                preview.hidden = false;
+                $("removeThumbnail").hidden = false;
+
+            } else {
+
+                preview.removeAttribute("src");
+                preview.hidden = true;
+                $("removeThumbnail").hidden = true;
+
+            }
+
+        }
+
+        $("thumbnailInput").addEventListener(
+            "change", event => {
+
+                const file = event.target.files[0];
+
+                if (!file) return;
+
+                releaseImage(thumbnail);
+
+                thumbnail = newImage(file);
+
+                renderThumbnail();
+                markDirty();
+
+            }
+        );
+
+        $("removeThumbnail").addEventListener(
+            "click", () => {
+
+                releaseImage(thumbnail);
+
+                thumbnail = null;
+
+                $("thumbnailInput").value = "";
+
+                renderThumbnail();
+                markDirty();
+
+            }
+        );
+
+
+        /* CONTENT BLOCKS */
+
+        function addBlock(type) {
+
+            blocks.push({
+                block_type: type,
+                title: "",
+                content: "",
+                image: null,
+                image_caption: ""
+            });
+
+            renderBlocks();
+            markDirty();
+
+        }
+
+        document.querySelectorAll("[data-type]")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+                    addBlock(button.dataset.type);
+                });
+
+            });
+
+
+        function moveBlock(index, direction) {
+
+            const target = index + direction;
+
+            if (target < 0 || target >= blocks.length) {
+                return;
+            }
+
+            [blocks[index], blocks[target]] =
+                [blocks[target], blocks[index]];
+
+            renderBlocks();
+            markDirty();
+
+        }
+
+
+        function removeBlock(index) {
+
+            if (!confirm("Remove this content block?")) {
+                return;
+            }
+
+            releaseImage(blocks[index].image);
+
+            blocks.splice(index, 1);
+
+            renderBlocks();
+            markDirty();
+
+        }
+
+
+        function control(text, action, disabled = false) {
+
+            const button = element("button", text);
+
+            button.type = "button";
+            button.disabled = disabled;
+
+            button.addEventListener("click", action);
+
+            return button;
+
+        }
+
+
+        function textField(block, field, placeholder, multiline) {
+
+            const input = element(
+                multiline ? "textarea" : "input"
+            );
+
+            input.placeholder = placeholder;
+            input.value = block[field] || "";
+            input.setAttribute("aria-label", placeholder);
+
+            input.addEventListener("input", () => {
+
+                block[field] = input.value;
+
+                markDirty();
+
+            });
+
+            return input;
+
+        }
+
+
+        function renderBlocks() {
+
+            const container = $("blocks");
+
+            container.replaceChildren();
+
+            if (!blocks.length) {
+
+                container.appendChild(
+                    element(
+                        "div",
+                        "Add your first content block below.",
+                        "empty"
+                    )
+                );
+
+                return;
+
+            }
+
+            blocks.forEach((block, index) => {
+
+                const wrapper = element("section", undefined, "block");
+
+                if (block.block_type === "tip") {
+                    wrapper.classList.add("tip-block");
+                }
+
+                if (block.block_type === "warning") {
+                    wrapper.classList.add("warning-block");
+                }
+
+                const header =
+                    element("div", undefined, "block-header");
+
+                const name = element(
+                    "span",
+                    `BLOCK ${String(index + 1).padStart(2, "0")}
+                     — ${block.block_type.toUpperCase()}`,
+                    "block-name"
+                );
+
+                const controls =
+                    element("div", undefined, "block-controls");
+
+                const up = control(
+                    "↑",
+                    () => moveBlock(index, -1),
+                    index === 0
+                );
+
+                up.setAttribute("aria-label", "Move block up");
+
+                const down = control(
+                    "↓",
+                    () => moveBlock(index, 1),
+                    index === blocks.length - 1
+                );
+
+                down.setAttribute("aria-label", "Move block down");
+
+                const remove = control(
+                    "✕",
+                    () => removeBlock(index)
+                );
+
+                remove.className = "delete-button";
+                remove.setAttribute("aria-label", "Remove block");
+
+                controls.append(up, down, remove);
+
+                header.append(name, controls);
+
+                wrapper.appendChild(header);
+
+
+                /* HEADING */
+
+                if (block.block_type === "heading") {
+
+                    wrapper.appendChild(
+                        textField(
+                            block,
+                            "title",
+                            "Section heading",
+                            false
+                        )
+                    );
+
+                }
+
+
+                /* TEXT, TIP, WARNING */
+
+                if (
+                    ["text", "tip", "warning"]
+                        .includes(block.block_type)
+                ) {
+
+                    wrapper.appendChild(
+                        textField(
+                            block,
+                            "content",
+                            "Write your content here...",
+                            true
+                        )
+                    );
+
+                }
+
+
+                /* IMAGE */
+
+                if (block.block_type === "image") {
+
+                    const input = element("input");
+
+                    input.type = "file";
+
+                    input.accept =
+                        "image/jpeg,image/png,image/webp";
+
+                    input.setAttribute(
+                        "aria-label",
+                        "Upload quest screenshot"
+                    );
+
+                    input.addEventListener(
+                        "change", event => {
+
+                            const file = event.target.files[0];
+
+                            if (!file) return;
+
+                            releaseImage(block.image);
+
+                            block.image = newImage(file);
+
+                            renderBlocks();
+                            markDirty();
+
+                        }
+                    );
+
+                    wrapper.appendChild(input);
+
+                    if (block.image &&
+                        validImageUrl(block.image.preview)) {
+
+                        const img = element("img");
+
+                        img.src = block.image.preview;
+                        img.alt = "Quest screenshot";
+
+                        wrapper.appendChild(img);
+
+                    }
+
+                    wrapper.appendChild(
+                        textField(
+                            block,
+                            "image_caption",
+                            "Image caption (optional)",
+                            false
+                        )
+                    );
+
+                }
+
+
+                /* DIVIDER */
+
+                if (block.block_type === "divider") {
+
+                    wrapper.appendChild(element("hr"));
+
+                }
+
+                container.appendChild(wrapper);
+
+            });
+
+        }
+
+
+        /* LOAD CATEGORIES */
+
+        async function loadCategories() {
+
+            const { data, error } = await supabase
+                .from("quest_categories")
+                .select("id, name")
+                .order("sort_order");
+
+            if (error) throw error;
+
+            data.forEach(category => {
+
+                const option =
+                    element("option", category.name);
+
+                option.value = category.id;
+
+                $("category").appendChild(option);
+
+            });
+
+        }
+
+
+        /* LOAD EXISTING QUEST */
+
+        async function loadQuest() {
+
+            if (!params.has("id")) return;
+
+            const { data: quest, error } = await supabase
+                .from("quests")
+                .select("*")
+                .eq("id", questId)
+                .single();
+
+            if (error) throw error;
+
+            existingSlug = quest.slug;
+            currentStatus = quest.status;
+
+            $("pageTitle").textContent = "✦ Edit Quest";
+
+            $("title").value = quest.title || "";
+            $("category").value = quest.category_id || "";
+            $("level").value = quest.required_level ?? "";
+            $("location").value = quest.location || "";
+            $("giver").value = quest.quest_giver || "";
+            $("description").value = quest.description || "";
+            $("rewards").value = quest.rewards || "";
+
+            thumbnail = storedImage(quest.thumbnail);
+
+            const { data: steps, error: stepError } =
+                await supabase
+                    .from("quest_steps")
+                    .select("*")
+                    .eq("quest_id", questId)
+                    .order("sort_order");
+
+            if (stepError) throw stepError;
+
+            blocks = steps.map(step => ({
+                block_type: step.block_type,
+                title: step.title || "",
+                content: step.content || "",
+                image: storedImage(step.image_url),
+                image_caption: step.image_caption || ""
+            }));
+
+        }
+
+
+        /* GENERATE UNIQUE SLUG */
+
+        function makeSlug(title) {
+
+            const base = title
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "")
+                .slice(0, 100);
+
+            return `${base || "quest"}-${questId}`;
+
+        }
+
+
+        /* GET QUEST DATA */
+
+        function getQuestData(status) {
+
+            return {
+                id: questId,
+                title: $("title").value.trim(),
+                slug: existingSlug ||
+                    makeSlug($("title").value),
+                category_id: $("category").value,
+                required_level: $("level").value,
+                location: $("location").value.trim(),
+                quest_giver: $("giver").value.trim(),
+                description: $("description").value.trim(),
+                rewards: $("rewards").value.trim(),
+                status
+            };
+
+        }
+
+
+        /* QUEST PREVIEW */
+
+        function appendPreviewImage(container, image, caption) {
+
+            if (!image || !validImageUrl(image.preview)) {
+                return;
+            }
+
+            const img = element("img");
+
+            img.src = image.preview;
+            img.alt = caption || "Quest illustration";
+
+            container.appendChild(img);
+
+            if (caption) {
+
+                const text = element("p", caption);
+
+                text.style.textAlign = "center";
+                text.style.color = "#92adc4";
+
+                container.appendChild(text);
+
+            }
+
+        }
+
+        $("previewButton").addEventListener("click", () => {
+
+            const quest = getQuestData("draft");
+
+            const container = $("previewContent");
+
+            container.replaceChildren();
+
+            appendPreviewImage(container, thumbnail);
+
+            container.appendChild(
+                element("h1", quest.title || "Untitled Quest")
+            );
+
+            const category = $("category").selectedOptions[0];
+
+            container.appendChild(
+                element("p", category?.textContent || "")
+            );
+
+            if (quest.required_level !== "") {
+
+                container.appendChild(
+                    element("p", `Required level: ${quest.required_level}`)
+                );
+
+            }
+
+            if (quest.location) {
+
+                container.appendChild(
+                    element("p", `Location: ${quest.location}`)
+                );
+
+            }
+
+            if (quest.quest_giver) {
+
+                container.appendChild(
+                    element("p", `Quest giver: ${quest.quest_giver}`)
+                );
+
+            }
+
+            container.appendChild(
+                element("p", quest.description)
+            );
+
+            blocks.forEach(block => {
+
+                switch (block.block_type) {
+
+                    case "heading":
+
+                        container.appendChild(
+                            element("h2", block.title)
+                        );
+
+                        break;
+
+                    case "text":
+
+                        container.appendChild(
+                            element("p", block.content)
+                        );
+
+                        break;
+
+                    case "image":
+
+                        appendPreviewImage(
+                            container,
+                            block.image,
+                            block.image_caption
+                        );
+
+                        break;
+
+                    case "tip":
+
+                        container.appendChild(
+                            element(
+                                "p",
+                                "TIP: " + block.content,
+                                "preview-note"
+                            )
+                        );
+
+                        break;
+
+                    case "warning":
+
+                        container.appendChild(
+                            element(
+                                "p",
+                                "WARNING: " + block.content,
+                                "preview-note warning"
+                            )
+                        );
+
+                        break;
+
+                    case "divider":
+
+                        container.appendChild(element("hr"));
+
+                        break;
+
+                }
+
+            });
+
+            if (quest.rewards) {
+
+                container.append(
+                    element("h2", "Quest Rewards"),
+                    element("p", quest.rewards)
+                );
+
+            }
+
+            $("previewDialog").showModal();
+
+        });
+
+
+        /* SAVE QUEST */
+
+        async function saveQuest(status) {
+
+            if (busy) return;
+
+            if (!form.reportValidity()) return;
+
+            if (!$("title").value.trim()) {
+
+                message("Quest title is required.", "error");
+
+                return;
+
+            }
+
+            if (blocks.some(block =>
+                block.block_type === "image" && !block.image
+            )) {
+
+                message(
+                    "Upload an image or remove empty image blocks.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (currentStatus === "published" &&
+                status === "draft") {
+
+                if (!confirm(
+                    "Saving as draft will unpublish this quest. Continue?"
+                )) return;
+
+            }
+
+            busy = true;
+
+            const controls = Array.from(form.elements);
+
+            const previousStates =
+                controls.map(control => control.disabled);
+
+            controls.forEach(control => {
+                control.disabled = true;
+            });
+
+            try {
+
+                if (!await verifyAdmin()) return;
+
+                const quest = getQuestData(status);
+
+                message("Preparing quest images...");
+
+                quest.thumbnail =
+                    await uploadImage(thumbnail);
+
+                const savedBlocks = [];
+
+                for (let i = 0; i < blocks.length; i++) {
+
+                    const block = blocks[i];
+
+                    message(
+                        `Preparing content block ${i + 1} of ${blocks.length}...`
+                    );
+
+                    const imageUrl =
+                        await uploadImage(block.image);
+
+                    savedBlocks.push({
+                        block_type: block.block_type,
+                        title: block.title,
+                        content: block.content,
+                        image_url: imageUrl,
+                        image_caption: block.image_caption
+                    });
+
+                }
+
+                message("Saving quest to database...");
+
+                const { data, error } = await supabase.rpc(
+                    "save_quest",
+                    {
+                        p_quest: quest,
+                        p_blocks: savedBlocks
+                    }
+                );
+
+                if (error) throw error;
+
+                questId = data;
+                existingSlug = quest.slug;
+                currentStatus = status;
+
+                dirty = false;
+
+                history.replaceState(
+                    null,
+                    "",
+                    `quest-creator.html?id=${encodeURIComponent(questId)}`
+                );
+
+                $("pageTitle").textContent = "✦ Edit Quest";
+
+                message(
+                    status === "published"
+                        ? "Quest published successfully!"
+                        : "Draft saved successfully!",
+                    "success"
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+                message(
+                    "Unable to save quest: " + error.message,
+                    "error"
+                );
+
+            } finally {
+
+                busy = false;
+
+                controls.forEach((control, index) => {
+                    control.disabled = previousStates[index];
+                });
+
+            }
+
+        }
+
+        $("draftButton").addEventListener(
+            "click",
+            () => saveQuest("draft")
+        );
+
+        $("publishButton").addEventListener(
+            "click",
+            () => saveQuest("published")
+        );
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+        });
+
+        form.addEventListener("input", markDirty);
+
+
+        /* PROTECT UNSAVED WORK */
+
+        window.addEventListener("beforeunload", event => {
+
+            if (!dirty && !busy) return;
+
+            event.preventDefault();
+            event.returnValue = "";
+
+        });
+
+
+        /* SESSION SECURITY */
+
+        supabase.auth.onAuthStateChange(event => {
+
+            if (event === "SIGNED_OUT") {
+                window.location.replace("login.html");
+            }
+
+        });
+
+
+        /* INITIALIZATION */
+
+        async function initialize() {
+
+            try {
+
+                if (!await verifyAdmin()) return;
+
+                await loadCategories();
+                await loadQuest();
+
+                renderThumbnail();
+                renderBlocks();
+
+                $("loading").hidden = true;
+                $("editor").hidden = false;
+
+                dirty = false;
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("loading").textContent =
+                    "Unable to load Quest Creator: " +
+                    error.message;
+
+            }
+
+        }
+
+        initialize();
+
+    </script>
+
+</body>
+</html>
