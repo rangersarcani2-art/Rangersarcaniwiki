@@ -1,18 +1,23 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Quest Archive | Rangers Arcani Wiki</title>
 
     <style>
 
-        /* GLOBAL */
+        :root {
+            --background: #050d18;
+            --panel: #0a1e32;
+            --border: #25465e;
+            --accent: #55cfff;
+            --text: #e0efff;
+            --muted: #92adc4;
+        }
 
         * {
             box-sizing: border-box;
@@ -22,29 +27,22 @@
             margin: 0;
             min-height: 100vh;
             font-family: Georgia, serif;
-            color: #e0efff;
-            background: #050d18;
+            background: var(--background);
+            color: var(--text);
+            isolation: isolate;
         }
-
-        button, input {
-            font: inherit;
-        }
-
-        /* BACKGROUND */
 
         .background {
             position: fixed;
             inset: 0;
             background:
                 linear-gradient(
-                    rgba(5, 13, 24, 0.88),
-                    rgba(5, 13, 24, 0.96)
+                    rgba(5,13,24,.87),
+                    rgba(5,13,24,.96)
                 ),
                 url("assets/background.png") center / cover;
             z-index: -1;
         }
-
-        /* NAVIGATION */
 
         header {
             display: flex;
@@ -53,55 +51,50 @@
             flex-wrap: wrap;
             gap: 20px;
             padding: 18px 5%;
-            background: rgba(3, 10, 20, 0.9);
-            border-bottom: 1px solid #25465e;
+            background: rgba(3,10,20,.95);
+            border-bottom: 1px solid var(--border);
         }
 
         .brand {
             color: #8edcff;
-            font-size: 15px;
             letter-spacing: 3px;
+            font-size: 15px;
             text-decoration: none;
         }
 
         nav {
             display: flex;
             flex-wrap: wrap;
-            gap: 30px;
+            gap: 25px;
         }
 
         nav a {
             color: #c3d9ed;
             text-decoration: none;
             font-size: 15px;
-            transition: 0.3s;
         }
 
         nav a:hover,
         nav a.active {
-            color: #55cfff;
+            color: var(--accent);
             text-shadow: 0 0 12px #008cff;
         }
-
-        /* MAIN LAYOUT */
 
         .layout {
             display: grid;
             grid-template-columns: 240px minmax(0, 1fr);
             gap: 35px;
-            max-width: 1500px;
+            max-width: 1600px;
             margin: auto;
             padding: 45px 5%;
             min-height: 85vh;
         }
 
-        /* SIDEBAR */
-
         .sidebar {
             align-self: start;
             padding: 20px;
-            background: rgba(10, 30, 50, 0.85);
-            border: 1px solid #25465e;
+            background: rgba(10,30,50,.9);
+            border: 1px solid var(--border);
         }
 
         .sidebar h2 {
@@ -120,31 +113,29 @@
             padding: 14px 12px;
             margin-bottom: 5px;
             background: transparent;
-            border: 1px solid transparent;
             color: #b6ccdf;
+            border: 1px solid transparent;
+            font: inherit;
             text-align: left;
             cursor: pointer;
-            transition: 0.25s;
+            transition: .25s;
         }
 
         .filter:hover,
         .filter.active {
+            background: rgba(40,100,150,.2);
+            border-color: #376987;
             color: #9edfff;
-            background: rgba(40, 100, 150, 0.2);
-            border: 1px solid #376987;
         }
 
         .filter-count {
             font-size: 12px;
-            color: #7195b1;
+            color: #92adc4;
         }
-
-        /* CONTENT HEADER */
 
         .breadcrumb {
             font-size: 12px;
             color: #7195b1;
-            letter-spacing: 1px;
         }
 
         .breadcrumb a {
@@ -158,30 +149,27 @@
             color: #b6e5ff;
             letter-spacing: 3px;
             margin: 20px 0 10px;
-            text-shadow: 0 0 25px rgba(0, 170, 255, 0.2);
         }
 
         .description {
-            color: #92adc4;
+            color: var(--muted);
             line-height: 1.7;
             margin-bottom: 30px;
         }
 
-        /* SEARCH */
-
         .search {
             width: 100%;
             padding: 16px 20px;
-            background: rgba(4, 15, 28, 0.9);
-            color: #e0efff;
+            background: rgba(4,15,28,.9);
             border: 1px solid #376987;
+            color: var(--text);
+            font: inherit;
             outline: none;
-            transition: 0.25s;
         }
 
         .search:focus {
-            border-color: #55cfff;
-            box-shadow: 0 0 15px rgba(0, 170, 255, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0,170,255,.15);
         }
 
         .search::placeholder {
@@ -191,12 +179,12 @@
         .results {
             display: flex;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
             margin: 22px 0;
-            color: #7195b1;
+            color: var(--muted);
             font-size: 13px;
         }
-
-        /* QUEST GRID */
 
         .quest-grid {
             display: grid;
@@ -205,30 +193,33 @@
             gap: 24px;
         }
 
-        /* QUEST CARD */
-
         .quest-card {
-            background: rgba(10, 30, 50, 0.9);
-            border: 1px solid #25465e;
+            display: flex;
+            flex-direction: column;
+            background: rgba(10,30,50,.9);
+            border: 1px solid var(--border);
             overflow: hidden;
-            transition: 0.3s;
+            transition: .3s;
         }
 
         .quest-card:hover {
-            border-color: #55cfff;
+            border-color: var(--accent);
             transform: translateY(-4px);
-            box-shadow: 0 0 25px rgba(0, 150, 255, 0.12);
+            box-shadow: 0 0 25px rgba(0,150,255,.15);
         }
 
         .quest-image {
-            width: 100%;
-            height: 165px;
             display: block;
+            width: 100%;
+            height: 185px;
             object-fit: cover;
-            border-bottom: 1px solid #25465e;
+            border-bottom: 1px solid var(--border);
         }
 
         .quest-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
             padding: 20px;
         }
 
@@ -240,100 +231,70 @@
         }
 
         .quest-title {
-            font-size: 22px;
+            font-size: 23px;
             color: #b6e5ff;
             font-weight: normal;
             margin: 12px 0;
+            overflow-wrap: anywhere;
         }
 
         .quest-description {
-            color: #92adc4;
+            color: var(--muted);
             font-size: 14px;
             line-height: 1.6;
-            min-height: 45px;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
         }
 
         .quest-meta {
             display: flex;
             flex-direction: column;
             gap: 10px;
+            margin-top: auto;
             padding-top: 15px;
-            margin-top: 15px;
-            border-top: 1px solid #25465e;
             color: #a7bfd5;
             font-size: 12px;
         }
 
         .quest-button {
             display: block;
-            width: 100%;
             text-align: center;
             margin-top: 20px;
-            padding: 12px;
+            padding: 13px;
             color: #9edfff;
-            background: rgba(20, 50, 75, 0.7);
+            background: #102a40;
             border: 1px solid #376987;
             font-size: 12px;
             letter-spacing: 2px;
-            cursor: pointer;
-            transition: 0.25s;
+            text-decoration: none;
         }
 
         .quest-button:hover {
             background: #173b55;
-            border-color: #55cfff;
+            border-color: var(--accent);
         }
-
-        /* EMPTY STATE */
 
         .empty {
             grid-column: 1 / -1;
             text-align: center;
             padding: 60px 20px;
-            border: 1px dashed #25465e;
-            color: #92adc4;
+            border: 1px dashed var(--border);
+            color: var(--muted);
         }
 
-        /* QUEST PREVIEW */
-
-        dialog {
-            width: min(600px, 90%);
-            max-height: 85vh;
-            overflow: auto;
-            background: #0a1e32;
-            color: #e0efff;
-            border: 1px solid #489cce;
-            padding: 25px;
+        .error {
+            color: #ff8585;
         }
-
-        dialog::backdrop {
-            background: rgba(0, 0, 0, 0.8);
-        }
-
-        dialog img {
-            width: 100%;
-            max-height: 300px;
-            object-fit: cover;
-        }
-
-        dialog p {
-            line-height: 1.7;
-            color: #a7bfd5;
-        }
-
-        /* FOOTER */
 
         footer {
             padding: 25px;
             text-align: center;
-            background: rgba(3, 10, 20, 0.95);
-            border-top: 1px solid #25465e;
+            background: rgba(3,10,20,.95);
+            border-top: 1px solid var(--border);
             color: #7195b1;
             font-size: 12px;
             letter-spacing: 2px;
         }
-
-        /* MOBILE */
 
         @media (max-width: 768px) {
 
@@ -362,22 +323,17 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-
             * {
                 transition: none;
             }
-
         }
 
     </style>
-
 </head>
 
 <body>
 
     <div class="background" aria-hidden="true"></div>
-
-    <!-- NAVIGATION -->
 
     <header>
 
@@ -392,25 +348,24 @@
             <a href="frontpage.html#guides">Guides</a>
             <a href="frontpage.html#world">World</a>
             <a href="frontpage.html#about">About</a>
+            <a href="login.html">Admin</a>
         </nav>
 
     </header>
 
     <main class="layout">
 
-        <!-- SIDEBAR -->
-
         <aside class="sidebar">
 
             <h2>CATEGORIES</h2>
 
-            <div id="categoryList"></div>
+            <div id="categoryList">
+                Loading categories...
+            </div>
 
         </aside>
 
-        <!-- QUEST ARCHIVE -->
-
-        <section class="content">
+        <section>
 
             <div class="breadcrumb">
                 <a href="frontpage.html">Home</a>
@@ -433,27 +388,25 @@
             >
 
             <div class="results">
-                <span id="resultCount" aria-live="polite"></span>
-                <span id="currentCategory">All Quests</span>
+                <span id="resultCount" aria-live="polite">
+                    Loading quests...
+                </span>
+                <span id="currentCategory">
+                    All Quests
+                </span>
             </div>
 
-            <div class="quest-grid" id="questGrid"></div>
+            <div class="quest-grid" id="questGrid">
+
+                <div class="empty">
+                    ✦ Connecting to the Arcane Archive...
+                </div>
+
+            </div>
 
         </section>
 
     </main>
-
-    <!-- QUEST PREVIEW -->
-
-    <dialog id="questDialog">
-
-        <div id="questPreview"></div>
-
-        <form method="dialog">
-            <button class="quest-button">CLOSE</button>
-        </form>
-
-    </dialog>
 
     <footer>
         RANGERS ARCANI WIKI
@@ -461,186 +414,272 @@
         THE COMMUNITY KNOWLEDGE ARCHIVE
     </footer>
 
-    <script>
+    <script type="module">
 
-        /* QUEST DATABASE - TEMPORARY */
+        import { supabase } from "./supabase.js";
 
-        const quests = [
+        const $ = id => document.getElementById(id);
 
-            {
-                id: 1,
-                title: "The Lost Sanctuary",
-                category: "Main Quests",
-                level: 15,
-                location: "Ancient Forest",
-                description:
-                    "Discover the secrets of an abandoned sanctuary.",
-                image: "assets/background.png"
-            },
+        let quests = [];
+        let categories = [];
+        let activeCategory = "all";
+        let ready = false;
 
-            {
-                id: 2,
-                title: "Echoes of the Past",
-                category: "Side Quests",
-                level: 25,
-                location: "Forgotten Ruins",
-                description:
-                    "Investigate the mysteries of an ancient civilization.",
-                image: "assets/background.png"
-            },
 
-            {
-                id: 3,
-                title: "The Night Watch",
-                category: "Daily Quests",
-                level: 10,
-                location: "Silverwood",
-                description:
-                    "Protect the village from creatures of the night.",
-                image: "assets/background.png"
-            },
+        /* ELEMENT HELPER */
 
-            {
-                id: 4,
-                title: "Arcane Secrets",
-                category: "Hidden Quests",
-                level: 30,
-                location: "Crystal Caverns",
-                description:
-                    "Uncover a forgotten source of arcane power.",
-                image: "assets/background.png"
+        function element(tag, text, className) {
+
+            const node = document.createElement(tag);
+
+            if (text !== undefined) {
+                node.textContent = text;
             }
 
-        ];
+            if (className) {
+                node.className = className;
+            }
 
-        /* CATEGORIES */
-
-        const categories = [
-            "All Quests",
-            "Main Quests",
-            "Side Quests",
-            "Daily Quests",
-            "Hidden Quests",
-            "Event Quests"
-        ];
-
-        let activeCategory = "All Quests";
-
-        const categoryList =
-            document.getElementById("categoryList");
-
-        const questGrid =
-            document.getElementById("questGrid");
-
-        const searchInput =
-            document.getElementById("searchInput");
-
-        /* SAFE HTML TEXT */
-
-        function escapeHTML(value) {
-
-            const div = document.createElement("div");
-
-            div.textContent = String(value);
-
-            return div.innerHTML
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+            return node;
 
         }
+
+
+        /* SAFE IMAGE ADDRESS */
+
+        function safeImageUrl(value) {
+
+            try {
+
+                const url = new URL(value);
+
+                if (url.protocol === "https:") {
+                    return url.href;
+                }
+
+            } catch {}
+
+            return "assets/background.png";
+
+        }
+
+
+        /* CATEGORY NAME */
+
+        function categoryName(id) {
+
+            return categories.find(
+                category => category.id === id
+            )?.name || "Uncategorized";
+
+        }
+
+
+        /* LOAD CATEGORIES */
+
+        async function loadCategories() {
+
+            const { data, error } = await supabase
+                .from("quest_categories")
+                .select("id, name, sort_order")
+                .order("sort_order");
+
+            if (error) throw error;
+
+            categories = data || [];
+
+        }
+
+
+        /* LOAD PUBLISHED QUESTS */
+
+        async function loadQuests() {
+
+            const pageSize = 500;
+
+            let offset = 0;
+            let allQuests = [];
+
+            while (true) {
+
+                const { data, error } = await supabase
+                    .from("quests")
+                    .select(`
+                        id,
+                        title,
+                        description,
+                        category_id,
+                        required_level,
+                        location,
+                        thumbnail,
+                        updated_at
+                    `)
+                    .eq("status", "published")
+                    .order("updated_at", {
+                        ascending: false
+                    })
+                    .order("id")
+                    .range(
+                        offset,
+                        offset + pageSize - 1
+                    );
+
+                if (error) throw error;
+
+                const page = data || [];
+
+                allQuests.push(...page);
+
+                if (page.length < pageSize) break;
+
+                offset += pageSize;
+
+            }
+
+            quests = allQuests;
+
+        }
+
 
         /* RENDER CATEGORIES */
 
         function renderCategories() {
 
-            categoryList.innerHTML = "";
+            const container = $("categoryList");
 
-            categories.forEach(category => {
+            container.replaceChildren();
 
-                const count = category === "All Quests"
-                    ? quests.length
-                    : quests.filter(
-                        quest => quest.category === category
-                    ).length;
+            const list = [
+                {
+                    id: "all",
+                    name: "All Quests"
+                },
+                ...categories
+            ];
 
-                const button =
-                    document.createElement("button");
+            if (quests.some(quest =>
+                !categories.some(category =>
+                    category.id === quest.category_id
+                )
+            )) {
 
-                button.className = "filter";
+                list.push({
+                    id: "uncategorized",
+                    name: "Uncategorized"
+                });
 
-                if (category === activeCategory) {
-                    button.classList.add("active");
-                }
+            }
+
+            list.forEach(category => {
+
+                const count = quests.filter(quest => {
+
+                    if (category.id === "all") return true;
+
+                    if (category.id === "uncategorized") {
+
+                        return !categories.some(
+                            item => item.id === quest.category_id
+                        );
+
+                    }
+
+                    return quest.category_id === category.id;
+
+                }).length;
+
+                const button = element(
+                    "button",
+                    undefined,
+                    "filter"
+                );
+
+                button.type = "button";
+
+                button.classList.toggle(
+                    "active",
+                    activeCategory === category.id
+                );
 
                 button.setAttribute(
                     "aria-pressed",
-                    category === activeCategory
+                    activeCategory === category.id
                 );
 
-                button.innerHTML = `
-                    <span>${escapeHTML(category)}</span>
-                    <span class="filter-count">${count}</span>
-                `;
+                button.append(
+                    element("span", category.name),
+                    element("span", count, "filter-count")
+                );
 
                 button.addEventListener("click", () => {
 
-                    activeCategory = category;
+                    activeCategory = category.id;
+
+                    $("currentCategory").textContent =
+                        category.name;
 
                     renderCategories();
                     renderQuests();
 
                 });
 
-                categoryList.appendChild(button);
+                container.appendChild(button);
 
             });
 
         }
 
-        /* RENDER QUESTS */
+
+        /* FILTER AND DISPLAY QUESTS */
 
         function renderQuests() {
 
-            const query =
-                searchInput.value.trim().toLowerCase();
+            if (!ready) return;
+
+            const query = $("searchInput")
+                .value.trim().toLowerCase();
 
             const filtered = quests.filter(quest => {
 
                 const matchesCategory =
-                    activeCategory === "All Quests" ||
-                    quest.category === activeCategory;
+                    activeCategory === "all" ||
+                    quest.category_id === activeCategory ||
+                    (
+                        activeCategory === "uncategorized" &&
+                        !categories.some(category =>
+                            category.id === quest.category_id
+                        )
+                    );
 
-                const searchableText = [
+                const searchable = [
                     quest.title,
-                    quest.category,
-                    quest.location,
                     quest.description,
-                    quest.level
+                    quest.location,
+                    quest.required_level,
+                    categoryName(quest.category_id)
                 ].join(" ").toLowerCase();
 
-                const matchesSearch =
-                    searchableText.includes(query);
-
-                return matchesCategory && matchesSearch;
+                return matchesCategory &&
+                       searchable.includes(query);
 
             });
 
-            document.getElementById("resultCount")
-                .textContent = `${filtered.length} quests found`;
+            $("resultCount").textContent =
+                `${filtered.length} quests found`;
 
-            document.getElementById("currentCategory")
-                .textContent = activeCategory;
+            const container = $("questGrid");
 
-            questGrid.innerHTML = "";
+            container.replaceChildren();
 
-            if (filtered.length === 0) {
+            if (!filtered.length) {
 
-                questGrid.innerHTML = `
-                    <div class="empty">
-                        <h3>No quests found</h3>
-                        <p>Try another search or category.</p>
-                    </div>
-                `;
+                const text = quests.length
+                    ? "No matching quests found."
+                    : "No published quests yet.";
+
+                container.appendChild(
+                    element("div", text, "empty")
+                );
 
                 return;
 
@@ -648,114 +687,162 @@
 
             filtered.forEach(quest => {
 
-                const card =
-                    document.createElement("article");
+                const card = element(
+                    "article",
+                    undefined,
+                    "quest-card"
+                );
 
-                card.className = "quest-card";
+                const image = element(
+                    "img",
+                    undefined,
+                    "quest-image"
+                );
 
-                card.innerHTML = `
+                image.src = safeImageUrl(quest.thumbnail);
+                image.alt = quest.title;
+                image.loading = "lazy";
 
-                    <img
-                        class="quest-image"
-                        src="${escapeHTML(quest.image)}"
-                        alt="${escapeHTML(quest.title)}"
-                        loading="lazy"
-                    >
+                image.addEventListener("error", () => {
 
-                    <div class="quest-info">
+                    if (!image.src.endsWith(
+                        "/assets/background.png"
+                    )) {
 
-                        <div class="quest-type">
-                            ${escapeHTML(quest.category)}
-                        </div>
+                        image.src = "assets/background.png";
 
-                        <h2 class="quest-title">
-                            ${escapeHTML(quest.title)}
-                        </h2>
+                    }
 
-                        <p class="quest-description">
-                            ${escapeHTML(quest.description)}
-                        </p>
+                });
 
-                        <div class="quest-meta">
+                const info = element(
+                    "div",
+                    undefined,
+                    "quest-info"
+                );
 
-                            <span>
-                                ◈ Required level:
-                                ${escapeHTML(quest.level)}
-                            </span>
+                info.append(
 
-                            <span>
-                                ◇ ${escapeHTML(quest.location)}
-                            </span>
+                    element(
+                        "div",
+                        categoryName(quest.category_id),
+                        "quest-type"
+                    ),
 
-                        </div>
+                    element(
+                        "h2",
+                        quest.title,
+                        "quest-title"
+                    ),
 
-                        <button class="quest-button">
-                            VIEW QUEST
-                        </button>
+                    element(
+                        "p",
+                        quest.description || "",
+                        "quest-description"
+                    )
 
-                    </div>
+                );
 
-                `;
+                const meta = element(
+                    "div",
+                    undefined,
+                    "quest-meta"
+                );
 
-                card.querySelector("button")
-                    .addEventListener("click", () => {
+                if (quest.required_level !== null) {
 
-                        openQuest(quest);
+                    meta.appendChild(
+                        element(
+                            "span",
+                            "◈ Required level: " +
+                            quest.required_level
+                        )
+                    );
 
-                    });
+                }
 
-                questGrid.appendChild(card);
+                if (quest.location) {
+
+                    meta.appendChild(
+                        element(
+                            "span",
+                            "◇ " + quest.location
+                        )
+                    );
+
+                }
+
+                const link = element(
+                    "a",
+                    "VIEW QUEST",
+                    "quest-button"
+                );
+
+                link.href =
+                    "quest.html?id=" +
+                    encodeURIComponent(quest.id);
+
+                info.append(meta, link);
+
+                card.append(image, info);
+
+                container.appendChild(card);
 
             });
 
         }
 
-        /* QUEST PREVIEW */
 
-        function openQuest(quest) {
+        /* SEARCH */
 
-            document.getElementById("questPreview")
-                .innerHTML = `
+        $("searchInput").addEventListener(
+            "input",
+            renderQuests
+        );
 
-                    <img
-                        src="${escapeHTML(quest.image)}"
-                        alt="${escapeHTML(quest.title)}"
-                    >
-
-                    <h2>${escapeHTML(quest.title)}</h2>
-
-                    <p>${escapeHTML(quest.description)}</p>
-
-                    <p>
-                        Required level:
-                        ${escapeHTML(quest.level)}
-                    </p>
-
-                    <p>
-                        Location:
-                        ${escapeHTML(quest.location)}
-                    </p>
-
-                    <p>Full walkthrough coming soon.</p>
-
-                `;
-
-            document.getElementById("questDialog")
-                .showModal();
-
-        }
-
-        /* SEARCH EVENT */
-
-        searchInput.addEventListener("input", renderQuests);
 
         /* INITIALIZATION */
 
-        renderCategories();
-        renderQuests();
+        async function initialize() {
+
+            try {
+
+                await Promise.all([
+                    loadCategories(),
+                    loadQuests()
+                ]);
+
+                ready = true;
+
+                renderCategories();
+                renderQuests();
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("categoryList").textContent =
+                    "Unable to load categories.";
+
+                $("resultCount").textContent =
+                    "Connection error";
+
+                $("questGrid").replaceChildren(
+                    element(
+                        "div",
+                        "Unable to load quests: " +
+                        error.message,
+                        "empty error"
+                    )
+                );
+
+            }
+
+        }
+
+        initialize();
 
     </script>
 
 </body>
-
 </html>
