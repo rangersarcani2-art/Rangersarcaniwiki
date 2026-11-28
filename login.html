@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Administrator Access | Rangers Arcani Wiki</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Georgia, serif;
+            color: #e0efff;
+            background: #050d18;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(
+                    rgba(5, 13, 24, 0.45),
+                    rgba(5, 13, 24, 0.85)
+                ),
+                url("assets/background.png") center / cover;
+            z-index: -1;
+        }
+
+        header {
+            padding: 22px 5%;
+            background: rgba(3, 10, 20, 0.9);
+            border-bottom: 1px solid #25465e;
+        }
+
+        .brand {
+            color: #8edcff;
+            letter-spacing: 3px;
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 85vh;
+            padding: 40px 20px;
+        }
+
+        .login-panel {
+            width: 100%;
+            max-width: 440px;
+            padding: 40px;
+            background: rgba(5, 20, 35, 0.92);
+            border: 1px solid #376987;
+            box-shadow: 0 0 50px rgba(0, 130, 255, 0.12);
+            backdrop-filter: blur(15px);
+        }
+
+        .symbol {
+            text-align: center;
+            font-size: 55px;
+            color: #79d5ff;
+            text-shadow: 0 0 25px #008cff;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            font-weight: normal;
+            color: #b6e5ff;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #92adc4;
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #8edcff;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 25px;
+            background: #050d18;
+            border: 1px solid #25465e;
+            color: #e0efff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #55cfff;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #173b55;
+            border: 1px solid #489cce;
+            color: #c7edff;
+            font-family: Georgia, serif;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #245c80;
+            box-shadow: 0 0 20px rgba(0, 170, 255, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .error {
+            color: #ff8585;
+        }
+
+        .success {
+            color: #8fe4ba;
+        }
+
+        .restricted {
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #7195b1;
+            margin-top: 25px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #8edcff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: #7195b1;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 480px) {
+
+            .login-panel {
+                padding: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <header>
+
+        <a class="brand" href="frontpage.html">
+            ✦ RANGERS ARCANI WIKI
+        </a>
+
+    </header>
+
+    <main>
+
+        <section class="login-panel">
+
+            <div class="symbol">✦</div>
+
+            <h1>Administrator Access</h1>
+
+            <p class="subtitle">
+                Enter the Arcane Archive
+            </p>
+
+            <form id="loginForm">
+
+                <label for="email">
+                    EMAIL ADDRESS
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">
+                    PASSWORD
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" id="loginButton">
+                    SIGN IN
+                </button>
+
+            </form>
+
+            <div id="message"
+                 class="message"
+                 role="status"
+                 aria-live="polite">
+            </div>
+
+            <p class="restricted">
+                RESTRICTED ADMINISTRATOR ACCESS
+            </p>
+
+            <a class="back" href="frontpage.html">
+                ← Return to Wiki
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+        RANGERS ARCANI WIKI — ADMINISTRATION
+    </footer>
+
+    <script type="module">
+
+        import { supabase } from "./supabase.js";
+
+        const form =
+            document.getElementById("loginForm");
+
+        const message =
+            document.getElementById("message");
+
+        const button =
+            document.getElementById("loginButton");
+
+
+        function showMessage(text, type) {
+
+            message.textContent = text;
+
+            message.className = "message " + type;
+
+        }
+
+
+        form.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            button.disabled = true;
+
+            button.textContent = "AUTHENTICATING...";
+
+            message.textContent = "";
+
+            try {
+
+                const email =
+                    document.getElementById("email").value.trim();
+
+                const password =
+                    document.getElementById("password").value;
+
+
+                const { data, error } =
+                    await supabase.auth.signInWithPassword({
+
+                        email: email,
+                        password: password
+
+                    });
+
+
+                if (error) {
+
+                    showMessage(
+                        "Invalid login or authentication error.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                const {
+                    data: isAdmin,
+                    error: adminError
+                } = await supabase.rpc("is_wiki_admin");
+
+
+                if (adminError || !isAdmin) {
+
+                    await supabase.auth.signOut();
+
+                    showMessage(
+                        "Access denied. Administrator privileges required.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                showMessage(
+                    "Login successful. Administrator access granted.",
+                    "success"
+                );
+
+                form.reset();
+
+                // ADMIN PANEL REDIRECT
+                // Enable after creating admin.html:
+                //
+                // window.location.href = "admin.html";
+
+
+            } catch (error) {
+
+                showMessage(
+                    "Connection error. Please try again.",
+                    "error"
+                );
+
+                console.error(error);
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent = "SIGN IN";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
