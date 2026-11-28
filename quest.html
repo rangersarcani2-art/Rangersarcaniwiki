@@ -1,10 +1,11 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
 
+<head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Quest | Rangers Arcani Wiki</title>
 
@@ -36,6 +37,8 @@
             isolation: isolate;
         }
 
+        /* BACKGROUND */
+
         .background {
             position: fixed;
             inset: 0;
@@ -45,8 +48,11 @@
                     rgba(5,13,24,.96)
                 ),
                 url("assets/background.png") center / cover;
+
             z-index: -1;
         }
+
+        /* NAVIGATION */
 
         header {
             display: flex;
@@ -82,6 +88,8 @@
             color: var(--accent);
         }
 
+        /* MAIN CONTENT */
+
         main {
             width: min(1050px, 94%);
             margin: 40px auto;
@@ -108,10 +116,11 @@
 
         .cover {
             width: 100%;
-            max-height: 450px;
+            aspect-ratio: 16 / 7;
             object-fit: cover;
             display: block;
             border-bottom: 1px solid var(--border);
+            cursor: zoom-in;
         }
 
         .quest-body {
@@ -148,6 +157,8 @@
             white-space: pre-wrap;
         }
 
+        /* QUEST DETAILS */
+
         .meta-grid {
             display: grid;
             grid-template-columns:
@@ -181,22 +192,47 @@
             margin: 35px 0;
         }
 
+        /* STANDARDIZED SCREENSHOTS */
+
         .walkthrough-image {
-            margin: 30px 0;
+            width: 100%;
+            max-width: 600px;
+            margin: 30px auto;
         }
 
-        .walkthrough-image img {
+        .image-wrapper {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #376987;
+            border-radius: 4px;
+            background: #050d18;
+        }
+
+        .image-wrapper img {
             display: block;
             width: 100%;
-            height: auto;
-            border: 1px solid #376987;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
             cursor: zoom-in;
-            transition: .25s;
+            transition: .3s;
         }
 
-        .walkthrough-image img:hover {
+        .image-wrapper:hover {
             border-color: var(--accent);
-            box-shadow: 0 0 20px rgba(0,170,255,.15);
+            box-shadow:
+                0 0 20px rgba(0,170,255,.25);
+        }
+
+        .zoom-icon {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            padding: 8px 12px;
+            color: #e0efff;
+            background: rgba(3,10,20,.85);
+            border: 1px solid #376987;
+            font-size: 18px;
+            pointer-events: none;
         }
 
         figcaption {
@@ -204,7 +240,10 @@
             text-align: center;
             font-size: 13px;
             margin-top: 12px;
+            line-height: 1.6;
         }
+
+        /* TIPS AND WARNINGS */
 
         .note {
             padding: 20px 25px;
@@ -232,6 +271,8 @@
             margin-bottom: 0;
         }
 
+        /* REWARDS */
+
         .rewards {
             margin-top: 35px;
             padding: 25px;
@@ -248,6 +289,8 @@
             color: #e8d9b6;
             margin-bottom: 0;
         }
+
+        /* BUTTONS */
 
         .button {
             display: inline-block;
@@ -274,31 +317,61 @@
             border: 1px solid var(--border);
         }
 
+        /* FULL IMAGE VIEWER */
+
         dialog {
-            width: min(1400px, 96%);
-            max-height: 94vh;
+            width: min(1800px, 96vw);
+            max-width: 96vw;
+            max-height: 96vh;
+            max-height: 96dvh;
             padding: 15px;
-            background: #050d18;
+            background: #030810;
             color: var(--text);
             border: 1px solid #376987;
             overflow: auto;
         }
 
         dialog::backdrop {
-            background: rgba(0,0,0,.92);
+            background: rgba(0,0,0,.94);
+        }
+
+        .viewer-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .close-image {
+            padding: 10px 16px;
+            background: #102a40;
+            border: 1px solid #376987;
+            color: #e0efff;
+            cursor: pointer;
+        }
+
+        .close-image:hover {
+            border-color: var(--accent);
         }
 
         dialog img {
             display: block;
+            width: auto;
+            height: auto;
             max-width: 100%;
             max-height: 80vh;
+            max-height: 80dvh;
             object-fit: contain;
             margin: auto;
         }
 
-        dialog form {
+        .viewer-caption {
             text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin: 12px 0 0;
         }
+
+        /* FOOTER */
 
         footer {
             padding: 25px;
@@ -309,6 +382,8 @@
             font-size: 12px;
             letter-spacing: 2px;
         }
+
+        /* MOBILE */
 
         @media (max-width: 768px) {
 
@@ -337,6 +412,10 @@
                 font-size: 16px;
             }
 
+            .walkthrough-image {
+                max-width: 100%;
+            }
+
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -346,7 +425,6 @@
         }
 
     </style>
-
 </head>
 
 <body>
@@ -374,9 +452,7 @@
         <div class="breadcrumb">
 
             <a href="frontpage.html">Home</a>
-
             / <a href="quests.html">Quest Archive</a>
-
             / <span id="breadcrumbTitle">Quest</span>
 
         </div>
@@ -418,8 +494,7 @@
 
                 </section>
 
-                <a class="button"
-                   href="quests.html">
+                <a class="button" href="quests.html">
 
                     ← BACK TO QUEST ARCHIVE
 
@@ -431,19 +506,23 @@
 
     </main>
 
-    <dialog id="imageDialog">
+    <!-- FULL IMAGE VIEWER -->
 
-        <img id="largeImage" alt="Enlarged quest screenshot">
+    <dialog id="imageDialog" aria-label="Full image viewer">
 
-        <form method="dialog">
+        <div class="viewer-toolbar">
 
-            <button class="button">
+            <button class="close-image" id="closeImage">
 
-                CLOSE IMAGE
+                ✕ CLOSE
 
             </button>
 
-        </form>
+        </div>
+
+        <img id="largeImage" alt="Enlarged screenshot">
+
+        <p id="imageCaption" class="viewer-caption"></p>
 
     </dialog>
 
@@ -469,7 +548,7 @@
         const questId = params.get("id");
 
 
-        /* SAFE ELEMENT CREATION */
+        /* CREATE ELEMENT */
 
         function element(tag, text, className) {
 
@@ -497,9 +576,7 @@
                 const url = new URL(value);
 
                 if (url.protocol === "https:") {
-
                     return url.href;
-
                 }
 
             } catch {}
@@ -509,7 +586,7 @@
         }
 
 
-        /* IMAGE ZOOM */
+        /* IMAGE VIEWER */
 
         function openImage(url, caption) {
 
@@ -518,9 +595,28 @@
             $("largeImage").alt =
                 caption || "Quest screenshot";
 
+            $("imageCaption").textContent =
+                caption || "";
+
             $("imageDialog").showModal();
 
         }
+
+        $("closeImage").addEventListener("click", () => {
+
+            $("imageDialog").close();
+
+        });
+
+        $("imageDialog").addEventListener("click", event => {
+
+            if (event.target === $("imageDialog")) {
+
+                $("imageDialog").close();
+
+            }
+
+        });
 
         $("imageDialog").addEventListener("close", () => {
 
@@ -529,7 +625,44 @@
         });
 
 
-        /* META INFORMATION */
+        /* ENABLE IMAGE ZOOM */
+
+        function enableZoom(image, url, caption) {
+
+            image.tabIndex = 0;
+
+            image.setAttribute("role", "button");
+
+            image.setAttribute(
+                "aria-label",
+                "Enlarge image"
+            );
+
+            image.addEventListener("click", () => {
+
+                openImage(url, caption);
+
+            });
+
+            image.addEventListener("keydown", event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
+                    event.preventDefault();
+
+                    openImage(url, caption);
+
+                }
+
+            });
+
+        }
+
+
+        /* QUEST DETAILS */
 
         function addMeta(label, value) {
 
@@ -547,17 +680,9 @@
 
             card.append(
 
-                element(
-                    "div",
-                    label,
-                    "meta-label"
-                ),
+                element("div", label, "meta-label"),
 
-                element(
-                    "div",
-                    value,
-                    "meta-value"
-                )
+                element("div", value, "meta-value")
 
             );
 
@@ -580,6 +705,12 @@
                 "walkthrough-image"
             );
 
+            const wrapper = element(
+                "div",
+                undefined,
+                "image-wrapper"
+            );
+
             const image = element("img");
 
             image.src = url;
@@ -589,45 +720,24 @@
 
             image.loading = "lazy";
 
-            image.tabIndex = 0;
+            enableZoom(image, url, step.image_caption);
 
-            image.setAttribute("role", "button");
-
-            image.setAttribute(
-                "aria-label",
-                "Enlarge screenshot"
+            const zoomIcon = element(
+                "span",
+                "⛶",
+                "zoom-icon"
             );
 
-            image.addEventListener("click", () => {
+            zoomIcon.setAttribute("aria-hidden", "true");
 
-                openImage(url, step.image_caption);
+            wrapper.append(image, zoomIcon);
 
-            });
-
-            image.addEventListener("keydown", event => {
-
-                if (
-                    event.key === "Enter" ||
-                    event.key === " "
-                ) {
-
-                    event.preventDefault();
-
-                    openImage(url, step.image_caption);
-
-                }
-
-            });
-
-            figure.appendChild(image);
+            figure.appendChild(wrapper);
 
             if (step.image_caption) {
 
                 figure.appendChild(
-                    element(
-                        "figcaption",
-                        step.image_caption
-                    )
+                    element("figcaption", step.image_caption)
                 );
 
             }
@@ -637,7 +747,7 @@
         }
 
 
-        /* RENDER TIP OR WARNING */
+        /* TIPS AND WARNINGS */
 
         function renderNote(step) {
 
@@ -658,10 +768,7 @@
                     "note-title"
                 ),
 
-                element(
-                    "p",
-                    step.content || ""
-                )
+                element("p", step.content || "")
 
             );
 
@@ -670,7 +777,7 @@
         }
 
 
-        /* RENDER CONTENT BLOCKS */
+        /* CONTENT BLOCKS */
 
         function renderSteps(steps) {
 
@@ -685,10 +792,7 @@
                     case "heading":
 
                         container.appendChild(
-                            element(
-                                "h2",
-                                step.title || ""
-                            )
+                            element("h2", step.title || "")
                         );
 
                         break;
@@ -696,10 +800,7 @@
                     case "text":
 
                         container.appendChild(
-                            element(
-                                "p",
-                                step.content || ""
-                            )
+                            element("p", step.content || "")
                         );
 
                         break;
@@ -719,9 +820,7 @@
 
                     case "divider":
 
-                        container.appendChild(
-                            element("hr")
-                        );
+                        container.appendChild(element("hr"));
 
                         break;
 
@@ -744,12 +843,9 @@
                         .test(questId)
                 ) {
 
-                    throw new Error(
-                        "Invalid quest ID."
-                    );
+                    throw new Error("Invalid quest ID.");
 
                 }
-
 
                 const { data: quest, error } =
                     await supabase
@@ -770,7 +866,7 @@
                 }
 
 
-                /* LOAD QUEST CONTENT */
+                /* LOAD CONTENT */
 
                 const steps = [];
 
@@ -798,17 +894,16 @@
 
                     steps.push(...(page || []));
 
-                    if (
-                        !page ||
-                        page.length < pageSize
-                    ) break;
+                    if (!page || page.length < pageSize) {
+                        break;
+                    }
 
                     offset += pageSize;
 
                 }
 
 
-                /* LOAD CATEGORY */
+                /* CATEGORY */
 
                 let categoryName = "Uncategorized";
 
@@ -824,33 +919,26 @@
                         .maybeSingle();
 
                     if (categoryError) {
-
                         throw categoryError;
-
                     }
 
                     if (category) {
-
                         categoryName = category.name;
-
                     }
 
                 }
 
 
-                /* DISPLAY GENERAL INFORMATION */
+                /* GENERAL INFORMATION */
 
                 document.title =
                     quest.title + " | Rangers Arcani Wiki";
 
-                $("breadcrumbTitle").textContent =
-                    quest.title;
+                $("breadcrumbTitle").textContent = quest.title;
 
-                $("questTitle").textContent =
-                    quest.title;
+                $("questTitle").textContent = quest.title;
 
-                $("category").textContent =
-                    categoryName;
+                $("category").textContent = categoryName;
 
                 $("description").textContent =
                     quest.description || "";
@@ -858,38 +946,30 @@
 
                 /* COVER IMAGE */
 
-                const cover = safeImageUrl(
-                    quest.thumbnail
-                );
+                const cover = safeImageUrl(quest.thumbnail);
 
                 if (cover) {
 
-                    $("coverImage").src = cover;
+                    const image = $("coverImage");
 
-                    $("coverImage").alt =
-                        quest.title;
+                    image.src = cover;
 
-                    $("coverImage").hidden = false;
+                    image.alt = quest.title;
+
+                    image.hidden = false;
+
+                    enableZoom(image, cover, quest.title);
 
                 }
 
 
                 /* QUEST DETAILS */
 
-                addMeta(
-                    "Required Level",
-                    quest.required_level
-                );
+                addMeta("Required Level", quest.required_level);
 
-                addMeta(
-                    "Location",
-                    quest.location
-                );
+                addMeta("Location", quest.location);
 
-                addMeta(
-                    "Quest Giver",
-                    quest.quest_giver
-                );
+                addMeta("Quest Giver", quest.quest_giver);
 
 
                 /* WALKTHROUGH */
@@ -901,15 +981,12 @@
 
                 if (quest.rewards) {
 
-                    $("rewards").textContent =
-                        quest.rewards;
+                    $("rewards").textContent = quest.rewards;
 
                     $("rewardsPanel").hidden = false;
 
                 }
 
-
-                /* DISPLAY QUEST */
 
                 $("loading").hidden = true;
 
@@ -924,8 +1001,7 @@
 
                     element(
                         "p",
-                        "Unable to load quest: " +
-                        error.message
+                        "Unable to load quest: " + error.message
                     )
 
                 );
