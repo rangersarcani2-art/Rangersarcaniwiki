@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quest Archive | Rangers Arcani Wiki</title>
+
+    <style>
+
+        /* GLOBAL */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Georgia, serif;
+            color: #e0efff;
+            background: #050d18;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        /* BACKGROUND */
+
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(
+                    rgba(5, 13, 24, 0.88),
+                    rgba(5, 13, 24, 0.96)
+                ),
+                url("assets/background.png") center / cover;
+            z-index: -1;
+        }
+
+        /* NAVIGATION */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 18px 5%;
+            background: rgba(3, 10, 20, 0.9);
+            border-bottom: 1px solid #25465e;
+        }
+
+        .brand {
+            color: #8edcff;
+            font-size: 15px;
+            letter-spacing: 3px;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        nav a {
+            color: #c3d9ed;
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #55cfff;
+            text-shadow: 0 0 12px #008cff;
+        }
+
+        /* MAIN LAYOUT */
+
+        .layout {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            gap: 35px;
+            max-width: 1500px;
+            margin: auto;
+            padding: 45px 5%;
+            min-height: 85vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            align-self: start;
+            padding: 20px;
+            background: rgba(10, 30, 50, 0.85);
+            border: 1px solid #25465e;
+        }
+
+        .sidebar h2 {
+            margin: 0 0 25px;
+            font-size: 13px;
+            font-weight: normal;
+            color: #8edcff;
+            letter-spacing: 3px;
+        }
+
+        .filter {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 14px 12px;
+            margin-bottom: 5px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #b6ccdf;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .filter:hover,
+        .filter.active {
+            color: #9edfff;
+            background: rgba(40, 100, 150, 0.2);
+            border: 1px solid #376987;
+        }
+
+        .filter-count {
+            font-size: 12px;
+            color: #7195b1;
+        }
+
+        /* CONTENT HEADER */
+
+        .breadcrumb {
+            font-size: 12px;
+            color: #7195b1;
+            letter-spacing: 1px;
+        }
+
+        .breadcrumb a {
+            color: #8edcff;
+            text-decoration: none;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: normal;
+            color: #b6e5ff;
+            letter-spacing: 3px;
+            margin: 20px 0 10px;
+            text-shadow: 0 0 25px rgba(0, 170, 255, 0.2);
+        }
+
+        .description {
+            color: #92adc4;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        /* SEARCH */
+
+        .search {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(4, 15, 28, 0.9);
+            color: #e0efff;
+            border: 1px solid #376987;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        .search:focus {
+            border-color: #55cfff;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.15);
+        }
+
+        .search::placeholder {
+            color: #7195b1;
+        }
+
+        .results {
+            display: flex;
+            justify-content: space-between;
+            margin: 22px 0;
+            color: #7195b1;
+            font-size: 13px;
+        }
+
+        /* QUEST GRID */
+
+        .quest-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fill, minmax(240px, 1fr));
+            gap: 24px;
+        }
+
+        /* QUEST CARD */
+
+        .quest-card {
+            background: rgba(10, 30, 50, 0.9);
+            border: 1px solid #25465e;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .quest-card:hover {
+            border-color: #55cfff;
+            transform: translateY(-4px);
+            box-shadow: 0 0 25px rgba(0, 150, 255, 0.12);
+        }
+
+        .quest-image {
+            width: 100%;
+            height: 165px;
+            display: block;
+            object-fit: cover;
+            border-bottom: 1px solid #25465e;
+        }
+
+        .quest-info {
+            padding: 20px;
+        }
+
+        .quest-type {
+            font-size: 10px;
+            color: #79d5ff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .quest-title {
+            font-size: 22px;
+            color: #b6e5ff;
+            font-weight: normal;
+            margin: 12px 0;
+        }
+
+        .quest-description {
+            color: #92adc4;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 45px;
+        }
+
+        .quest-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 15px;
+            margin-top: 15px;
+            border-top: 1px solid #25465e;
+            color: #a7bfd5;
+            font-size: 12px;
+        }
+
+        .quest-button {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            color: #9edfff;
+            background: rgba(20, 50, 75, 0.7);
+            border: 1px solid #376987;
+            font-size: 12px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .quest-button:hover {
+            background: #173b55;
+            border-color: #55cfff;
+        }
+
+        /* EMPTY STATE */
+
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            border: 1px dashed #25465e;
+            color: #92adc4;
+        }
+
+        /* QUEST PREVIEW */
+
+        dialog {
+            width: min(600px, 90%);
+            max-height: 85vh;
+            overflow: auto;
+            background: #0a1e32;
+            color: #e0efff;
+            border: 1px solid #489cce;
+            padding: 25px;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        dialog img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+        }
+
+        dialog p {
+            line-height: 1.7;
+            color: #a7bfd5;
+        }
+
+        /* FOOTER */
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            background: rgba(3, 10, 20, 0.95);
+            border-top: 1px solid #25465e;
+            color: #7195b1;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 768px) {
+
+            header {
+                flex-direction: column;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 25px 5%;
+            }
+
+            .quest-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            * {
+                transition: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="background" aria-hidden="true"></div>
+
+    <!-- NAVIGATION -->
+
+    <header>
+
+        <a class="brand" href="frontpage.html">
+            ✦ RANGERS ARCANI
+        </a>
+
+        <nav>
+            <a href="frontpage.html">Home</a>
+            <a href="quests.html" class="active"
+               aria-current="page">Quests</a>
+            <a href="frontpage.html#guides">Guides</a>
+            <a href="frontpage.html#world">World</a>
+            <a href="frontpage.html#about">About</a>
+        </nav>
+
+    </header>
+
+    <main class="layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h2>CATEGORIES</h2>
+
+            <div id="categoryList"></div>
+
+        </aside>
+
+        <!-- QUEST ARCHIVE -->
+
+        <section class="content">
+
+            <div class="breadcrumb">
+                <a href="frontpage.html">Home</a>
+                / Quest Archive
+            </div>
+
+            <h1>Quest Archive</h1>
+
+            <p class="description">
+                Discover quests, explore hidden secrets
+                and find your path through the world.
+            </p>
+
+            <input
+                type="search"
+                class="search"
+                id="searchInput"
+                placeholder="Search quests..."
+                aria-label="Search quests"
+            >
+
+            <div class="results">
+                <span id="resultCount" aria-live="polite"></span>
+                <span id="currentCategory">All Quests</span>
+            </div>
+
+            <div class="quest-grid" id="questGrid"></div>
+
+        </section>
+
+    </main>
+
+    <!-- QUEST PREVIEW -->
+
+    <dialog id="questDialog">
+
+        <div id="questPreview"></div>
+
+        <form method="dialog">
+            <button class="quest-button">CLOSE</button>
+        </form>
+
+    </dialog>
+
+    <footer>
+        RANGERS ARCANI WIKI
+        <br><br>
+        THE COMMUNITY KNOWLEDGE ARCHIVE
+    </footer>
+
+    <script>
+
+        /* QUEST DATABASE - TEMPORARY */
+
+        const quests = [
+
+            {
+                id: 1,
+                title: "The Lost Sanctuary",
+                category: "Main Quests",
+                level: 15,
+                location: "Ancient Forest",
+                description:
+                    "Discover the secrets of an abandoned sanctuary.",
+                image: "assets/background.png"
+            },
+
+            {
+                id: 2,
+                title: "Echoes of the Past",
+                category: "Side Quests",
+                level: 25,
+                location: "Forgotten Ruins",
+                description:
+                    "Investigate the mysteries of an ancient civilization.",
+                image: "assets/background.png"
+            },
+
+            {
+                id: 3,
+                title: "The Night Watch",
+                category: "Daily Quests",
+                level: 10,
+                location: "Silverwood",
+                description:
+                    "Protect the village from creatures of the night.",
+                image: "assets/background.png"
+            },
+
+            {
+                id: 4,
+                title: "Arcane Secrets",
+                category: "Hidden Quests",
+                level: 30,
+                location: "Crystal Caverns",
+                description:
+                    "Uncover a forgotten source of arcane power.",
+                image: "assets/background.png"
+            }
+
+        ];
+
+        /* CATEGORIES */
+
+        const categories = [
+            "All Quests",
+            "Main Quests",
+            "Side Quests",
+            "Daily Quests",
+            "Hidden Quests",
+            "Event Quests"
+        ];
+
+        let activeCategory = "All Quests";
+
+        const categoryList =
+            document.getElementById("categoryList");
+
+        const questGrid =
+            document.getElementById("questGrid");
+
+        const searchInput =
+            document.getElementById("searchInput");
+
+        /* SAFE HTML TEXT */
+
+        function escapeHTML(value) {
+
+            const div = document.createElement("div");
+
+            div.textContent = String(value);
+
+            return div.innerHTML
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+
+        }
+
+        /* RENDER CATEGORIES */
+
+        function renderCategories() {
+
+            categoryList.innerHTML = "";
+
+            categories.forEach(category => {
+
+                const count = category === "All Quests"
+                    ? quests.length
+                    : quests.filter(
+                        quest => quest.category === category
+                    ).length;
+
+                const button =
+                    document.createElement("button");
+
+                button.className = "filter";
+
+                if (category === activeCategory) {
+                    button.classList.add("active");
+                }
+
+                button.setAttribute(
+                    "aria-pressed",
+                    category === activeCategory
+                );
+
+                button.innerHTML = `
+                    <span>${escapeHTML(category)}</span>
+                    <span class="filter-count">${count}</span>
+                `;
+
+                button.addEventListener("click", () => {
+
+                    activeCategory = category;
+
+                    renderCategories();
+                    renderQuests();
+
+                });
+
+                categoryList.appendChild(button);
+
+            });
+
+        }
+
+        /* RENDER QUESTS */
+
+        function renderQuests() {
+
+            const query =
+                searchInput.value.trim().toLowerCase();
+
+            const filtered = quests.filter(quest => {
+
+                const matchesCategory =
+                    activeCategory === "All Quests" ||
+                    quest.category === activeCategory;
+
+                const searchableText = [
+                    quest.title,
+                    quest.category,
+                    quest.location,
+                    quest.description,
+                    quest.level
+                ].join(" ").toLowerCase();
+
+                const matchesSearch =
+                    searchableText.includes(query);
+
+                return matchesCategory && matchesSearch;
+
+            });
+
+            document.getElementById("resultCount")
+                .textContent = `${filtered.length} quests found`;
+
+            document.getElementById("currentCategory")
+                .textContent = activeCategory;
+
+            questGrid.innerHTML = "";
+
+            if (filtered.length === 0) {
+
+                questGrid.innerHTML = `
+                    <div class="empty">
+                        <h3>No quests found</h3>
+                        <p>Try another search or category.</p>
+                    </div>
+                `;
+
+                return;
+
+            }
+
+            filtered.forEach(quest => {
+
+                const card =
+                    document.createElement("article");
+
+                card.className = "quest-card";
+
+                card.innerHTML = `
+
+                    <img
+                        class="quest-image"
+                        src="${escapeHTML(quest.image)}"
+                        alt="${escapeHTML(quest.title)}"
+                        loading="lazy"
+                    >
+
+                    <div class="quest-info">
+
+                        <div class="quest-type">
+                            ${escapeHTML(quest.category)}
+                        </div>
+
+                        <h2 class="quest-title">
+                            ${escapeHTML(quest.title)}
+                        </h2>
+
+                        <p class="quest-description">
+                            ${escapeHTML(quest.description)}
+                        </p>
+
+                        <div class="quest-meta">
+
+                            <span>
+                                ◈ Required level:
+                                ${escapeHTML(quest.level)}
+                            </span>
+
+                            <span>
+                                ◇ ${escapeHTML(quest.location)}
+                            </span>
+
+                        </div>
+
+                        <button class="quest-button">
+                            VIEW QUEST
+                        </button>
+
+                    </div>
+
+                `;
+
+                card.querySelector("button")
+                    .addEventListener("click", () => {
+
+                        openQuest(quest);
+
+                    });
+
+                questGrid.appendChild(card);
+
+            });
+
+        }
+
+        /* QUEST PREVIEW */
+
+        function openQuest(quest) {
+
+            document.getElementById("questPreview")
+                .innerHTML = `
+
+                    <img
+                        src="${escapeHTML(quest.image)}"
+                        alt="${escapeHTML(quest.title)}"
+                    >
+
+                    <h2>${escapeHTML(quest.title)}</h2>
+
+                    <p>${escapeHTML(quest.description)}</p>
+
+                    <p>
+                        Required level:
+                        ${escapeHTML(quest.level)}
+                    </p>
+
+                    <p>
+                        Location:
+                        ${escapeHTML(quest.location)}
+                    </p>
+
+                    <p>Full walkthrough coming soon.</p>
+
+                `;
+
+            document.getElementById("questDialog")
+                .showModal();
+
+        }
+
+        /* SEARCH EVENT */
+
+        searchInput.addEventListener("input", renderQuests);
+
+        /* INITIALIZATION */
+
+        renderCategories();
+        renderQuests();
+
+    </script>
+
+</body>
+
+</html>
