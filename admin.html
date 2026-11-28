@@ -1,0 +1,1064 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Rangers Arcani Wiki</title>
+
+    <style>
+
+        :root {
+            --background: #050d18;
+            --panel: #0a1e32;
+            --border: #25465e;
+            --accent: #55cfff;
+            --text: #e0efff;
+            --muted: #92adc4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Georgia, serif;
+            color: var(--text);
+            background: var(--background);
+            isolation: isolate;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(
+                    rgba(5, 13, 24, 0.88),
+                    rgba(5, 13, 24, 0.96)
+                ),
+                url("assets/background.png") center / cover;
+            z-index: -1;
+        }
+
+
+        /* HEADER */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px 30px;
+            background: rgba(3, 10, 20, 0.95);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: #8edcff;
+            letter-spacing: 3px;
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        .admin-status {
+            color: #8fe4ba;
+            font-size: 13px;
+        }
+
+
+        /* MAIN LAYOUT */
+
+        .layout {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            min-height: 90vh;
+        }
+
+
+        /* SIDEBAR */
+
+        .sidebar {
+            padding: 30px 20px;
+            background: rgba(5, 20, 35, 0.9);
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            margin-bottom: 25px;
+            color: #7195b1;
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        .nav-item {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            text-align: left;
+            text-decoration: none;
+            color: #b6ccdf;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            border-color: #376987;
+            color: var(--accent);
+            background: rgba(40, 100, 150, 0.15);
+        }
+
+        .nav-item:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .separator {
+            margin: 25px 0;
+            border: 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout {
+            color: #ff9a9a;
+        }
+
+
+        /* CONTENT */
+
+        .content {
+            padding: 40px;
+            min-width: 0;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 34px;
+            font-weight: normal;
+            color: #b6e5ff;
+        }
+
+        h2 {
+            font-weight: normal;
+            color: #b6e5ff;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 35px;
+        }
+
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 25px;
+            background: rgba(10, 30, 50, 0.9);
+            border: 1px solid var(--border);
+            transition: 0.25s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 150, 255, 0.1);
+        }
+
+        .stat-icon {
+            color: #79d5ff;
+            font-size: 25px;
+        }
+
+        .stat-number {
+            font-size: 38px;
+            margin: 15px 0 8px;
+            color: #b6e5ff;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+
+        /* BUTTONS */
+
+        .button {
+            display: inline-block;
+            padding: 14px 25px;
+            background: #173b55;
+            color: #c7edff;
+            border: 1px solid #489cce;
+            text-decoration: none;
+            letter-spacing: 1px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .button:hover {
+            background: #245c80;
+            box-shadow: 0 0 20px rgba(0, 170, 255, 0.2);
+        }
+
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+
+        /* PANELS */
+
+        .panel {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(10, 30, 50, 0.85);
+            border: 1px solid var(--border);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--muted);
+            border: 1px dashed var(--border);
+        }
+
+        .empty-symbol {
+            font-size: 40px;
+            color: #376987;
+            margin-bottom: 15px;
+        }
+
+
+        /* QUEST TABLE */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 15px;
+            color: #79d5ff;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            color: #b6ccdf;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: rgba(40, 100, 150, 0.08);
+        }
+
+        .status-published {
+            color: #8fe4ba;
+        }
+
+        .status-draft {
+            color: #e4c078;
+        }
+
+
+        /* SYSTEM INFORMATION */
+
+        .system-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .online {
+            color: #8fe4ba;
+        }
+
+        .error {
+            color: #ff8585;
+        }
+
+        .message {
+            color: #92adc4;
+            line-height: 1.6;
+        }
+
+        #loadingScreen {
+            text-align: center;
+            padding: 100px 20px;
+            color: #8edcff;
+            letter-spacing: 2px;
+        }
+
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #7195b1;
+            font-size: 11px;
+            letter-spacing: 2px;
+            border-top: 1px solid var(--border);
+            background: #030a14;
+        }
+
+
+        /* MOBILE */
+
+        @media (max-width: 1100px) {
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .content {
+                padding: 25px 15px;
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <div id="loadingScreen" role="status">
+
+        ✦ VERIFYING ADMINISTRATOR ACCESS...
+
+    </div>
+
+    <div id="adminApp" hidden>
+
+        <!-- HEADER -->
+
+        <header>
+
+            <a class="brand" href="frontpage.html">
+                ✦ RANGERS ARCANI — ADMINISTRATION
+            </a>
+
+            <div class="admin-status">
+                ● Administrator
+            </div>
+
+        </header>
+
+
+        <div class="layout">
+
+            <!-- SIDEBAR -->
+
+            <aside class="sidebar">
+
+                <div class="sidebar-title">
+                    ADMINISTRATION
+                </div>
+
+                <a class="nav-item active"
+                   href="admin.html">
+
+                    ◈ Dashboard
+
+                </a>
+
+                <a class="nav-item"
+                   href="#recentQuests">
+
+                    ✧ Quests
+
+                </a>
+
+                <button class="nav-item" disabled>
+
+                    ▤ Categories — Soon
+
+                </button>
+
+                <button class="nav-item" disabled>
+
+                    ◇ Media Library — Soon
+
+                </button>
+
+                <hr class="separator">
+
+                <a class="nav-item"
+                   href="frontpage.html">
+
+                    ↗ View Wiki
+
+                </a>
+
+                <button class="nav-item logout"
+                        id="logoutButton">
+
+                    ⏻ Logout
+
+                </button>
+
+            </aside>
+
+
+            <!-- MAIN CONTENT -->
+
+            <main class="content">
+
+                <h1>Admin Dashboard</h1>
+
+                <p class="subtitle">
+
+                    Welcome to the Arcane Archive.
+                    Manage your quests and wiki content.
+
+                </p>
+
+
+                <!-- STATISTICS -->
+
+                <div class="stats">
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">✧</div>
+
+                        <div class="stat-number"
+                             id="totalQuests">—</div>
+
+                        <div class="stat-label">
+                            Total Quests
+                        </div>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">✓</div>
+
+                        <div class="stat-number"
+                             id="publishedQuests">—</div>
+
+                        <div class="stat-label">
+                            Published
+                        </div>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">✎</div>
+
+                        <div class="stat-number"
+                             id="draftQuests">—</div>
+
+                        <div class="stat-label">
+                            Drafts
+                        </div>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <div class="stat-icon">▤</div>
+
+                        <div class="stat-number"
+                             id="totalCategories">—</div>
+
+                        <div class="stat-label">
+                            Categories
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="actions">
+
+                    <button class="button"
+                            id="createQuestButton"
+                            disabled>
+
+                        + CREATE NEW QUEST — SOON
+
+                    </button>
+
+                    <button class="button"
+                            id="refreshButton">
+
+                        ↻ REFRESH DATA
+
+                    </button>
+
+                </div>
+
+                <p id="dashboardMessage"
+                   class="message"
+                   role="status"></p>
+
+
+                <!-- RECENT QUESTS -->
+
+                <section class="panel"
+                         id="recentQuests">
+
+                    <h2>Recent Quests</h2>
+
+                    <div id="questList">
+
+                        <div class="empty">
+
+                            Loading quests...
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SYSTEM STATUS -->
+
+                <section class="panel">
+
+                    <h2>System Information</h2>
+
+                    <div class="system-row">
+
+                        <span>Database connection</span>
+
+                        <span id="databaseStatus">
+                            Checking...
+                        </span>
+
+                    </div>
+
+                    <div class="system-row">
+
+                        <span>Administrator privileges</span>
+
+                        <span class="online">
+                            Verified
+                        </span>
+
+                    </div>
+
+                    <div class="system-row">
+
+                        <span>Storage bucket</span>
+
+                        <span id="storageStatus">
+                            Checking...
+                        </span>
+
+                    </div>
+
+                    <div class="system-row">
+
+                        <span>Logged in as</span>
+
+                        <span id="adminEmail"></span>
+
+                    </div>
+
+                    <div class="system-row">
+
+                        <span>Wiki version</span>
+
+                        <span>0.3 — Development</span>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+        <footer>
+
+            RANGERS ARCANI WIKI — ADMINISTRATION SYSTEM
+
+        </footer>
+
+    </div>
+
+
+    <script type="module">
+
+        import { supabase } from "./supabase.js";
+
+
+        const $ = id => document.getElementById(id);
+
+
+        /* ADMINISTRATOR VERIFICATION */
+
+        async function verifyAdmin() {
+
+            const { data: { user }, error } =
+                await supabase.auth.getUser();
+
+            if (error || !user) {
+
+                window.location.replace("login.html");
+
+                return false;
+
+            }
+
+            const {
+                data: isAdmin,
+                error: adminError
+            } = await supabase.rpc("is_wiki_admin");
+
+            if (adminError || !isAdmin) {
+
+                await supabase.auth.signOut();
+
+                window.location.replace("login.html");
+
+                return false;
+
+            }
+
+            $("adminEmail").textContent = user.email;
+
+            $("loadingScreen").hidden = true;
+
+            $("adminApp").hidden = false;
+
+            return true;
+
+        }
+
+
+        /* LOAD DASHBOARD */
+
+        async function loadDashboard() {
+
+            $("refreshButton").disabled = true;
+
+            $("dashboardMessage").textContent =
+                "Loading dashboard data...";
+
+            try {
+
+                const results = await Promise.all([
+
+                    supabase
+                        .from("quests")
+                        .select("id", {
+                            count: "exact",
+                            head: true
+                        }),
+
+                    supabase
+                        .from("quests")
+                        .select("id", {
+                            count: "exact",
+                            head: true
+                        })
+                        .eq("status", "published"),
+
+                    supabase
+                        .from("quests")
+                        .select("id", {
+                            count: "exact",
+                            head: true
+                        })
+                        .eq("status", "draft"),
+
+                    supabase
+                        .from("quest_categories")
+                        .select("id", {
+                            count: "exact",
+                            head: true
+                        }),
+
+                    supabase
+                        .from("quests")
+                        .select(
+                            "id, title, status, updated_at"
+                        )
+                        .order("updated_at", {
+                            ascending: false
+                        })
+                        .limit(10)
+
+                ]);
+
+
+                const failed = results.find(
+                    result => result.error
+                );
+
+                if (failed) {
+                    throw failed.error;
+                }
+
+
+                $("totalQuests").textContent =
+                    results[0].count ?? 0;
+
+                $("publishedQuests").textContent =
+                    results[1].count ?? 0;
+
+                $("draftQuests").textContent =
+                    results[2].count ?? 0;
+
+                $("totalCategories").textContent =
+                    results[3].count ?? 0;
+
+
+                renderQuests(results[4].data || []);
+
+
+                $("databaseStatus").textContent =
+                    "● Connected";
+
+                $("databaseStatus").className =
+                    "online";
+
+                $("dashboardMessage").textContent = "";
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("databaseStatus").textContent =
+                    "Connection error";
+
+                $("databaseStatus").className =
+                    "error";
+
+                $("dashboardMessage").textContent =
+                    "Unable to load data: " + error.message;
+
+                $("questList").textContent =
+                    "Unable to load quests.";
+
+                [
+                    "totalQuests",
+                    "publishedQuests",
+                    "draftQuests",
+                    "totalCategories"
+                ].forEach(id => {
+
+                    $(id).textContent = "—";
+
+                });
+
+            } finally {
+
+                $("refreshButton").disabled = false;
+
+            }
+
+        }
+
+
+        /* STORAGE STATUS */
+
+        async function checkStorage() {
+
+            try {
+
+                const { error } = await supabase.storage
+                    .from("quest-images")
+                    .list("", {
+                        limit: 1
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                $("storageStatus").textContent =
+                    "● Accessible";
+
+                $("storageStatus").className =
+                    "online";
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("storageStatus").textContent =
+                    "Unavailable";
+
+                $("storageStatus").className =
+                    "error";
+
+            }
+
+        }
+
+
+        /* RENDER RECENT QUESTS */
+
+        function renderQuests(quests) {
+
+            const container = $("questList");
+
+            container.replaceChildren();
+
+
+            if (quests.length === 0) {
+
+                const empty =
+                    document.createElement("div");
+
+                empty.className = "empty";
+
+                const symbol =
+                    document.createElement("div");
+
+                symbol.className = "empty-symbol";
+
+                symbol.textContent = "✧";
+
+                const text =
+                    document.createElement("p");
+
+                text.textContent =
+                    "No quests created yet.";
+
+                empty.append(symbol, text);
+
+                container.appendChild(empty);
+
+                return;
+
+            }
+
+
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className = "table-container";
+
+
+            const table =
+                document.createElement("table");
+
+
+            const header = table.createTHead();
+
+            const headingRow = header.insertRow();
+
+            ["Quest Title", "Status", "Last Updated"]
+                .forEach(label => {
+
+                    const th =
+                        document.createElement("th");
+
+                    th.textContent = label;
+
+                    headingRow.appendChild(th);
+
+                });
+
+
+            const tbody = table.createTBody();
+
+
+            quests.forEach(quest => {
+
+                const row = tbody.insertRow();
+
+                row.insertCell().textContent =
+                    quest.title;
+
+
+                const status = row.insertCell();
+
+                status.textContent =
+                    quest.status === "published"
+                        ? "Published"
+                        : "Draft";
+
+                status.className =
+                    quest.status === "published"
+                        ? "status-published"
+                        : "status-draft";
+
+
+                row.insertCell().textContent =
+                    quest.updated_at
+                        ? new Date(
+                            quest.updated_at
+                        ).toLocaleString()
+                        : "—";
+
+            });
+
+
+            wrapper.appendChild(table);
+
+            container.appendChild(wrapper);
+
+        }
+
+
+        /* LOGOUT */
+
+        $("logoutButton")
+            .addEventListener("click", async () => {
+
+                const { error } =
+                    await supabase.auth.signOut();
+
+                if (error) {
+
+                    $("dashboardMessage").textContent =
+                        "Logout failed. Please try again.";
+
+                    return;
+
+                }
+
+                window.location.replace("login.html");
+
+            });
+
+
+        /* REFRESH */
+
+        $("refreshButton")
+            .addEventListener("click", async () => {
+
+                await Promise.all([
+                    loadDashboard(),
+                    checkStorage()
+                ]);
+
+            });
+
+
+        /* SESSION CHANGES */
+
+        supabase.auth.onAuthStateChange((event) => {
+
+            if (event === "SIGNED_OUT") {
+
+                window.location.replace("login.html");
+
+            }
+
+        });
+
+
+        /* INITIALIZATION */
+
+        async function initialize() {
+
+            try {
+
+                if (await verifyAdmin()) {
+
+                    await Promise.all([
+                        loadDashboard(),
+                        checkStorage()
+                    ]);
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("loadingScreen").textContent =
+                    "Unable to verify administrator access.";
+
+            }
+
+        }
+
+        initialize();
+
+    </script>
+
+</body>
+
+</html>
