@@ -1,9 +1,11 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -42,12 +44,14 @@
             inset: 0;
             background:
                 linear-gradient(
-                    rgba(5, 13, 24, 0.88),
-                    rgba(5, 13, 24, 0.96)
+                    rgba(5,13,24,.88),
+                    rgba(5,13,24,.96)
                 ),
                 url("assets/background.png") center / cover;
             z-index: -1;
         }
+
+        /* HEADER */
 
         header {
             display: flex;
@@ -56,7 +60,7 @@
             flex-wrap: wrap;
             gap: 20px;
             padding: 20px 5%;
-            background: rgba(3, 10, 20, 0.95);
+            background: rgba(3,10,20,.95);
             border-bottom: 1px solid var(--border);
         }
 
@@ -81,6 +85,8 @@
         nav a:hover {
             color: var(--accent);
         }
+
+        /* CONTENT */
 
         main {
             width: min(1200px, 92%);
@@ -110,7 +116,7 @@
         .panel {
             padding: 30px;
             margin: 25px 0;
-            background: rgba(10, 30, 50, 0.9);
+            background: rgba(10,30,50,.9);
             border: 1px solid var(--border);
         }
 
@@ -120,6 +126,8 @@
             letter-spacing: 3px;
             margin-bottom: 25px;
         }
+
+        /* FORM */
 
         .form-grid {
             display: grid;
@@ -153,7 +161,8 @@
         select:focus,
         textarea:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 12px rgba(0,170,255,.15);
+            box-shadow:
+                0 0 12px rgba(0,170,255,.15);
         }
 
         textarea {
@@ -178,13 +187,14 @@
         .button:hover {
             border-color: var(--accent);
             background: #245c80;
-            box-shadow: 0 0 15px rgba(0,170,255,.15);
         }
 
         button:disabled {
             opacity: .4;
             cursor: not-allowed;
         }
+
+        /* IMAGE UPLOAD */
 
         .upload-area {
             padding: 25px;
@@ -197,13 +207,53 @@
             color: var(--muted);
         }
 
-        .upload-area img {
+        /* STANDARDIZED IMAGES */
+
+        .image-frame {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 1px solid #376987;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #050d18;
+        }
+
+        .image-frame img {
             display: block;
             width: 100%;
-            max-height: 400px;
-            object-fit: contain;
-            margin-top: 20px;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            cursor: zoom-in;
         }
+
+        .image-frame:hover {
+            border-color: var(--accent);
+            box-shadow:
+                0 0 20px rgba(0,170,255,.2);
+        }
+
+        .zoom-icon {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(3,10,20,.85);
+            color: #e0efff;
+            border: 1px solid #376987;
+            padding: 8px 12px;
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .image-info {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin: 10px 0 20px;
+        }
+
+        /* CONTENT BLOCKS */
 
         .block {
             padding: 20px;
@@ -238,13 +288,6 @@
 
         .delete-button {
             color: #ff9393;
-        }
-
-        .block img {
-            width: 100%;
-            max-height: 450px;
-            object-fit: contain;
-            margin: 15px 0;
         }
 
         .add-blocks {
@@ -307,8 +350,10 @@
             letter-spacing: 2px;
         }
 
+        /* QUEST PREVIEW */
+
         dialog {
-            width: min(850px, 94%);
+            width: min(900px, 94%);
             max-height: 90vh;
             overflow: auto;
             padding: 30px;
@@ -321,15 +366,10 @@
             background: rgba(0,0,0,.85);
         }
 
-        dialog img {
-            width: 100%;
-            max-height: 650px;
-            object-fit: contain;
-        }
-
-        dialog p {
+        #previewContent p {
             line-height: 1.8;
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
         .preview-note {
@@ -343,6 +383,50 @@
             border-color: #e4ad55;
         }
 
+        /* FULL IMAGE VIEWER */
+
+        #imageDialog {
+            width: min(1800px, 96vw);
+            max-width: 96vw;
+            max-height: 96vh;
+            max-height: 96dvh;
+            padding: 15px;
+            background: #030810;
+        }
+
+        #imageDialog::backdrop {
+            background: rgba(0,0,0,.94);
+        }
+
+        #largeImage {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 80vh;
+            max-height: 80dvh;
+            object-fit: contain;
+            margin: auto;
+        }
+
+        .viewer-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .viewer-caption {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 25px 0;
+        }
+
         footer {
             text-align: center;
             padding: 25px;
@@ -351,6 +435,8 @@
             letter-spacing: 2px;
             border-top: 1px solid var(--border);
         }
+
+        /* MOBILE */
 
         @media (max-width: 700px) {
 
@@ -373,9 +459,21 @@
             .actions button {
                 width: 100%;
             }
+
+            dialog {
+                padding: 15px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none;
+            }
         }
 
     </style>
+
 </head>
 
 <body>
@@ -383,6 +481,7 @@
     <div class="background" aria-hidden="true"></div>
 
     <header>
+
         <a class="brand" href="frontpage.html">
             ✦ RANGERS ARCANI — QUEST CREATOR
         </a>
@@ -392,10 +491,13 @@
             <a href="quests.html">Quest Archive</a>
             <a href="frontpage.html">View Wiki</a>
         </nav>
+
     </header>
 
     <div id="loading" role="status">
+
         VERIFYING ADMINISTRATOR ACCESS...
+
     </div>
 
     <main id="editor" hidden>
@@ -420,57 +522,78 @@
                 <div class="form-grid">
 
                     <div class="full-width">
+
                         <label for="title">QUEST TITLE *</label>
+
                         <input id="title"
                                placeholder="Enter quest title"
                                maxlength="200"
                                required>
+
                     </div>
 
                     <div>
+
                         <label for="category">CATEGORY *</label>
+
                         <select id="category" required>
+
                             <option value="">
                                 Select category
                             </option>
+
                         </select>
+
                     </div>
 
                     <div>
+
                         <label for="level">REQUIRED LEVEL</label>
+
                         <input id="level"
                                type="number"
                                min="0"
                                max="2147483647"
                                placeholder="Optional">
+
                     </div>
 
                     <div>
+
                         <label for="location">LOCATION</label>
+
                         <input id="location"
                                placeholder="Quest location">
+
                     </div>
 
                     <div>
+
                         <label for="giver">QUEST GIVER</label>
+
                         <input id="giver"
                                placeholder="NPC name">
+
                     </div>
 
                     <div class="full-width">
+
                         <label for="description">
                             SHORT DESCRIPTION
                         </label>
+
                         <textarea id="description"
-                            placeholder="Describe the quest...">
-                        </textarea>
+                            placeholder="Describe the quest..."></textarea>
+
                     </div>
 
                     <div class="full-width">
+
                         <label for="rewards">QUEST REWARDS</label>
+
                         <textarea id="rewards"
-                            placeholder="Experience, gold, items...">
-                        </textarea>
+                            placeholder="Experience, gold, items..."></textarea>
+
                     </div>
 
                 </div>
@@ -498,14 +621,14 @@
                            id="thumbnailInput"
                            accept="image/jpeg,image/png,image/webp">
 
-                    <img id="thumbnailPreview"
-                         alt="Quest thumbnail"
-                         hidden>
+                    <div id="thumbnailPreview"></div>
 
                     <button type="button"
                             id="removeThumbnail"
                             hidden>
+
                         Remove Image
+
                     </button>
 
                 </div>
@@ -573,7 +696,9 @@
                     <button type="button"
                             id="publishButton"
                             class="publish">
+
                         ✦ PUBLISH QUEST
+
                     </button>
 
                 </div>
@@ -584,20 +709,44 @@
 
     </main>
 
-    <!-- PREVIEW WINDOW -->
+    <!-- QUEST PREVIEW -->
 
-    <dialog id="previewDialog">
+    <dialog id="previewDialog" aria-label="Quest preview">
 
         <div id="previewContent"></div>
 
         <form method="dialog">
+
             <button>CLOSE PREVIEW</button>
+
         </form>
 
     </dialog>
 
+    <!-- FULL IMAGE VIEWER -->
+
+    <dialog id="imageDialog" aria-label="Full image viewer">
+
+        <div class="viewer-toolbar">
+
+            <button id="closeImage" type="button">
+
+                ✕ CLOSE
+
+            </button>
+
+        </div>
+
+        <img id="largeImage" alt="Full screenshot">
+
+        <p id="imageCaption" class="viewer-caption"></p>
+
+    </dialog>
+
     <footer>
+
         RANGERS ARCANI WIKI — QUEST CREATION SYSTEM
+
     </footer>
 
     <script type="module">
@@ -623,11 +772,12 @@
         let dirty = false;
 
 
-        /* MESSAGES */
+        /* HELPERS */
 
         function message(text, type = "") {
 
             $("message").textContent = text;
+
             $("message").className = type;
 
         }
@@ -653,7 +803,7 @@
         }
 
 
-        /* SECURITY */
+        /* ADMIN SECURITY */
 
         async function verifyAdmin() {
 
@@ -665,6 +815,7 @@
             if (error || !user) {
 
                 window.location.replace("login.html");
+
                 return false;
 
             }
@@ -675,6 +826,7 @@
             if (adminError || data !== true) {
 
                 await supabase.auth.signOut();
+
                 window.location.replace("login.html");
 
                 return false;
@@ -697,11 +849,15 @@
             ];
 
             if (!allowed.includes(file.type)) {
+
                 throw new Error("Unsupported image format.");
+
             }
 
             if (file.size > 25 * 1024 * 1024) {
+
                 throw new Error("Source image exceeds 25 MB.");
+
             }
 
             const bitmap = await createImageBitmap(file);
@@ -716,13 +872,21 @@
                 const canvas =
                     document.createElement("canvas");
 
-                canvas.width =
-                    Math.max(1, Math.round(bitmap.width * scale));
+                canvas.width = Math.max(
+                    1,
+                    Math.round(bitmap.width * scale)
+                );
 
-                canvas.height =
-                    Math.max(1, Math.round(bitmap.height * scale));
+                canvas.height = Math.max(
+                    1,
+                    Math.round(bitmap.height * scale)
+                );
 
                 const ctx = canvas.getContext("2d");
+
+                if (!ctx) {
+                    throw new Error("Image processing unavailable.");
+                }
 
                 ctx.drawImage(
                     bitmap,
@@ -737,15 +901,19 @@
                 do {
 
                     blob = await new Promise(resolve => {
+
                         canvas.toBlob(
                             resolve,
                             "image/webp",
                             quality
                         );
+
                     });
 
                     if (!blob || blob.type !== "image/webp") {
+
                         throw new Error("WebP conversion failed.");
+
                     }
 
                     quality -= 0.1;
@@ -756,7 +924,11 @@
                 );
 
                 if (blob.size > 5 * 1024 * 1024) {
-                    throw new Error("Compressed image exceeds 5 MB.");
+
+                    throw new Error(
+                        "Compressed image exceeds 5 MB."
+                    );
+
                 }
 
                 return blob;
@@ -774,10 +946,29 @@
 
         function newImage(file) {
 
+            if (
+                !["image/jpeg", "image/png", "image/webp"]
+                    .includes(file.type)
+            ) {
+
+                throw new Error("Unsupported image format.");
+
+            }
+
+            if (file.size > 25 * 1024 * 1024) {
+
+                throw new Error("Source image exceeds 25 MB.");
+
+            }
+
             return {
+
                 file,
+
                 url: "",
+
                 preview: URL.createObjectURL(file)
+
             };
 
         }
@@ -785,7 +976,13 @@
         function storedImage(url) {
 
             return url
-                ? { file: null, url, preview: url }
+
+                ? {
+                    file: null,
+                    url,
+                    preview: url
+                }
+
                 : null;
 
         }
@@ -793,7 +990,9 @@
         function releaseImage(image) {
 
             if (image?.preview?.startsWith("blob:")) {
+
                 URL.revokeObjectURL(image.preview);
+
             }
 
         }
@@ -804,7 +1003,8 @@
 
                 const parsed = new URL(url, location.href);
 
-                return ["https:", "blob:"].includes(parsed.protocol);
+                return ["https:", "blob:"]
+                    .includes(parsed.protocol);
 
             } catch {
 
@@ -813,6 +1013,110 @@
             }
 
         }
+
+
+        /* FULL IMAGE VIEWER */
+
+        function openImage(url, caption = "") {
+
+            if (!validImageUrl(url)) return;
+
+            $("largeImage").src = url;
+
+            $("largeImage").alt =
+                caption || "Quest screenshot";
+
+            $("imageCaption").textContent = caption;
+
+            $("imageDialog").showModal();
+
+        }
+
+        $("closeImage").addEventListener("click", () => {
+
+            $("imageDialog").close();
+
+        });
+
+        $("imageDialog").addEventListener("click", event => {
+
+            if (event.target === $("imageDialog")) {
+
+                $("imageDialog").close();
+
+            }
+
+        });
+
+        $("imageDialog").addEventListener("close", () => {
+
+            $("largeImage").removeAttribute("src");
+
+        });
+
+
+        /* STANDARDIZED IMAGE FRAME */
+
+        function createImageFrame(image, caption = "") {
+
+            const frame = element(
+                "div",
+                undefined,
+                "image-frame"
+            );
+
+            const img = element("img");
+
+            img.src = image.preview;
+
+            img.alt = caption || "Quest screenshot";
+
+            img.tabIndex = 0;
+
+            img.setAttribute("role", "button");
+
+            img.setAttribute(
+                "aria-label",
+                "Enlarge image"
+            );
+
+            img.addEventListener("click", () => {
+
+                openImage(image.preview, caption);
+
+            });
+
+            img.addEventListener("keydown", event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
+                    event.preventDefault();
+
+                    openImage(image.preview, caption);
+
+                }
+
+            });
+
+            const icon = element(
+                "span",
+                "⛶",
+                "zoom-icon"
+            );
+
+            icon.setAttribute("aria-hidden", "true");
+
+            frame.append(img, icon);
+
+            return frame;
+
+        }
+
+
+        /* UPLOAD TO SUPABASE */
 
         async function uploadImage(image) {
 
@@ -829,9 +1133,13 @@
             const { error } = await supabase.storage
                 .from("quest-images")
                 .upload(path, compressed, {
+
                     contentType: "image/webp",
+
                     cacheControl: "3600",
+
                     upsert: false
+
                 });
 
             if (error) throw error;
@@ -853,17 +1161,32 @@
 
             const preview = $("thumbnailPreview");
 
-            if (thumbnail &&
-                validImageUrl(thumbnail.preview)) {
+            preview.replaceChildren();
 
-                preview.src = thumbnail.preview;
-                preview.hidden = false;
+            if (
+                thumbnail &&
+                validImageUrl(thumbnail.preview)
+            ) {
+
+                preview.append(
+
+                    createImageFrame(
+                        thumbnail,
+                        "Quest cover"
+                    ),
+
+                    element(
+                        "p",
+                        "Click image to enlarge",
+                        "image-info"
+                    )
+
+                );
+
                 $("removeThumbnail").hidden = false;
 
             } else {
 
-                preview.removeAttribute("src");
-                preview.hidden = true;
                 $("removeThumbnail").hidden = true;
 
             }
@@ -877,12 +1200,29 @@
 
                 if (!file) return;
 
-                releaseImage(thumbnail);
+                try {
 
-                thumbnail = newImage(file);
+                    const image = newImage(file);
 
-                renderThumbnail();
-                markDirty();
+                    releaseImage(thumbnail);
+
+                    thumbnail = image;
+
+                    renderThumbnail();
+
+                    markDirty();
+
+                    message("");
+
+                } catch (error) {
+
+                    message(error.message, "error");
+
+                    alert(error.message);
+
+                }
+
+                event.target.value = "";
 
             }
         );
@@ -897,6 +1237,7 @@
                 $("thumbnailInput").value = "";
 
                 renderThumbnail();
+
                 markDirty();
 
             }
@@ -908,14 +1249,21 @@
         function addBlock(type) {
 
             blocks.push({
+
                 block_type: type,
+
                 title: "",
+
                 content: "",
+
                 image: null,
+
                 image_caption: ""
+
             });
 
             renderBlocks();
+
             markDirty();
 
         }
@@ -924,7 +1272,9 @@
             .forEach(button => {
 
                 button.addEventListener("click", () => {
+
                     addBlock(button.dataset.type);
+
                 });
 
             });
@@ -935,13 +1285,16 @@
             const target = index + direction;
 
             if (target < 0 || target >= blocks.length) {
+
                 return;
+
             }
 
             [blocks[index], blocks[target]] =
                 [blocks[target], blocks[index]];
 
             renderBlocks();
+
             markDirty();
 
         }
@@ -950,7 +1303,9 @@
         function removeBlock(index) {
 
             if (!confirm("Remove this content block?")) {
+
                 return;
+
             }
 
             releaseImage(blocks[index].image);
@@ -958,6 +1313,7 @@
             blocks.splice(index, 1);
 
             renderBlocks();
+
             markDirty();
 
         }
@@ -968,6 +1324,7 @@
             const button = element("button", text);
 
             button.type = "button";
+
             button.disabled = disabled;
 
             button.addEventListener("click", action);
@@ -984,7 +1341,9 @@
             );
 
             input.placeholder = placeholder;
+
             input.value = block[field] || "";
+
             input.setAttribute("aria-label", placeholder);
 
             input.addEventListener("input", () => {
@@ -1000,6 +1359,8 @@
         }
 
 
+        /* RENDER BLOCKS */
+
         function renderBlocks() {
 
             const container = $("blocks");
@@ -1009,11 +1370,13 @@
             if (!blocks.length) {
 
                 container.appendChild(
+
                     element(
                         "div",
                         "Add your first content block below.",
                         "empty"
                     )
+
                 );
 
                 return;
@@ -1022,51 +1385,81 @@
 
             blocks.forEach((block, index) => {
 
-                const wrapper = element("section", undefined, "block");
+                const wrapper = element(
+                    "section",
+                    undefined,
+                    "block"
+                );
 
                 if (block.block_type === "tip") {
+
                     wrapper.classList.add("tip-block");
+
                 }
 
                 if (block.block_type === "warning") {
+
                     wrapper.classList.add("warning-block");
+
                 }
 
-                const header =
-                    element("div", undefined, "block-header");
-
-                const name = element(
-                    "span",
-                    `BLOCK ${String(index + 1).padStart(2, "0")}
-                     — ${block.block_type.toUpperCase()}`,
-                    "block-name"
+                const header = element(
+                    "div",
+                    undefined,
+                    "block-header"
                 );
 
-                const controls =
-                    element("div", undefined, "block-controls");
+                const name = element(
+
+                    "span",
+
+                    `BLOCK ${String(index + 1).padStart(2, "0")}
+                    — ${block.block_type.toUpperCase()}`,
+
+                    "block-name"
+
+                );
+
+                const controls = element(
+                    "div",
+                    undefined,
+                    "block-controls"
+                );
 
                 const up = control(
+
                     "↑",
+
                     () => moveBlock(index, -1),
+
                     index === 0
+
                 );
 
                 up.setAttribute("aria-label", "Move block up");
 
                 const down = control(
+
                     "↓",
+
                     () => moveBlock(index, 1),
+
                     index === blocks.length - 1
+
                 );
 
                 down.setAttribute("aria-label", "Move block down");
 
                 const remove = control(
+
                     "✕",
+
                     () => removeBlock(index)
+
                 );
 
                 remove.className = "delete-button";
+
                 remove.setAttribute("aria-label", "Remove block");
 
                 controls.append(up, down, remove);
@@ -1081,12 +1474,14 @@
                 if (block.block_type === "heading") {
 
                     wrapper.appendChild(
+
                         textField(
                             block,
                             "title",
                             "Section heading",
                             false
                         )
+
                     );
 
                 }
@@ -1100,12 +1495,14 @@
                 ) {
 
                     wrapper.appendChild(
+
                         textField(
                             block,
                             "content",
                             "Write your content here...",
                             true
                         )
+
                     );
 
                 }
@@ -1134,37 +1531,66 @@
 
                             if (!file) return;
 
-                            releaseImage(block.image);
+                            try {
 
-                            block.image = newImage(file);
+                                const image = newImage(file);
 
-                            renderBlocks();
-                            markDirty();
+                                releaseImage(block.image);
+
+                                block.image = image;
+
+                                renderBlocks();
+
+                                markDirty();
+
+                                message("");
+
+                            } catch (error) {
+
+                                message(error.message, "error");
+
+                                alert(error.message);
+
+                                event.target.value = "";
+
+                            }
 
                         }
                     );
 
                     wrapper.appendChild(input);
 
-                    if (block.image &&
-                        validImageUrl(block.image.preview)) {
+                    if (
+                        block.image &&
+                        validImageUrl(block.image.preview)
+                    ) {
 
-                        const img = element("img");
+                        wrapper.append(
 
-                        img.src = block.image.preview;
-                        img.alt = "Quest screenshot";
+                            createImageFrame(
+                                block.image,
+                                block.image_caption
+                            ),
 
-                        wrapper.appendChild(img);
+                            element(
+                                "p",
+                                "Standard preview 16:9 — click to enlarge",
+                                "image-info"
+                            )
+
+                        );
 
                     }
 
                     wrapper.appendChild(
+
                         textField(
                             block,
                             "image_caption",
                             "Image caption (optional)",
                             false
                         )
+
                     );
 
                 }
@@ -1196,7 +1622,7 @@
 
             if (error) throw error;
 
-            data.forEach(category => {
+            (data || []).forEach(category => {
 
                 const option =
                     element("option", category.name);
@@ -1225,41 +1651,72 @@
             if (error) throw error;
 
             existingSlug = quest.slug;
+
             currentStatus = quest.status;
 
             $("pageTitle").textContent = "✦ Edit Quest";
 
             $("title").value = quest.title || "";
+
             $("category").value = quest.category_id || "";
+
             $("level").value = quest.required_level ?? "";
+
             $("location").value = quest.location || "";
+
             $("giver").value = quest.quest_giver || "";
+
             $("description").value = quest.description || "";
+
             $("rewards").value = quest.rewards || "";
 
             thumbnail = storedImage(quest.thumbnail);
 
-            const { data: steps, error: stepError } =
-                await supabase
-                    .from("quest_steps")
-                    .select("*")
-                    .eq("quest_id", questId)
-                    .order("sort_order");
+            const steps = [];
 
-            if (stepError) throw stepError;
+            const pageSize = 500;
+
+            let offset = 0;
+
+            while (true) {
+
+                const { data, error: stepError } =
+                    await supabase
+                        .from("quest_steps")
+                        .select("*")
+                        .eq("quest_id", questId)
+                        .order("sort_order")
+                        .order("id")
+                        .range(offset, offset + pageSize - 1);
+
+                if (stepError) throw stepError;
+
+                steps.push(...(data || []));
+
+                if (!data || data.length < pageSize) break;
+
+                offset += pageSize;
+
+            }
 
             blocks = steps.map(step => ({
+
                 block_type: step.block_type,
+
                 title: step.title || "",
+
                 content: step.content || "",
+
                 image: storedImage(step.image_url),
+
                 image_caption: step.image_caption || ""
+
             }));
 
         }
 
 
-        /* GENERATE UNIQUE SLUG */
+        /* QUEST SLUG */
 
         function makeSlug(title) {
 
@@ -1276,54 +1733,70 @@
         }
 
 
-        /* GET QUEST DATA */
+        /* QUEST DATA */
 
         function getQuestData(status) {
 
             return {
+
                 id: questId,
+
                 title: $("title").value.trim(),
+
                 slug: existingSlug ||
                     makeSlug($("title").value),
+
                 category_id: $("category").value,
+
                 required_level: $("level").value,
+
                 location: $("location").value.trim(),
+
                 quest_giver: $("giver").value.trim(),
+
                 description: $("description").value.trim(),
+
                 rewards: $("rewards").value.trim(),
+
                 status
+
             };
 
         }
 
 
-        /* QUEST PREVIEW */
+        /* PREVIEW IMAGE */
 
         function appendPreviewImage(container, image, caption) {
 
             if (!image || !validImageUrl(image.preview)) {
+
                 return;
+
             }
 
-            const img = element("img");
-
-            img.src = image.preview;
-            img.alt = caption || "Quest illustration";
-
-            container.appendChild(img);
+            container.appendChild(
+                createImageFrame(image, caption || "")
+            );
 
             if (caption) {
 
-                const text = element("p", caption);
+                container.appendChild(
 
-                text.style.textAlign = "center";
-                text.style.color = "#92adc4";
+                    element(
+                        "p",
+                        caption,
+                        "image-info"
+                    )
 
-                container.appendChild(text);
+                );
 
             }
 
         }
+
+
+        /* PREVIEW QUEST */
 
         $("previewButton").addEventListener("click", () => {
 
@@ -1336,19 +1809,31 @@
             appendPreviewImage(container, thumbnail);
 
             container.appendChild(
-                element("h1", quest.title || "Untitled Quest")
+
+                element(
+                    "h1",
+                    quest.title || "Untitled Quest"
+                )
+
             );
 
             const category = $("category").selectedOptions[0];
 
             container.appendChild(
+
                 element("p", category?.textContent || "")
+
             );
 
             if (quest.required_level !== "") {
 
                 container.appendChild(
-                    element("p", `Required level: ${quest.required_level}`)
+
+                    element(
+                        "p",
+                        `Required level: ${quest.required_level}`
+                    )
+
                 );
 
             }
@@ -1356,7 +1841,9 @@
             if (quest.location) {
 
                 container.appendChild(
+
                     element("p", `Location: ${quest.location}`)
+
                 );
 
             }
@@ -1364,7 +1851,9 @@
             if (quest.quest_giver) {
 
                 container.appendChild(
+
                     element("p", `Quest giver: ${quest.quest_giver}`)
+
                 );
 
             }
@@ -1406,11 +1895,13 @@
                     case "tip":
 
                         container.appendChild(
+
                             element(
                                 "p",
                                 "TIP: " + block.content,
                                 "preview-note"
                             )
+
                         );
 
                         break;
@@ -1418,11 +1909,13 @@
                     case "warning":
 
                         container.appendChild(
+
                             element(
                                 "p",
                                 "WARNING: " + block.content,
                                 "preview-note warning"
                             )
+
                         );
 
                         break;
@@ -1440,8 +1933,11 @@
             if (quest.rewards) {
 
                 container.append(
+
                     element("h2", "Quest Rewards"),
+
                     element("p", quest.rewards)
+
                 );
 
             }
@@ -1480,8 +1976,10 @@
 
             }
 
-            if (currentStatus === "published" &&
-                status === "draft") {
+            if (
+                currentStatus === "published" &&
+                status === "draft"
+            ) {
 
                 if (!confirm(
                     "Saving as draft will unpublish this quest. Continue?"
@@ -1497,7 +1995,9 @@
                 controls.map(control => control.disabled);
 
             controls.forEach(control => {
+
                 control.disabled = true;
+
             });
 
             try {
@@ -1508,8 +2008,7 @@
 
                 message("Preparing quest images...");
 
-                quest.thumbnail =
-                    await uploadImage(thumbnail);
+                quest.thumbnail = await uploadImage(thumbnail);
 
                 const savedBlocks = [];
 
@@ -1518,18 +2017,26 @@
                     const block = blocks[i];
 
                     message(
+
                         `Preparing content block ${i + 1} of ${blocks.length}...`
+
                     );
 
                     const imageUrl =
                         await uploadImage(block.image);
 
                     savedBlocks.push({
+
                         block_type: block.block_type,
+
                         title: block.title,
+
                         content: block.content,
+
                         image_url: imageUrl,
+
                         image_caption: block.image_caption
+
                     });
 
                 }
@@ -1537,34 +2044,51 @@
                 message("Saving quest to database...");
 
                 const { data, error } = await supabase.rpc(
+
                     "save_quest",
+
                     {
+
                         p_quest: quest,
+
                         p_blocks: savedBlocks
+
                     }
+
                 );
 
                 if (error) throw error;
 
                 questId = data;
+
                 existingSlug = quest.slug;
+
                 currentStatus = status;
 
                 dirty = false;
 
                 history.replaceState(
+
                     null,
+
                     "",
+
                     `quest-creator.html?id=${encodeURIComponent(questId)}`
+
                 );
 
                 $("pageTitle").textContent = "✦ Edit Quest";
 
                 message(
+
                     status === "published"
+
                         ? "Quest published successfully!"
+
                         : "Draft saved successfully!",
+
                     "success"
+
                 );
 
             } catch (error) {
@@ -1572,8 +2096,11 @@
                 console.error(error);
 
                 message(
+
                     "Unable to save quest: " + error.message,
+
                     "error"
+
                 );
 
             } finally {
@@ -1581,25 +2108,38 @@
                 busy = false;
 
                 controls.forEach((control, index) => {
+
                     control.disabled = previousStates[index];
+
                 });
 
             }
 
         }
 
+
+        /* SAVE EVENTS */
+
         $("draftButton").addEventListener(
+
             "click",
+
             () => saveQuest("draft")
+
         );
 
         $("publishButton").addEventListener(
+
             "click",
+
             () => saveQuest("published")
+
         );
 
         form.addEventListener("submit", event => {
+
             event.preventDefault();
+
         });
 
         form.addEventListener("input", markDirty);
@@ -1612,6 +2152,7 @@
             if (!dirty && !busy) return;
 
             event.preventDefault();
+
             event.returnValue = "";
 
         });
@@ -1622,7 +2163,9 @@
         supabase.auth.onAuthStateChange(event => {
 
             if (event === "SIGNED_OUT") {
+
                 window.location.replace("login.html");
+
             }
 
         });
@@ -1637,12 +2180,15 @@
                 if (!await verifyAdmin()) return;
 
                 await loadCategories();
+
                 await loadQuest();
 
                 renderThumbnail();
+
                 renderBlocks();
 
                 $("loading").hidden = true;
+
                 $("editor").hidden = false;
 
                 dirty = false;
@@ -1652,7 +2198,9 @@
                 console.error(error);
 
                 $("loading").textContent =
+
                     "Unable to load Quest Creator: " +
+
                     error.message;
 
             }
