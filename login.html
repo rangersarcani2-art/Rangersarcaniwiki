@@ -12,6 +12,8 @@
 
     <style>
 
+        /* GLOBAL SETTINGS */
+
         * {
             box-sizing: border-box;
         }
@@ -22,19 +24,28 @@
             font-family: Georgia, serif;
             color: #e0efff;
             background: #050d18;
+            isolation: isolate;
         }
+
+
+        /* BACKGROUND */
 
         .background {
             position: fixed;
             inset: 0;
+
             background:
                 linear-gradient(
                     rgba(5, 13, 24, 0.45),
                     rgba(5, 13, 24, 0.85)
                 ),
                 url("assets/background.png") center / cover;
+
             z-index: -1;
         }
+
+
+        /* HEADER */
 
         header {
             padding: 22px 5%;
@@ -49,6 +60,9 @@
             text-decoration: none;
         }
 
+
+        /* MAIN CONTENT */
+
         main {
             display: flex;
             justify-content: center;
@@ -57,13 +71,20 @@
             padding: 40px 20px;
         }
 
+
+        /* LOGIN PANEL */
+
         .login-panel {
             width: 100%;
             max-width: 440px;
             padding: 40px;
+
             background: rgba(5, 20, 35, 0.92);
             border: 1px solid #376987;
-            box-shadow: 0 0 50px rgba(0, 130, 255, 0.12);
+
+            box-shadow:
+                0 0 50px rgba(0, 130, 255, 0.12);
+
             backdrop-filter: blur(15px);
         }
 
@@ -88,6 +109,9 @@
             margin-bottom: 35px;
         }
 
+
+        /* FORM */
+
         label {
             display: block;
             margin-bottom: 10px;
@@ -100,33 +124,50 @@
             width: 100%;
             padding: 15px;
             margin-bottom: 25px;
+
             background: #050d18;
             border: 1px solid #25465e;
+
             color: #e0efff;
             font-size: 15px;
+
             outline: none;
+            transition: 0.25s;
         }
 
         input:focus {
             border-color: #55cfff;
-            box-shadow: 0 0 15px rgba(0, 170, 255, 0.15);
+            box-shadow:
+                0 0 15px rgba(0, 170, 255, 0.15);
         }
+
+        input::placeholder {
+            color: #7195b1;
+        }
+
+
+        /* BUTTON */
 
         button {
             width: 100%;
             padding: 15px;
+
             background: #173b55;
             border: 1px solid #489cce;
+
             color: #c7edff;
             font-family: Georgia, serif;
             letter-spacing: 3px;
+
             cursor: pointer;
             transition: 0.3s;
         }
 
-        button:hover {
+        button:hover:not(:disabled) {
             background: #245c80;
-            box-shadow: 0 0 20px rgba(0, 170, 255, 0.3);
+
+            box-shadow:
+                0 0 20px rgba(0, 170, 255, 0.3);
         }
 
         button:disabled {
@@ -134,11 +175,15 @@
             cursor: wait;
         }
 
+
+        /* MESSAGES */
+
         .message {
             margin-top: 20px;
             font-size: 14px;
             line-height: 1.6;
             text-align: center;
+            color: #92adc4;
         }
 
         .error {
@@ -148,6 +193,9 @@
         .success {
             color: #8fe4ba;
         }
+
+
+        /* ADDITIONAL INFORMATION */
 
         .restricted {
             text-align: center;
@@ -161,10 +209,21 @@
             display: block;
             text-align: center;
             margin-top: 25px;
+
             color: #8edcff;
             text-decoration: none;
             font-size: 13px;
+
+            transition: 0.25s;
         }
+
+        .back:hover {
+            color: #55cfff;
+            text-shadow: 0 0 15px #008cff;
+        }
+
+
+        /* FOOTER */
 
         footer {
             padding: 20px;
@@ -174,10 +233,29 @@
             letter-spacing: 2px;
         }
 
+
+        /* MOBILE VERSION */
+
         @media (max-width: 480px) {
 
             .login-panel {
                 padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .brand {
+                font-size: 12px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            * {
+                transition: none;
             }
 
         }
@@ -188,15 +266,28 @@
 
 <body>
 
-    <div class="background"></div>
+
+    <!-- BACKGROUND -->
+
+    <div class="background"
+         aria-hidden="true">
+    </div>
+
+
+    <!-- HEADER -->
 
     <header>
 
         <a class="brand" href="frontpage.html">
+
             ✦ RANGERS ARCANI WIKI
+
         </a>
 
     </header>
+
+
+    <!-- LOGIN PANEL -->
 
     <main>
 
@@ -207,13 +298,18 @@
             <h1>Administrator Access</h1>
 
             <p class="subtitle">
+
                 Enter the Arcane Archive
+
             </p>
+
 
             <form id="loginForm">
 
                 <label for="email">
+
                     EMAIL ADDRESS
+
                 </label>
 
                 <input
@@ -224,8 +320,11 @@
                     required
                 >
 
+
                 <label for="password">
+
                     PASSWORD
+
                 </label>
 
                 <input
@@ -236,37 +335,61 @@
                     required
                 >
 
-                <button type="submit" id="loginButton">
-                    SIGN IN
+
+                <button
+                    type="submit"
+                    id="loginButton"
+                    disabled
+                >
+
+                    CHECKING SESSION...
+
                 </button>
 
             </form>
 
-            <div id="message"
-                 class="message"
-                 role="status"
-                 aria-live="polite">
-            </div>
+
+            <div
+                id="message"
+                class="message"
+                role="status"
+                aria-live="polite"
+            ></div>
+
 
             <p class="restricted">
+
                 RESTRICTED ADMINISTRATOR ACCESS
+
             </p>
 
+
             <a class="back" href="frontpage.html">
+
                 ← Return to Wiki
+
             </a>
 
         </section>
 
     </main>
 
+
+    <!-- FOOTER -->
+
     <footer>
+
         RANGERS ARCANI WIKI — ADMINISTRATION
+
     </footer>
+
+
+    <!-- SUPABASE AUTHENTICATION -->
 
     <script type="module">
 
         import { supabase } from "./supabase.js";
+
 
         const form =
             document.getElementById("loginForm");
@@ -278,7 +401,9 @@
             document.getElementById("loginButton");
 
 
-        function showMessage(text, type) {
+        /* DISPLAY MESSAGE */
+
+        function showMessage(text, type = "") {
 
             message.textContent = text;
 
@@ -286,6 +411,101 @@
 
         }
 
+
+        /* VERIFY ADMINISTRATOR */
+
+        async function verifyAdministrator() {
+
+            const {
+                data,
+                error
+            } = await supabase.rpc("is_wiki_admin");
+
+            if (error) {
+                throw error;
+            }
+
+            return data === true;
+
+        }
+
+
+        /* REDIRECT TO ADMIN PANEL */
+
+        function openAdminPanel() {
+
+            showMessage(
+                "Administrator access granted.",
+                "success"
+            );
+
+            window.location.replace("admin.html");
+
+        }
+
+
+        /* CHECK EXISTING SESSION */
+
+        async function checkSession() {
+
+            try {
+
+                const {
+                    data: { session },
+                    error
+                } = await supabase.auth.getSession();
+
+                if (error) {
+                    throw error;
+                }
+
+                if (!session) {
+                    return;
+                }
+
+
+                const isAdmin =
+                    await verifyAdministrator();
+
+
+                if (isAdmin) {
+
+                    openAdminPanel();
+
+                    return;
+
+                }
+
+
+                await supabase.auth.signOut();
+
+                showMessage(
+                    "Administrator privileges required.",
+                    "error"
+                );
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showMessage(
+                    "Unable to verify existing session. Please sign in.",
+                    "error"
+                );
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent = "SIGN IN";
+
+            }
+
+        }
+
+
+        /* LOGIN FORM */
 
         form.addEventListener("submit", async (event) => {
 
@@ -295,30 +515,37 @@
 
             button.textContent = "AUTHENTICATING...";
 
-            message.textContent = "";
+            showMessage("");
+
 
             try {
 
                 const email =
-                    document.getElementById("email").value.trim();
+                    document.getElementById("email")
+                        .value.trim();
 
                 const password =
-                    document.getElementById("password").value;
+                    document.getElementById("password")
+                        .value;
 
 
-                const { data, error } =
-                    await supabase.auth.signInWithPassword({
+                /* SIGN IN */
 
-                        email: email,
-                        password: password
+                const {
+                    error
+                } = await supabase.auth.signInWithPassword({
 
-                    });
+                    email: email,
+
+                    password: password
+
+                });
 
 
                 if (error) {
 
                     showMessage(
-                        "Invalid login or authentication error.",
+                        "Invalid email, password or authentication error.",
                         "error"
                     );
 
@@ -327,13 +554,13 @@
                 }
 
 
-                const {
-                    data: isAdmin,
-                    error: adminError
-                } = await supabase.rpc("is_wiki_admin");
+                /* CHECK PERMISSIONS */
+
+                const isAdmin =
+                    await verifyAdministrator();
 
 
-                if (adminError || !isAdmin) {
+                if (!isAdmin) {
 
                     await supabase.auth.signOut();
 
@@ -347,6 +574,8 @@
                 }
 
 
+                /* LOGIN SUCCESSFUL */
+
                 showMessage(
                     "Login successful. Administrator access granted.",
                     "success"
@@ -354,20 +583,17 @@
 
                 form.reset();
 
-                // ADMIN PANEL REDIRECT
-                // Enable after creating admin.html:
-                //
-                // window.location.href = "admin.html";
+                openAdminPanel();
 
 
             } catch (error) {
 
+                console.error(error);
+
                 showMessage(
-                    "Connection error. Please try again.",
+                    "Connection or authorization error. Please try again.",
                     "error"
                 );
-
-                console.error(error);
 
             } finally {
 
@@ -378,6 +604,11 @@
             }
 
         });
+
+
+        /* INITIALIZATION */
+
+        checkSession();
 
     </script>
 
