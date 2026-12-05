@@ -24,6 +24,23 @@ header,main,footer{transition:opacity 1s ease}.intro.reveal header,.intro.reveal
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.intro .intro-layer,.intro .skip{display:none!important}}
 
 .archive-kicker{color:#d7b87a;font-size:11px;letter-spacing:4px}.archive-intro{color:#a7bfd5;line-height:1.6}.archive-section{background:linear-gradient(180deg,#071421f2,#0d2135f5,#071421f2);border-top:1px solid #6f5c3c;border-bottom:1px solid #6f5c3c}.archive-card{display:flex;flex-direction:column;align-items:center;min-height:290px;border-color:#53617a;position:relative;background:radial-gradient(ellipse at 50% 0%,#1e3c56,#0a1b2c 70%)}.archive-emblem{display:grid;place-items:center;width:78px;height:78px;border:1px solid #b39864;outline:1px solid #334b61;outline-offset:5px;border-radius:50%;font-size:39px;color:#e2c58d;background:#0b1c2d;margin:8px 0 24px;text-shadow:0 0 18px #76bce2}.archive-card small{color:#d7b87a;font-size:11px}.archive-card h3{margin:12px 0 5px}.archive-card p{flex:1}.category a{display:inline-block;color:#b6e5ff;text-decoration:none;padding:10px 18px;border:1px solid #3e6680;background:#112c42;margin-top:12px}.category a:hover{border-color:#d7b87a;color:#e7c98e}.archive-card a{width:100%;margin-top:20px;letter-spacing:1px}.archive-card a span{float:right}.adventure-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}@media(max-width:768px){.encyclopedia-grid{grid-template-columns:1fr}.archive-card{min-height:0}}
+
+/* Encyclopedia navigation — native disclosure, keyboard and touch friendly. */
+body > header{position:relative;z-index:20;overflow:visible}
+header nav{align-items:center;overflow:visible}
+.encyclopedia-menu{position:relative;color:#c3d9ed;font-size:15px}
+.encyclopedia-menu summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;white-space:nowrap;transition:color .2s}
+.encyclopedia-menu summary::-webkit-details-marker{display:none}
+.encyclopedia-menu summary:hover,.encyclopedia-menu[open] summary{color:#8edcff;text-shadow:0 0 15px #00aaff}
+.encyclopedia-chevron{width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.encyclopedia-menu[open] .encyclopedia-chevron{transform:rotate(225deg);margin-top:3px}
+.encyclopedia-dropdown{position:absolute;top:calc(100% + 15px);left:50%;transform:translateX(calc(-50% + var(--menu-shift, 0px)));width:min(250px,calc(100vw - 24px));padding:6px;background:linear-gradient(150deg,#10263a,#071421 80%);border:1px solid #53697c;border-top-color:#bd9c61;box-shadow:0 12px 30px #000b;border-radius:4px;z-index:21}
+.encyclopedia-menu:not([open]) .encyclopedia-dropdown{display:none}
+.encyclopedia-dropdown a{display:flex;align-items:center;gap:12px;padding:12px 10px;line-height:1.35;border:1px solid transparent;text-align:left;white-space:normal}
+.encyclopedia-dropdown a+a{border-top-color:#2a4053}
+.encyclopedia-dropdown a:hover,.encyclopedia-dropdown a:focus-visible{background:#17344c;border-color:#967b4f;color:#e8c98c;text-shadow:none}
+.encyclopedia-menu-icon{color:#d7b87a;width:22px;text-align:center;flex:none;font-size:19px}
+.encyclopedia-menu summary:focus-visible,.encyclopedia-dropdown a:focus-visible{outline:2px solid #8edcff;outline-offset:3px}
 </style>
 <link rel="stylesheet" href="community.css?v=1">
 </head>
@@ -31,7 +48,21 @@ header,main,footer{transition:opacity 1s ease}.intro.reveal header,.intro.reveal
 <div class="background" aria-hidden="true"></div>
 <div class="intro-layer" aria-hidden="true"><canvas id="magicCanvas"></canvas></div>
 <button class="skip" type="button" id="skipIntro">Skip intro</button>
-<header><div class="brand">✦ RANGERS ARCANI</div><nav><a href="frontpage.html" class="active">Home</a><a href="quests.html">Quests</a><a href="exp-spots.html">EXP Spots</a><a href="#guides">Guides</a><a href="world-map.html">World Map</a><a href="chests.html">Treasures</a><a href="#encyclopedia">Encyclopedia</a><a href="items.html">Items</a><a href="monsters.html">Bestiary</a><a href="planner.html">Build Planner</a><a href="#community">News</a><a href="#about">About</a><a href="login.html">Admin</a></nav></header>
+<header><div class="brand">✦ RANGERS ARCANI</div><nav><a href="frontpage.html" class="active">Home</a><details class="encyclopedia-menu" id="guides-menu">
+<summary>Guides <span class="encyclopedia-chevron" aria-hidden="true"></span></summary>
+<div class="encyclopedia-dropdown">
+<a href="quests.html"><span class="encyclopedia-menu-icon" aria-hidden="true">✧</span><span>Quests</span></a>
+<a href="exp-spots.html"><span class="encyclopedia-menu-icon" aria-hidden="true">⚔</span><span>EXP Spots</span></a>
+<a href="chests.html"><span class="encyclopedia-menu-icon" aria-hidden="true">✦</span><span>Treasures</span></a>
+</div>
+</details><a href="world-map.html">World Map</a><details class="encyclopedia-menu" id="encyclopedia-menu">
+<summary>Encyclopedia <span class="encyclopedia-chevron" aria-hidden="true"></span></summary>
+<div class="encyclopedia-dropdown">
+<a href="items.html"><span class="encyclopedia-menu-icon" aria-hidden="true">⚔</span><span>Item Encyclopedia</span></a>
+<a href="monsters.html"><span class="encyclopedia-menu-icon" aria-hidden="true">♞</span><span>Bestiary</span></a>
+<a href="planner.html"><span class="encyclopedia-menu-icon" aria-hidden="true">✦</span><span>Build Planner</span></a>
+</div>
+</details><a href="#community">News</a><a href="#about">About</a><a href="login.html">Admin</a></nav></header>
 <main><section class="hero" aria-label="Rangers Arcani Wiki"><div class="subtitle">THE KNOWLEDGE ARCHIVE</div><p class="description">Discover the world. Uncover its secrets. Begin your journey.</p><a href="#wiki" class="button">EXPLORE THE WIKI</a></section>
 <section class="wiki" id="wiki"><div class="archive-kicker">✦ EXPLORE THE REALM ✦</div><h2>ADVENTURE</h2><p class="archive-intro">Follow quests, discover hunting grounds and uncover hidden treasures.</p><div class="categories adventure-grid">
 <article class="category" id="quests"><div class="symbol">✧</div><h3>Quests</h3><p>Walkthroughs, objectives and rewards.</p><a href="quests.html">Browse Quests</a></article>
@@ -84,4 +115,29 @@ header,main,footer{transition:opacity 1s ease}.intro.reveal header,.intro.reveal
 </script>
 <script defer src="global-search.js"></script>
 <script type="module" src="community.js?v=1"></script>
+<script>
+(() => {
+  const menus = Array.from(document.querySelectorAll('header nav .encyclopedia-menu'));
+  menus.forEach(menu => {
+  const summary = menu.querySelector('summary');
+  const panel = menu.querySelector('.encyclopedia-dropdown');
+  function positionMenu() {
+    if (!menu.open) return;
+    panel.style.setProperty('--menu-shift', '0px');
+    const rect = panel.getBoundingClientRect();
+    const shift = Math.max(0, 12 - rect.left) - Math.max(0, rect.right - document.documentElement.clientWidth + 12);
+    panel.style.setProperty('--menu-shift', shift + 'px');
+  }
+  menu.addEventListener('toggle', () => {
+    if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false; });
+    positionMenu();
+  });
+  window.addEventListener('resize', positionMenu);
+  document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
+  menu.addEventListener('focusout', event => { if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false; });
+  menu.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; summary.focus(); event.preventDefault(); } });
+  panel.addEventListener('click', event => { if (event.target.closest('a')) menu.open = false; });
+  });
+})();
+</script>
 </body></html>
