@@ -1,0 +1,4 @@
+<section class="community-section" id="community" aria-labelledby="community-title">
+<div class="community-heading"><div class="community-kicker">✦ THE COMMUNITY ARCHIVE ✦</div><h2 id="community-title">COMMUNITY &amp; UPDATES</h2><p>Stay informed. Connect with fellow adventurers.</p></div>
+<div class="community-grid"><article class="community-panel"><h3>✧ Latest News &amp; Updates</h3><div id="community-news" aria-live="polite"><p>Loading updates…</p></div><button class="community-action" id="community-more" type="button" hidden>Load more updates</button></article>
+<aside class="community-panel"><h3>✧ Discord Community</h3><p>Meet other adventurers, discuss the game and join the community.</p><div id="community-discord"><p>Loading community information…</p></div><a class="community-link" id="community-invite" target="_blank" rel="noopener noreferrer" hidden>Join Discord ↗</a></aside></div></section>
