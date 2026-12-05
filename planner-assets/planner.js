@@ -332,7 +332,20 @@
       var saved = null;
       try { saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null"); } catch (error) { saved = null; }
       B = clean(saved) || example(S.voc[0].id, 100);
+      var guideNotice = "";
+      if (new URLSearchParams(location.search).get("guideImport") === "1") {
+        try {
+          var pending = sessionStorage.getItem("ra-wiki-guide-import");
+          sessionStorage.removeItem("ra-wiki-guide-import");
+          var incoming = pending ? clean(JSON.parse(pending)) : null;
+          if (incoming && confirm("Open this guide build? This replaces your locally saved build. Cancel to keep it. Export your current build first if you want to keep a copy.")) {
+            B = incoming; save(); guideNotice = "Guide build imported. You can now use the Smart Build Advisor.";
+          } else if (pending && !incoming) { guideNotice = "Guide build could not be imported. Try downloading the JSON instead."; }
+          var url = new URL(location.href); url.searchParams.delete("guideImport"); history.replaceState(null, "", url);
+        } catch (error) { guideNotice = "Guide import unavailable. Use Import build with the downloaded JSON."; }
+      }
       page();
+      if (guideNotice) { setNotice(guideNotice); }
     }).catch(function (error) {
       root.replaceChildren(h("p", { class: "empty-message", text: "The build planner could not be loaded. Refresh the page to try again." }));
       if (window.console) { console.error(error); }
