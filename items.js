@@ -1,4 +1,5 @@
-import {$,el,link,all,getItem,sprite,stat,pretty,rarities,colors} from './item-common.js';
+import {sprite} from './planner-assets/wiki-item-sprite.js';
+import {$,el,link,all,getItem,stat,pretty,rarities,colors} from './item-common.js';
 let items=[],variants=[],page=0,chests=null,request=0;const limit=24;
 const color=r=>colors[rarities.indexOf(r)]||'#b6e5ff';
 function artwork(item,quality,large=false){
