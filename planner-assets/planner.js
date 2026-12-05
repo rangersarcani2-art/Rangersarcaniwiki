@@ -1,0 +1,1267 @@
+/* Rangers Arcani - Build Planner.
+   Equipment with qualities, sockets and jewels; class, spells and upgrades; keystones; runes and rune words.
+   The numbers come from assets/js/planner-engine.js (BalanceBench's maths, which follows the server code);
+   jewels, runes, rune words and sets are added the way the server adds them (jewels.cpp, runewords.cpp, sets.cpp, item.cpp). */
+(function () {
+  "use strict";
+
+  var U = window.RangersArcaniFeatures.util;
+  var h = U.h, markup = U.markup, norm = U.norm, iconSprite = U.iconSprite;
+  var E = window.RAEngine;
+  var IMG = "planner-assets/";
+  var STORE_KEY = "ra-wiki-build-planner";
+  var FORMAT = "rangers-arcani-build";
+
+  var QUALITY = ["Normal", "Rare", "Perfect", "Legendary", "Mythic"];
+  var QCOL = ["#8fd47a", "#4fa8ff", "#a571e0", "#ffa64d", "#ff4d57"];
+  var BBQ = [0, 1, 2, 2, 3];                                      // the engine keeps Perfect and Legendary together, as equipment.lua does
+  var SOCKET_ROLL = [[0, 1], [1, 2], [1, 3], [0, 1], [1, 3]];     // Item::setJewelSlots, added to ITEM_JEWEL_SLOTS
+  var START_OF = { VOCATION_ELEMENTALIST: "Mage", VOCATION_WARLOCK: "Mage", VOCATION_NECROMANCER: "Mage", VOCATION_TRACKER: "Hunter", VOCATION_VANGUARD: "Hunter", VOCATION_CRUSADER: "Warrior", VOCATION_MONK: "Warrior" };
+  // Jewels::generateJewel: these attributes take the jewel's element when the pool gives no type
+  var TYPED_BY_JEWEL = { ITEM_CONVERT: 1, ITEM_BONUS_DAMAGE: 1, ITEM_REDUCE_RESISTANCES: 1, ITEM_REFLECT: 1, ITEM_MAX_RESISTANCES: 1, ITEM_INCREMENT_COMBAT_DAMAGE: 1, ITEM_RESISTANCES: 1, ITEM_RESISTANCES_RATING: 1, ITEM_RESISTANCES_RATING_MULTIPLIER: 1 };
+  var KS_MAX_LEVEL = 150;  // 1 keystone point per level, up to level 150 (game_keystones.lua)
+  var RUNE_SLOTS = 10;     // two rune words of five runes; slot N opens at level 5 x N (Player::canRuneUse)
+  var GRID = [["neck", "head", null], ["lhand", "armor", "rhand"], ["ring1", "legs", "ring2"], ["ammo", "feet", null]];
+  var SLOT_LABEL = { neck: "Amulet", head: "Helmet", lhand: "Weapon", armor: "Armor", rhand: "Off-hand", ring1: "Ring", legs: "Legs", ring2: "Ring", feet: "Boots", ammo: "Ammunition" };
+  var TABS = [["gear", "Equipment"], ["spells", "Spells"], ["tree", "Keystones"], ["runes", "Runes"], ["stats", "All stats"]];
+  var ELEMENT_COLORS = { physical: "#c9c2b2", fire: "#ff8c2a", ice: "#88b0ef", energy: "#c06ae0", earth: "#7fbf3f", holy: "#f2d36b", death: "#9c86c9", bleed: "#d9534f", toxic: "#a6d13a", lifedrain: "#e0607e", manadrain: "#5f8fe0" };
+
+  var D = null, KS = null, S = null, byId = null, known = null, runeById = null, jewelById = null, wordByName = null, setByItem = null;
+  var B = null;           // the build
+  var R = null;           // last computed result
+  var ui = { tab: "gear", panel: null, msg: null, open: {} };
+  var root = null, tree = null;
+
+  /* ---------- helpers ---------- */
+  function fmtNum(v, d) {
+    if (typeof v !== "number" || !isFinite(v)) { return "–"; }
+    var p = Math.pow(10, d === undefined ? 2 : d);
+    return String(Math.round(v * p) / p);
+  }
+  function big(v) { return typeof v === "number" && isFinite(v) ? Math.round(v).toLocaleString(window.RA_I18N ? window.RA_I18N.locale : "en-US") : "–"; }
+  function className(id) { var v = S.voc.find(function (x) { return x.id === id; }); return v ? v.name : id; }
+  function clamp(v, lo, hi) { v = parseInt(v, 10); if (!isFinite(v)) { v = lo; } return Math.max(lo, Math.min(hi, v)); }
+  function el(tag, cls, text) { return h(tag, { class: cls, text: text }); }
+  // the item's picture from the client's sprites (tools/sprites.py)
+  function icon(id, size) { return U.itemIcon(D.itemIcons ? D.itemIcons[id] : null, D.itemIconCols, size || 32); }
+  // brings an element into view below the totals, which stay at the top of the panel
+  function show(node) {
+    U.reveal(node);
+    var pane = node.closest(".tab-panel");
+    if (pane && strip && strip.isConnected) { pane.scrollTop -= strip.offsetHeight + 6; }
+    // the panel can be taller than the window: then the window scrolls too, to just below the site's navigation
+    var r = node.getBoundingClientRect();
+    if (r.top > window.innerHeight - 160) {
+      var nav = document.querySelector(".nav-frame");
+      window.scrollBy(0, r.top - (nav ? nav.getBoundingClientRect().bottom : 0) - 12);
+    }
+  }
+
+  function label(id, type, value) {
+    var t = D.labels[id + "|" + (type || "")] || D.labels[id + "|"] || (String(id).replace(/^ITEM_/, "").replace(/_/g, " ").toLowerCase() + ": {v}");
+    if (id === "ITEM_STATISTICS" || t.indexOf("{v}") === 0) { return t.replace("{v}", (value > 0 ? "+" : "") + fmtNum(value)); }
+    return t.replace("{v}", fmtNum(value));
+  }
+  function attrLine(a) {
+    if (a[0] === "ITEM_CONDITION") {
+      var x = a[3] || {};
+      var t = (D.labels["ITEM_CONDITION|" + (a[1] || "")] || "{v}% chance to apply damage over time").replace("{v}", fmtNum(+x.chance || 0));
+      return t + " for " + fmtNum(a[2] * 100) + "% of weapon damage every " + fmtNum((+x.ticks || 2000) / 1000) + " s, " + (x.count || 1) + " times";
+    }
+    return label(a[0], a[1], a[2]);
+  }
+  function itemLines(it, q5) {
+    var a = E.itemAt(it, BBQ[q5]).a;
+    var mn = null, mx = null, out = [];
+    a.forEach(function (x) { if (x[0] === "ITEM_MIN_DAMAGE") { mn = x[2]; } else if (x[0] === "ITEM_MAX_DAMAGE") { mx = x[2]; } });
+    if (mn !== null || mx !== null) { out.push("Damage: " + (mn !== null ? mn : mx) + (mx !== null && mx !== mn ? "–" + mx : "")); }
+    a.forEach(function (x) { if (x[0] !== "ITEM_MIN_DAMAGE" && x[0] !== "ITEM_MAX_DAMAGE" && x[0] !== "ITEM_JEWEL_SLOTS") { out.push(attrLine(x)); } });
+    return out;
+  }
+  function socketRange(it, q5, slot) {
+    if (!it || slot === "ammo") { return [0, 0]; }
+    var base = 0;
+    E.itemAt(it, BBQ[q5]).a.forEach(function (x) { if (x[0] === "ITEM_JEWEL_SLOTS") { base += +x[2] || 0; } });
+    return [base + SOCKET_ROLL[q5][0], base + SOCKET_ROLL[q5][1]];
+  }
+
+  /* ---------- jewels ---------- */
+  function jewelValue(j, p) { return p[0] === "ITEM_SUPPRESS" ? p[2] : Math.floor(p[2] * (1 + j.level / 100) * 100) / 100; }
+  function jewelAttrs(j) {
+    var def = jewelById.get(j.id);
+    if (!def) { return []; }
+    return (j.attrs || []).map(function (i) {
+      var p = def.pool[i];
+      if (!p || p[3] > j.level) { return null; }
+      return [p[0], p[1] || (TYPED_BY_JEWEL[p[0]] ? def.el : null), jewelValue(j, p), null];
+    }).filter(Boolean);
+  }
+  function jewelName(j) { var d = jewelById.get(j.id); return d ? d.name + " " + roman(d.tier) + " (level " + j.level + ")" : "Jewel"; }
+  function roman(n) { return ["", "I", "II", "III", "IV", "V", "VI"][n] || String(n); }
+
+  /* ---------- runes ---------- */
+  function runeUnlocked(i) { return B.level >= (i + 1) * 5; }
+  function runeWords() {
+    var out = [];
+    [0, 1].forEach(function (row) {
+      var words = [], all = true;
+      for (var i = row * 5; i < row * 5 + 5; i += 1) {
+        var r = B.runes[i], def = r && runeById.get(r.id);
+        if (def && runeUnlocked(i)) { words.push(def.word); } else { all = false; }
+      }
+      var name = words.join(" ");
+      var rw = all ? wordByName.get(name) : null;
+      var dup = rw && row === 1 && out[0] && out[0].rw === rw;   // the same rune word twice counts once
+      out.push({ row: row, full: all, name: name, rw: dup ? null : rw, dup: !!dup });
+    });
+    return out;
+  }
+  function runeCounts() { var c = new Map(); B.runes.forEach(function (r) { if (r) { c.set(r.id, (c.get(r.id) || 0) + 1); } }); return c; }
+
+  /* ---------- sets ---------- */
+  function activeSets() {
+    var count = new Map();
+    Object.keys(B.equip).forEach(function (k) { var e = B.equip[k]; if (e && setByItem.has(e.id)) { var s = setByItem.get(e.id); count.set(s, (count.get(s) || 0) + 1); } });
+    return Array.from(count).map(function (x) { return { set: x[0], n: x[1], on: x[0].b.filter(function (b) { return b[0] <= x[1]; }) }; });
+  }
+
+  /* ---------- everything that isn't an item or a keystone, as attributes ---------- */
+  function extras(ts) {
+    var parts = { jewels: [], tree: [], runes: [], words: [], sets: [] };
+    Object.keys(B.equip).forEach(function (k) { var e = B.equip[k]; if (!e || !byId.has(e.id)) { return; } (e.jewels || []).slice(0, e.sockets || 0).forEach(function (j) { if (j) { parts.jewels = parts.jewels.concat(jewelAttrs(j)); } }); });
+    Object.keys(B.tree.jewels || {}).forEach(function (id) { var j = B.tree.jewels[id]; if (j && ts && ts.live.has(+id)) { parts.tree = parts.tree.concat(jewelAttrs(j)); } });
+    B.runes.forEach(function (r, i) {
+      var def = r && runeById.get(r.id);
+      if (!def || !runeUnlocked(i)) { return; }
+      var q = def.q[BBQ[r.q]] || def.q.find(Boolean) || [];
+      q.forEach(function (a) { parts.runes.push(a.slice()); });
+    });
+    runeWords().forEach(function (w) { if (w.rw) { w.rw.a.forEach(function (a) { parts.words.push([a[0], a[1], a[2], null]); }); } });
+    activeSets().forEach(function (s) { s.on.forEach(function (b) { parts.sets.push([b[1], b[2], b[3], null]); }); });
+    var all = [].concat(parts.jewels, parts.tree, parts.runes, parts.words, parts.sets);
+    return { parts: parts, all: all };
+  }
+
+  /* ---------- the engine ---------- */
+  function startKey() { return (START_OF[B.cls] || "Mage").toLowerCase(); }
+  function sync() {
+    S.player.voc = B.cls;
+    S.player.level = B.level;
+    S.equip = {};
+    Object.keys(B.equip).forEach(function (k) { var e = B.equip[k]; if (e && byId.has(e.id)) { S.equip[k] = { id: e.id, q: BBQ[e.q] }; } });
+    S.spellSel = {};
+    S.spells.forEach(function (sp) {
+      if (sp.voc !== B.cls) { return; }
+      var s = B.spells[sp.id] || {};
+      var tal = {};
+      (s.tal || []).forEach(function (n) { tal[n] = true; });
+      S.spellSel[sp.id] = { rank: s.rank || 0, tal: tal };
+      if (s.on !== undefined) { S.spellSel[sp.id].on = s.on; }
+    });
+    S.treeSel = {};
+    S.treeSel[B.cls] = { start: startKey(), alloc: B.tree.alloc.slice() };
+  }
+  function compute() {
+    sync();
+    var ts = E.treeState(S), KT = E.treeTotals(S, ts);
+    var x = extras(ts);
+    var pre = { ts: ts, KT: KT, extra: { k: "extra", it: { id: 0, name: "Jewels, runes and sets", weight: 0, slot: "none", voc: [], tier: 0, level: 0 }, r: { a: x.all, used: 0 } } };
+    var ctx = E.playerContext(S, byId, known, pre);
+    R = { ctx: ctx, ts: ts, KT: KT, x: x, spellUsed: E.spellCost(S, B.cls, B.level), spellBudget: E.spellBudget(B.level) };
+    return R;
+  }
+
+  /* ---------- builds ---------- */
+  function blank(cls) { var r = []; for (var i = 0; i < RUNE_SLOTS; i += 1) { r.push(null); } return { v: 1, cls: cls, level: 100, equip: {}, spells: {}, tree: { alloc: [], bonus: 0, jewels: {} }, runes: r }; }
+  function equipEntry(k, id, q) {
+    var it = byId.get(id);
+    var rg = socketRange(it, q, k);
+    return { id: id, q: q, sockets: rg[1], jewels: [] };
+  }
+  // A starting set for a class and level: the highest tier that fits, the class's own items first
+  function example(cls, level) {
+    var b = blank(cls);
+    b.level = level;
+    B = b;
+    sync();
+    var order = function (a, c) { return (+c.tier || 0) - (+a.tier || 0) || (+c.level || 0) - (+a.level || 0) || a.name.localeCompare(c.name); };
+    var ok = function (it) { return E.fitsVoc(it, cls) && (+it.level || 0) <= level && !/depleted/i.test(it.name); };
+    var bestOf = function (list) { var l = list.filter(ok); var own = l.filter(function (it) { return it.voc && it.voc.indexOf(cls) >= 0; }); return (own.length ? own : l).sort(order); };
+    ["neck", "head", "armor", "legs", "feet"].forEach(function (k) { var c = bestOf(E.candidates(S, byId, k)); if (c[0]) { b.equip[k] = equipEntry(k, c[0].id, 4); } });
+    var rings = bestOf(E.candidates(S, byId, "ring1"));
+    if (rings[0]) { b.equip.ring1 = equipEntry("ring1", rings[0].id, 4); }
+    if (rings[1]) { b.equip.ring2 = equipEntry("ring2", rings[1].id, 4); }
+    var weapons = bestOf(E.candidates(S, byId, "lhand").filter(function (i) { return E.itemAt(i, 0).a.some(function (a) { return a[0] === "ITEM_MIN_DAMAGE"; }); }));
+    var w = weapons.find(function (i) { return i.voc && i.voc.indexOf(cls) >= 0; }) || weapons[0];
+    if (w) {
+      sync(); E.equipItem(S, byId, "lhand", w.id); b.equip.lhand = equipEntry("lhand", w.id, 4);
+      var offs = bestOf(E.candidates(S, byId, "rhand").filter(function (i) { return ["shield", "spellbook", "orb", "quiver"].indexOf(i.wtype) >= 0 && i.wtype !== w.wtype; }))
+        .filter(function (i) { return w.slot !== "two" || (i.wtype === "quiver" && w.group === "distance"); });
+      if (w.slot !== "two" || w.group === "distance") { if (offs[0]) { b.equip.rhand = equipEntry("rhand", offs[0].id, 4); } }
+      sync();
+      var need = E.ammoNeed(S, byId);
+      if (need) { var am = bestOf(E.candidates(S, byId, "ammo")); if (am[0]) { b.equip.ammo = equipEntry("ammo", am[0].id, 4); } }
+    }
+    fillSpells();
+    return b;
+  }
+
+  // Spends the spell points for damage. Spells share a cooldown (2 s), so the rotation is filled with the spells that hit
+  // hardest per cast, as the game's rotation would cast them; the points left go to upgrades and buffs that add the most
+  // damage per point, then to healing.
+  function talentOk(sp, t) {
+    if (t.level > B.level) { return false; }
+    return (t.req || []).every(function (name) {
+      var other = S.spells.find(function (x) { return x.voc === sp.voc && x.name === name; });
+      return !other || (B.spells[other.id] && B.spells[other.id].rank > 0);
+    });
+  }
+  function fillSpells() {
+    var budget = E.spellBudget(B.level);
+    var mine = S.spells.filter(function (sp) { return sp.voc === B.cls && !sp.via; });
+    var avail = function (sp) { return sp.level.filter(function (l) { return l <= B.level; }).length; };
+    var cost = function () { sync(); return E.spellCost(S, B.cls, B.level); };
+    B.spells = {};
+    mine.forEach(function (sp) { if (avail(sp)) { B.spells[sp.id] = { rank: avail(sp) }; } });
+    compute();
+    var gcd = +S.opts.gcd || 0, room = gcd > 0 ? 1 / gcd : Infinity;
+    var dmg = R.ctx.plans.filter(function (p) { return !p.sp.via && p.avail > 0 && p.dpc > 0; }).sort(function (a, c) { return c.dpc - a.dpc; });
+    B.spells = {};
+    var left = budget;
+    dmg.forEach(function (p) {
+      if (room <= 1e-9 || left <= 0) { return; }
+      var r = Math.min(p.avail, left);
+      B.spells[p.sp.id] = { rank: r, tal: [] };
+      left -= r;
+      room -= Math.min(room, p.cd > 0 ? 1 / Math.max(p.cd, gcd) : room);
+    });
+    compute();
+    var base = R.ctx.dps;
+    var cands = [];
+    mine.forEach(function (sp) {
+      var cur = B.spells[sp.id];
+      if (cur && cur.rank) { sp.talents.forEach(function (t) { cands.push({ sp: sp, tal: t.name, t: t, cost: 1 }); }); }
+      else if (avail(sp)) { cands.push({ sp: sp, rank: avail(sp), cost: avail(sp) }); }
+    });
+    var apply = function (c) {
+      var s = B.spells[c.sp.id] = B.spells[c.sp.id] || { rank: 0, tal: [] };
+      if (c.tal) { s.tal = (s.tal || []).concat([c.tal]); } else { s.rank = c.rank; s.tal = s.tal || []; }
+    };
+    var undo = JSON.stringify(B.spells);
+    cands.forEach(function (c) {
+      if (c.tal && !talentOk(c.sp, c.t)) { c.gain = 0; return; }
+      apply(c); compute(); c.gain = (R.ctx.dps - base) / c.cost;
+      B.spells = JSON.parse(undo);
+    });
+    cands.filter(function (c) { return c.gain > 0.5; }).sort(function (a, c) { return c.gain - a.gain; }).forEach(function (c) {
+      if (c.cost > budget - cost()) { return; }
+      if (c.tal && !talentOk(c.sp, c.t)) { return; }
+      var keep = JSON.stringify(B.spells);
+      apply(c); compute();
+      if (R.ctx.dps <= base + 0.5) { B.spells = JSON.parse(keep); return; }
+      base = R.ctx.dps;
+    });
+    // a heal with what is left
+    mine.filter(function (sp) { return sp.group === "healing" && !(B.spells[sp.id] && B.spells[sp.id].rank); }).forEach(function (sp) {
+      var r = Math.min(avail(sp), budget - cost());
+      if (r > 0) { B.spells[sp.id] = { rank: r, tal: [] }; }
+    });
+    compute();
+  }
+
+  function save() { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(B)); } catch (error) { /* optional */ } }
+
+  // Accepts a build from a file or from this browser, keeping only what exists in the game data
+  function clean(x) {
+    if (!x || typeof x !== "object") { return null; }
+    if (x.format === FORMAT && x.build) { x = x.build; }
+    if (!S.voc.some(function (v) { return v.id === x.cls; })) { return null; }
+    var b = blank(x.cls);
+    b.level = clamp(x.level, 1, 999);
+    Object.keys(SLOT_LABEL).forEach(function (k) {
+      var e = x.equip && x.equip[k];
+      if (!e || !byId.has(+e.id)) { return; }
+      var q = clamp(e.q, 0, 4), rg = socketRange(byId.get(+e.id), q, k);
+      var n = clamp(e.sockets === undefined ? rg[1] : e.sockets, 0, rg[1]);
+      b.equip[k] = { id: +e.id, q: q, sockets: n, jewels: (Array.isArray(e.jewels) ? e.jewels : []).slice(0, n).map(cleanJewel) };
+    });
+    S.spells.forEach(function (sp) {
+      var s = x.spells && x.spells[sp.id];
+      if (sp.voc !== b.cls || !s) { return; }
+      var t = (Array.isArray(s.tal) ? s.tal : []).filter(function (n) { return sp.talents.some(function (tt) { return tt.name === n; }); });
+      b.spells[sp.id] = { rank: clamp(s.rank, 0, sp.ranks), tal: t };
+      if (typeof s.on === "boolean") { b.spells[sp.id].on = s.on; }
+    });
+    var ids = new Set(KS.nodes.map(function (n) { return n.id; }));
+    if (x.tree) {
+      b.tree.alloc = (Array.isArray(x.tree.alloc) ? x.tree.alloc : []).map(Number).filter(function (id) { return ids.has(id); });
+      b.tree.bonus = clamp(x.tree.bonus, 0, 99);
+      Object.keys(x.tree.jewels || {}).forEach(function (id) { if (ids.has(+id)) { b.tree.jewels[id] = cleanJewel(x.tree.jewels[id]); } });
+    }
+    if (Array.isArray(x.runes)) { x.runes.slice(0, RUNE_SLOTS).forEach(function (r, i) { if (r && runeById.has(+r.id)) { b.runes[i] = { id: +r.id, q: clamp(r.q, 0, 4) }; } }); }
+    return b;
+  }
+  function cleanJewel(j) {
+    if (!j || !jewelById.has(+j.id)) { return null; }
+    var def = jewelById.get(+j.id);
+    var out = { id: +j.id, level: clamp(j.level, 1, KS_MAX_LEVEL), attrs: [] };
+    (Array.isArray(j.attrs) ? j.attrs : []).slice(0, def.tier).forEach(function (i) { i = parseInt(i, 10); if (def.pool[i]) { out.attrs.push(i); } });
+    return out;
+  }
+
+  /* ---------- page ---------- */
+  function render(container, opts) {
+    root = container;
+    downloads();
+    if (opts && TABS.some(function (t) { return t[0] === opts.tab; })) { ui.tab = opts.tab; }
+    tree = null; ui.panel = null;
+    U.loading(root, "Loading the build planner...");
+    Promise.all([U.load("planner"), U.load("keystones")]).then(function (res) {
+      D = res[0]; KS = res[1];
+      S = E.blankState();
+      Object.assign(S, { items: D.seed.items, voc: D.seed.voc, spells: D.seed.spells, spellRaw: D.seed.spellRaw, tree: D.seed.tree, sources: D.seed.sources });
+      S = E.normalizeState(S);
+      S.opts.spellPoints = true;
+      byId = E.indexItems(S.items);
+      known = E.knownNames(S);
+      runeById = new Map(D.runes.map(function (r) { return [r.id, r]; }));
+      jewelById = new Map(D.jewels.map(function (j) { return [j.id, j]; }));
+      wordByName = new Map(D.runewords.map(function (w) { return [w.name, w]; }));
+      setByItem = new Map();
+      D.sets.forEach(function (s) { s.items.forEach(function (id) { setByItem.set(id, s); }); });
+      var saved = null;
+      try { saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null"); } catch (error) { saved = null; }
+      B = clean(saved) || example(S.voc[0].id, 100);
+      page();
+    }).catch(function (error) {
+      root.replaceChildren(h("p", { class: "empty-message", text: "The build planner could not be loaded. Refresh the page to try again." }));
+      if (window.console) { console.error(error); }
+    });
+  }
+
+  var head, strip, tabsEl, body, fileInput, notice;
+  function page() {
+    fileInput = h("input", { type: "file", accept: ".json,application/json", hidden: true, id: "bp-file" });
+    fileInput.addEventListener("change", importFile);
+    head = h("div", { class: "fx-filters bp-head" });
+    strip = h("div", { class: "bp-strip", "aria-live": "polite" });
+    tabsEl = h("div", { class: "fx-tabs", role: "tablist", "aria-label": "Build planner" });
+    notice = h("p", { class: "bp-notice", hidden: true, "aria-live": "polite" });
+    body = h("div", { class: "bp-body" });
+    root.replaceChildren(
+      h("p", { class: "fx-lede", text: "Plan a character: equipment with qualities and jewels, spells and upgrades, keystones and runes. The totals follow the game's own formulas. Your build is kept in this browser; export it to a file to keep it or share it." }),
+      head, strip, notice, tabsEl, body, fileInput);
+    renderHead();
+    refresh();
+  }
+
+  function setNotice(text, bad) {
+    ui.msg = text ? { text: text, bad: !!bad } : null;
+    notice.hidden = !ui.msg;
+    if (ui.msg) { notice.textContent = ui.msg.text; notice.classList.toggle("is-bad", ui.msg.bad); }
+  }
+
+  function renderHead() {
+    var cls = h("select", { id: "bp-class", class: "fx-select" }, S.voc.map(function (v) { return h("option", { value: v.id, text: v.name, selected: v.id === B.cls }); }));
+    cls.addEventListener("change", function () {
+      var keepLevel = B.level;
+      B = example(cls.value, keepLevel);
+      setNotice("Switched to " + className(B.cls) + ": the equipment, spells and keystones start over with a suggested set for level " + B.level + ".");
+      tree = null;
+      changed();
+    });
+    var lvl = h("input", { id: "bp-level", class: "fx-search bp-num", type: "number", min: "1", max: "999", value: String(B.level), inputmode: "numeric" });
+    lvl.addEventListener("change", function () { B.level = clamp(lvl.value, 1, 999); lvl.value = String(B.level); changed(); });
+    head.replaceChildren(
+      h("div", { class: "bp-head-row" },
+        h("label", { class: "fx-field" }, h("span", { class: "fx-field-label", text: "Class" }), cls),
+        h("label", { class: "fx-field" }, h("span", { class: "fx-field-label", text: "Level" }), lvl),
+        h("div", { class: "fx-chips bp-file-actions" },
+          h("button", { type: "button", class: "fx-chip", onclick: function () { fileInput.value = ""; fileInput.click(); } }, "Import build"),
+          h("button", { type: "button", class: "fx-chip", onclick: exportBuild }, "Export build"),
+          h("button", { type: "button", class: "fx-chip", onclick: function () { B = example(B.cls, B.level); tree = null; setNotice("Started a new " + className(B.cls) + " build with a suggested set for level " + B.level + "."); changed(); } }, "New build"))));
+  }
+
+  function changed() { save(); refresh(); }
+
+  function refresh() {
+    var focusId = document.activeElement && document.activeElement.id;
+    compute();
+    renderStrip();
+    renderTabs();
+    renderBody();
+    if (focusId) { var f = document.getElementById(focusId); if (f && f !== document.activeElement && root.contains(f)) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } }
+  }
+
+  function renderStrip() {
+    var c = R.ctx;
+    var cell = function (lab, val, sub) { return h("div", { class: "bp-cell" }, el("span", "fx-field-label", lab), el("strong", null, val), sub ? el("span", "bp-sub", sub) : null); };
+    strip.replaceChildren(
+      cell("Total DPS", big(c.dps), "auto " + big(c.basicDps) + " · spells " + big(c.spellDps)),
+      cell("Health", big(c.hp)), cell("Mana", big(c.mana)), cell("Barrier", big(c.barrier)), cell("Armor", big(c.sc.armor)),
+      cell("Spell points", R.spellUsed + " / " + R.spellBudget, R.spellUsed > R.spellBudget ? (R.spellUsed - R.spellBudget) + " too many" : (R.spellBudget - R.spellUsed) + " left"),
+      cell("Keystones", treeUsed() + " / " + treeBudget(), treeLeft() < 0 ? (-treeLeft()) + " too many" : treeLeft() + " left"));
+    strip.children[5].classList.toggle("is-over", R.spellUsed > R.spellBudget);
+    strip.children[6].classList.toggle("is-over", treeLeft() < 0);
+  }
+
+  function renderTabs() {
+    tabsEl.replaceChildren.apply(tabsEl, TABS.map(function (t) {
+      return h("button", { type: "button", role: "tab", class: "fx-tab", id: "bp-tab-" + t[0], "aria-selected": ui.tab === t[0] ? "true" : "false",
+        onclick: function () { ui.tab = t[0]; ui.panel = null; renderTabs(); renderBody(); } }, t[1]);
+    }));
+  }
+
+  function renderBody() {
+    if (ui.tab !== "tree") { tree = null; }
+    var fn = { gear: renderGear, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab];
+    if (ui.tab === "tree" && tree) { tree.update(); renderTreeSide(); return; }
+    body.replaceChildren();
+    fn(body);
+  }
+
+  /* ---------- equipment ---------- */
+  function renderGear(target) {
+    var grid = h("div", { class: "bp-doll" });
+    var placed = false;
+    // the item list or jewel editor opens under the row of the slot it is for
+    GRID.forEach(function (row) {
+      row.forEach(function (k) { grid.appendChild(k ? slotCard(k) : h("div", { class: "bp-slot is-blank", "aria-hidden": "true" })); });
+      if (ui.panel && !placed && row.indexOf(ui.panelAt) >= 0) { grid.appendChild(ui.panel()); placed = true; }
+    });
+    target.appendChild(grid);
+    if (ui.panel && !placed) { target.appendChild(ui.panel()); }
+    var sets = activeSets();
+    if (sets.length) {
+      target.appendChild(h("h3", { class: "fx-h3", text: "Sets" }));
+      target.appendChild(h("div", { class: "bp-sets" }, sets.map(function (s) {
+        return h("div", { class: "fx-card" }, h("strong", { class: "fx-tip-title", text: s.set.name + " (" + s.n + " of " + s.set.items.length + ")" }),
+          h("ul", { class: "fx-list" }, s.set.b.map(function (b) { return h("li", { class: b[0] <= s.n ? "is-on" : "fx-muted", text: b[0] + " pieces: " + label(b[1], b[2], b[3]) }); })));
+      })));
+    }
+  }
+
+  function slotCard(k) {
+    var e = B.equip[k], it = e && byId.get(e.id);
+    var card = h("div", { class: "bp-slot" + (it ? "" : " is-empty") });
+    card.appendChild(el("span", "fx-field-label", SLOT_LABEL[k]));
+    if (k === "ammo" && !E.ammoNeed(S, byId) && !it) {
+      card.appendChild(el("p", "fx-muted fx-small", "Only for bows and crossbows."));
+      return card;
+    }
+    if (!it) {
+      card.appendChild(h("button", { type: "button", class: "fx-chip", id: "bp-pick-" + k, onclick: function () { openPicker(k); } }, "Choose item"));
+      return card;
+    }
+    card.appendChild(h("div", { class: "bp-item-head" }, icon(it.id, 32),
+      h("button", { type: "button", class: "bp-item-name", id: "bp-pick-" + k, style: "color:" + QCOL[e.q], title: "Change item", onclick: function () { openPicker(k); } }, it.name)));
+    card.appendChild(el("span", "bp-item-meta", ["Tier " + (it.tier || 0), it.level ? "level " + it.level : null, it.level > B.level ? "needs level " + it.level : null].filter(Boolean).join(" · ")));
+    if (it.level > B.level) { card.classList.add("is-warn"); }
+    var qSel = h("select", { id: "bp-q-" + k, class: "fx-select bp-mini", "aria-label": SLOT_LABEL[k] + " quality" }, QUALITY.map(function (q, i) { return h("option", { value: String(i), text: q, selected: i === e.q }); }));
+    qSel.addEventListener("change", function () {
+      e.q = +qSel.value;
+      var rg = socketRange(it, e.q, k);
+      e.sockets = Math.max(rg[0], Math.min(rg[1], e.sockets));
+      changed();
+    });
+    var row = h("div", { class: "bp-slot-row" }, qSel);
+    var rg = socketRange(it, e.q, k);
+    if (rg[1] > 0) {
+      var sSel = h("select", { id: "bp-s-" + k, class: "fx-select bp-mini", "aria-label": SLOT_LABEL[k] + " sockets" });
+      for (var n = 0; n <= rg[1]; n += 1) { sSel.appendChild(h("option", { value: String(n), text: n + (n === 1 ? " socket" : " sockets"), selected: n === e.sockets })); }
+      sSel.addEventListener("change", function () { e.sockets = +sSel.value; changed(); });
+      row.appendChild(sSel);
+    }
+    card.appendChild(row);
+    if (e.sockets > 0) {
+      var socks = h("div", { class: "bp-sockets" });
+      for (var i = 0; i < e.sockets; i += 1) {
+        (function (i) {
+          var j = (e.jewels || [])[i];
+          socks.appendChild(h("button", { type: "button", class: "bp-socket" + (j ? " is-full" : ""), id: "bp-j-" + k + "-" + i, title: j ? jewelName(j) : "Add a jewel",
+            onclick: function () { openJewel({ key: k, where: SLOT_LABEL[k] + ", socket " + (i + 1), get: function () { return (e.jewels || [])[i]; }, set: function (v) { e.jewels = e.jewels || []; e.jewels[i] = v; } }); } },
+            j ? [icon(j.id, 18), jewelShort(j)] : "+ Jewel"));
+        })(i);
+      }
+      card.appendChild(socks);
+    }
+    var lines = itemLines(it, e.q);
+    var open = !!ui.open[k];
+    card.appendChild(h("ul", { class: "fx-list bp-attrs" }, (open ? lines : lines.slice(0, 5)).map(function (l) { return h("li", { text: l }); })));
+    var extra = [];
+    if (lines.length > 5) { extra.push(h("button", { type: "button", class: "fx-link fx-small", id: "bp-more-" + k, onclick: function () { ui.open[k] = !open; renderBody(); } }, open ? "Show less" : "Show all " + lines.length)); }
+    extra.push(h("button", { type: "button", class: "fx-link fx-small bp-remove", onclick: function () { delete B.equip[k]; changed(); } }, "Remove"));
+    card.appendChild(h("div", { class: "bp-slot-foot" }, extra));
+    return card;
+  }
+  function jewelShort(j) { var d = jewelById.get(j.id); return d ? d.name.replace(/ jewel$/i, "") + " " + roman(d.tier) : "Jewel"; }
+
+  function openPicker(k) {
+    var st = { q: "", own: true, lvl: true };
+    ui.panelAt = k;
+    ui.panel = function () {
+      var list = h("div", { class: "bp-pick-list", role: "listbox", "aria-label": "Items for " + SLOT_LABEL[k] });
+      var fill = function () {
+        sync();
+        var c = E.candidates(S, byId, k).filter(function (it) {
+          if (st.own && !E.fitsVoc(it, B.cls)) { return false; }
+          if (st.lvl && (+it.level || 0) > B.level) { return false; }
+          if (st.q && norm(it.name).indexOf(st.q) < 0) { return false; }
+          return true;
+        }).sort(function (a, c2) { return (+c2.tier || 0) - (+a.tier || 0) || (+c2.level || 0) - (+a.level || 0) || a.name.localeCompare(c2.name); });
+        list.replaceChildren();
+        if (!c.length) { list.appendChild(el("p", "fx-muted", "No item fits. Clear the search or the filters.")); }
+        c.slice(0, 150).forEach(function (it) {
+          list.appendChild(h("button", { type: "button", role: "option", class: "fx-row has-icon", onclick: function () { pick(k, it.id); } }, icon(it.id, 32),
+            h("span", { class: "fx-row-text" },
+              el("span", "fx-row-name", it.name),
+              el("span", "fx-row-meta", ["Tier " + (it.tier || 0), it.level ? "level " + it.level : null, it.voc && it.voc.length ? it.voc.map(className).join(", ") : "all classes"].filter(Boolean).join(" · ")))));
+        });
+        if (c.length > 150) { list.appendChild(el("p", "fx-muted fx-small", (c.length - 150) + " more: narrow the search.")); }
+      };
+      var q = U.search("bp-pick-q", "Search items", "", function (v) { st.q = norm(v.trim()); fill(); });
+      var own = h("input", { type: "checkbox", id: "bp-pick-own", checked: st.own });
+      own.addEventListener("change", function () { st.own = own.checked; fill(); });
+      var lv = h("input", { type: "checkbox", id: "bp-pick-lvl", checked: st.lvl });
+      lv.addEventListener("change", function () { st.lvl = lv.checked; fill(); });
+      fill();
+      setTimeout(function () { q.focus(); }, 0);
+      return h("div", { class: "fx-card bp-panel" },
+        h("button", { type: "button", class: "fx-close", "aria-label": "Close", onclick: function () { ui.panel = null; renderBody(); } }, "×"),
+        h("h3", { class: "fx-h3", text: "Choose: " + SLOT_LABEL[k] }),
+        h("div", { class: "fx-toolbar" }, q,
+          h("label", { class: "bp-check" }, own, " Usable by " + className(B.cls)),
+          h("label", { class: "bp-check" }, lv, " Up to level " + B.level)),
+        list);
+    };
+    renderBody();
+    var p = body.querySelector(".bp-panel");
+    if (p) { show(p); }
+  }
+
+  function pick(k, id) {
+    sync();
+    var prev = B.equip[k];
+    var note = E.equipItem(S, byId, k, id);
+    // the engine applies the two-hand and quiver rules; take its slots back
+    Object.keys(SLOT_LABEL).forEach(function (s) {
+      if (!S.equip[s]) { delete B.equip[s]; return; }
+      if (s === k) {
+        var q = prev ? prev.q : 4;
+        B.equip[s] = equipEntry(s, id, q);
+      } else if (!B.equip[s] || B.equip[s].id !== S.equip[s].id) {
+        B.equip[s] = equipEntry(s, S.equip[s].id, 4);
+      }
+    });
+    ui.panel = null;
+    setNotice(note || null);
+    changed();
+  }
+
+  /* ---------- jewel editor ---------- */
+  function openJewel(slot) {
+    ui.panelAt = slot.key;
+    var cur = slot.get();
+    var draft = cur ? JSON.parse(JSON.stringify(cur)) : { id: D.jewels[0].id, level: Math.min(KS_MAX_LEVEL, B.level), attrs: [] };
+    ui.panel = function () {
+      var def = jewelById.get(draft.id);
+      var jSel = h("select", { id: "bp-jw-type", class: "fx-select" });
+      var groups = {};
+      D.jewels.forEach(function (j) { var g = j.name; if (!groups[g]) { groups[g] = h("optgroup", { label: g }); jSel.appendChild(groups[g]); } groups[g].appendChild(h("option", { value: String(j.id), text: j.name + " " + roman(j.tier) + " · " + j.tier + " attribute" + (j.tier > 1 ? "s" : ""), selected: j.id === draft.id })); });
+      jSel.addEventListener("change", function () { draft.id = +jSel.value; draft.attrs = draft.attrs.slice(0, jewelById.get(draft.id).tier); renderBody(); });
+      var lvl = h("input", { id: "bp-jw-level", class: "fx-search bp-num", type: "number", min: "1", max: String(KS_MAX_LEVEL), value: String(draft.level) });
+      lvl.addEventListener("change", function () { draft.level = clamp(lvl.value, 1, KS_MAX_LEVEL); renderBody(); });
+      var attrs = h("div", { class: "bp-jw-attrs" });
+      for (var i = 0; i < def.tier; i += 1) {
+        (function (i) {
+          var s = h("select", { id: "bp-jw-a" + i, class: "fx-select bp-wide", "aria-label": "Attribute " + (i + 1) });
+          s.appendChild(h("option", { value: "", text: "Choose attribute " + (i + 1) }));
+          def.pool.forEach(function (p, pi) {
+            var type = p[1] || (TYPED_BY_JEWEL[p[0]] ? def.el : null);
+            var txt = label(p[0], type, jewelValue(draft, p)) + (p[3] > draft.level ? " (from jewel level " + p[3] + ")" : "");
+            s.appendChild(h("option", { value: String(pi), text: txt, disabled: p[3] > draft.level, selected: draft.attrs[i] === pi }));
+          });
+          s.addEventListener("change", function () { draft.attrs[i] = s.value === "" ? undefined : +s.value; });
+          attrs.appendChild(s);
+        })(i);
+      }
+      return h("div", { class: "fx-card bp-panel" },
+        h("button", { type: "button", class: "fx-close", "aria-label": "Close", onclick: function () { ui.panel = null; renderBody(); } }, "×"),
+        h("h3", { class: "fx-h3 fx-icon-line" }, icon(draft.id, 32), "Jewel: " + slot.where),
+        h("p", { class: "fx-muted fx-small", text: "A jewel rolls one attribute per tier from its list; the jewel's level decides which attributes it can roll and adds 1% to their values per level." }),
+        h("div", { class: "fx-toolbar" },
+          h("label", { class: "fx-field" }, el("span", "fx-field-label", "Jewel"), jSel),
+          h("label", { class: "fx-field" }, el("span", "fx-field-label", "Jewel level"), lvl)),
+        attrs,
+        h("div", { class: "fx-chips" },
+          h("button", { type: "button", class: "fx-chip is-on", onclick: function () {
+            draft.attrs = draft.attrs.filter(function (a) { return a !== undefined && a !== null; });
+            slot.set(cleanJewel(draft)); ui.panel = null; changed();
+          } }, "Save jewel"),
+          cur ? h("button", { type: "button", class: "fx-chip ks-remove", onclick: function () { slot.set(null); ui.panel = null; changed(); } }, "Remove jewel") : null));
+    };
+    renderBody();
+    var p = body.querySelector(".bp-panel");
+    if (p) { show(p); }
+  }
+
+  /* ---------- spells ---------- */
+  var GROUP_ORDER = { attack: 0, offensive: 0, damage: 0, support: 1, buff: 1, healing: 2, passive: 3 };
+  function renderSpells(target) {
+    var c = R.ctx;
+    var plans = c.plans.slice().sort(function (a, b) { return (a.avail > 0 ? 0 : 1) - (b.avail > 0 ? 0 : 1) || a.sp.level[0] - b.sp.level[0] || a.sp.name.localeCompare(b.sp.name); });
+    target.appendChild(h("div", { class: "bp-spell-head" },
+      h("p", { class: "fx-muted", text: "One spell point every 2 levels: " + R.spellBudget + " at level " + B.level + ". Each rank and each upgrade costs a point. Spells share a 2-second cooldown, so DPS counts how often each spell gets cast in your rotation." }),
+      h("div", { class: "fx-chips" },
+        h("button", { type: "button", class: "fx-chip", onclick: function () {
+          fillSpells(); changed();
+          var left = R.spellBudget - R.spellUsed;
+          setNotice("Spell points spent for the most damage." + (left > 0 ? " " + left + " point" + (left > 1 ? "s are" : " is") + " left: more ranks or upgrades add no damage to this rotation, so place them where you like (healing, buffs, movement)." : ""));
+        } }, "Spend points for damage"),
+        h("button", { type: "button", class: "fx-chip", onclick: function () { B.spells = {}; changed(); } }, "Clear spells"))));
+    var rows = [];
+    var w = c.weapon;
+    rows.push(h("tr", { class: "bp-auto" },
+      h("td", null, h("span", { class: "bp-spell-name" }, h("span", null, el("strong", null, "Auto attack"), el("span", "fx-muted fx-small", w ? w.it.name + (c.wand ? ", casts its wand spell" : "") : "no weapon")))),
+      el("td", null, ""), el("td", "fx-num", "–"), el("td", "fx-num", w ? fmtNum(1 / Math.max(0.01, c.rate), 2) + " s" : "–"),
+      el("td", "fx-num", big((c.basicHit || 0) * (c.basicBf || 1))), el("td", "fx-num", fmtNum(c.rate || 0, 2)), h("td", { class: "fx-num" }, h("strong", { text: big(c.basicDps) }))));
+    plans.forEach(function (p) {
+      var sp = p.sp, sel = B.spells[sp.id] || {};
+      var dps = p.on && p.rank ? (p.rate || 0) * (p.dpc || 0) + (p.extraDps || 0) : 0;
+      var icon = D.icons[sp.id];
+      var rankCell;
+      if (sp.via) { rankCell = el("span", "fx-muted fx-small", p.rank ? "Rank " + p.rank + " (upgrade)" : "Needs its upgrade"); }
+      else {
+        rankCell = h("select", { id: "bp-r-" + sp.id, class: "fx-select bp-mini", "aria-label": sp.name + " rank" },
+          h("option", { value: "0", text: p.avail ? "Not learned" : "Level " + sp.level[0] }),
+          sp.level.map(function (L, k) { return h("option", { value: String(k + 1), text: "Rank " + (k + 1), disabled: L > B.level, selected: (sel.rank || 0) === k + 1 }); }));
+        rankCell.addEventListener("change", function () { var s = B.spells[sp.id] = B.spells[sp.id] || {}; s.rank = +rankCell.value; if (!s.rank) { s.tal = []; } changed(); });
+      }
+      var open = !!ui.open["sp:" + sp.id];
+      var nameBtn = h("button", { type: "button", class: "bp-spell-name fx-link-plain", id: "bp-sp-" + sp.id, "aria-expanded": open ? "true" : "false", onclick: function () { ui.open["sp:" + sp.id] = !open; renderBody(); } },
+        icon !== undefined ? iconSprite(IMG + "spell-icons.webp", icon, D.spellAtlasCols, 28) : null,
+        h("span", null, el("strong", null, sp.name), el("span", "fx-muted fx-small", [sp.group, (sp.el || []).filter(function (x) { return x !== "healing"; }).join("/")].filter(Boolean).join(" · ") + ((sel.tal || []).length ? " · " + sel.tal.length + " upgrade" + (sel.tal.length > 1 ? "s" : "") : ""))));
+      var useBox = null;
+      if (p.rank && !sp.via) {
+        useBox = h("input", { type: "checkbox", id: "bp-on-" + sp.id, checked: !!p.on, "aria-label": "Use " + sp.name + " in the rotation" });
+        useBox.addEventListener("change", function () { var s = B.spells[sp.id] = B.spells[sp.id] || {}; s.on = useBox.checked; changed(); });
+      }
+      rows.push(h("tr", { class: (p.avail ? "" : "is-locked") + (open ? " is-open" : "") },
+        h("td", null, nameBtn), h("td", null, rankCell, useBox ? h("label", { class: "bp-check fx-small" }, useBox, " use") : null),
+        el("td", "fx-num", p.rank ? fmtNum(p.mana, 0) : "–"), el("td", "fx-num", p.rank ? fmtNum(p.cd, 1) + " s" : "–"),
+        el("td", "fx-num", p.rank && p.dpc ? big(p.dpc) : "–"), el("td", "fx-num", p.rank && p.on && p.dpc ? fmtNum(p.rate || 0, 2) : "–"),
+        h("td", { class: "fx-num" }, dps ? h("strong", { text: big(dps) }) : "–")));
+      if (open) { rows.push(h("tr", { class: "bp-spell-detail" }, h("td", { colspan: "7" }, spellDetail(sp, p, sel)))); }
+    });
+    target.appendChild(h("div", { class: "bp-table-wrap" }, h("table", { class: "fx-table bp-spells" },
+      h("thead", null, h("tr", null, el("th", null, "Spell"), el("th", null, "Rank"), el("th", "fx-num", "Mana"), el("th", "fx-num", "Cooldown"), el("th", "fx-num", "Damage per cast"), el("th", "fx-num", "Casts per s"), el("th", "fx-num", "DPS"))),
+      h("tbody", null, rows),
+      h("tfoot", null, h("tr", null, h("td", { colspan: "6" }, el("strong", null, "Total: auto attacks " + big(c.basicDps) + " + spells " + big(c.spellDps))), h("td", { class: "fx-num" }, h("strong", { text: big(c.dps) })))))));
+    var blind = plans.filter(function (p) { return !p.sp.via && /offensive|summon/.test(p.sp.group || "") && !(p.sp.parts || []).length; });
+    if (blind.length) {
+      target.appendChild(el("p", "fx-muted fx-small", "No damage numbers in the game files the planner reads for " + blind.map(function (p) { return p.sp.name; }).join(", ") + ", so they show \u2013 and add nothing to the DPS."));
+    }
+    if (c.manaNeed > 0) {
+      target.appendChild(el("p", "fx-muted fx-small", "Your rotation uses " + fmtNum(c.manaNeed, 1) + " mana per second and you regenerate " + fmtNum(c.manaRegen, 1) + "." + (c.manaNeed > c.manaRegen ? " Your " + big(c.mana) + " mana lasts about " + fmtNum(c.manaLasts, 0) + " s at this pace." : "")));
+    }
+  }
+
+  // an upgrade's text with its numbers: «0» is the first value list (one value, or one per rank)
+  function talentText(t, txt) {
+    return String(txt).replace(/«(\d+)»/g, function (m, i) {
+      var v = (t.F || [])[+i], sym = (t.symbol || [])[+i] || "";
+      if (!v || !v.length) { return "X"; }
+      return "[v]" + v.map(function (x) { return fmtNum(+x) + sym; }).join("/") + "[/v]";
+    });
+  }
+
+  function spellDetail(sp, p, sel) {
+    var box = h("div", { class: "bp-spell-text" });
+    var txt = D.texts[sp.id];
+    if (txt) { box.appendChild(h("p", null, markup(txt))); }
+    box.appendChild(el("p", "fx-muted fx-small", "Ranks unlock at level " + sp.level.join(", ") + "."));
+    if (sp.talents && sp.talents.length) {
+      box.appendChild(el("strong", "fx-field-label", "Upgrades (1 point each)"));
+      box.appendChild(h("div", { class: "bp-upgrades" }, sp.talents.map(function (t) {
+        var on = (sel.tal || []).indexOf(t.name) >= 0;
+        var cb = h("input", { type: "checkbox", id: "bp-t-" + sp.id + "-" + t.name, checked: on, disabled: !p.rank || t.level > B.level });
+        var need = (t.req || []).filter(function (name) { var o = S.spells.find(function (x) { return x.voc === sp.voc && x.name === name; }); return o && !(B.spells[o.id] && B.spells[o.id].rank > 0); });
+        cb.addEventListener("change", function () {
+          var s = B.spells[sp.id] = B.spells[sp.id] || { rank: 0 };
+          s.tal = (s.tal || []).filter(function (n) { return n !== t.name; });
+          if (cb.checked) { s.tal.push(t.name); }
+          changed();
+        });
+        var ttxt = t.desc || "";
+        return h("label", { class: "bp-upgrade" + (on ? " is-on" : "") }, cb,
+          h("span", null, el("strong", null, t.name), el("span", "fx-muted fx-small", t.level > 1 ? " level " + t.level : ""),
+            need.length ? el("span", "bp-spell-note", "Works with " + need.join(", ") + ", which you haven't learned") : null,
+            ttxt ? h("span", { class: "bp-upgrade-text" }, markup(talentText(t, ttxt))) : null));
+      })));
+      if (!p.rank) { box.appendChild(el("p", "fx-muted fx-small", "Learn the spell to pick upgrades.")); }
+    }
+    return box;
+  }
+
+  /* ---------- keystones ---------- */
+  function treeUsed() { return R && R.ts ? R.ts.live.size : 0; }
+  function treeBudget() { return Math.min(KS_MAX_LEVEL, B.level) + (B.tree.bonus || 0); }
+  function treeLeft() { return treeBudget() - treeUsed(); }
+
+  var treeSide = null;
+  function renderTree(target) {
+    var bonus = h("input", { id: "bp-ks-bonus", class: "fx-search bp-num", type: "number", min: "0", max: "99", value: String(B.tree.bonus || 0) });
+    bonus.addEventListener("change", function () { B.tree.bonus = clamp(bonus.value, 0, 99); bonus.value = String(B.tree.bonus); changed(); });
+    var host = h("div", { class: "bp-tree" });
+    treeSide = h("div", { class: "bp-tree-side" });
+    target.appendChild(h("div", { class: "fx-toolbar" },
+      el("p", "fx-muted bp-grow", "Start: " + START_OF[B.cls] + ". One point per level up to level " + KS_MAX_LEVEL + "; some items give more. Click a node to add the path from your tree to it; right-click a node in your build, or use Remove in its details, to take it out."),
+      h("label", { class: "fx-field" }, el("span", "fx-field-label", "Bonus points"), bonus),
+      h("button", { type: "button", class: "fx-chip", onclick: function () { B.tree.alloc = []; changed(); } }, "Reset keystones")));
+    target.appendChild(host);
+    target.appendChild(treeSide);
+    tree = TreeWidget(host, KS, {
+      start: function () { return START_OF[B.cls] || "Mage"; },
+      left: function () { return treeLeft(); },
+      alloc: function () { return B.tree.alloc; },
+      set: function (ids) { B.tree.alloc = ids; save(); compute(); renderStrip(); renderTreeSide(); },
+      jewel: function (id) { return B.tree.jewels[id]; },
+      editJewel: function (n) { openTreeJewel(n); }
+    });
+    renderTreeSide();
+  }
+
+  // a keystone socket's jewel: the editor opens next to the tree, which stays as it is
+  function openTreeJewel(n) {
+    openJewelPanel({ where: "keystone socket " + n.id, get: function () { return B.tree.jewels[n.id]; },
+      set: function (v) { if (v) { B.tree.jewels[n.id] = v; } else { delete B.tree.jewels[n.id]; } } }, treeSide);
+  }
+  function openJewelPanel(slot, where) {
+    var cur = slot.get();
+    var draft = cur ? JSON.parse(JSON.stringify(cur)) : { id: D.jewels[0].id, level: Math.min(KS_MAX_LEVEL, B.level), attrs: [] };
+    var paint = function () {
+      var def = jewelById.get(draft.id);
+      var jSel = h("select", { id: "bp-tj-type", class: "fx-select" });
+      var groups = {};
+      D.jewels.forEach(function (j) { var g = j.name; if (!groups[g]) { groups[g] = h("optgroup", { label: g }); jSel.appendChild(groups[g]); } groups[g].appendChild(h("option", { value: String(j.id), text: j.name + " " + roman(j.tier), selected: j.id === draft.id })); });
+      jSel.addEventListener("change", function () { draft.id = +jSel.value; draft.attrs = draft.attrs.slice(0, jewelById.get(draft.id).tier); paint(); });
+      var lvl = h("input", { id: "bp-tj-level", class: "fx-search bp-num", type: "number", min: "1", max: String(KS_MAX_LEVEL), value: String(draft.level) });
+      lvl.addEventListener("change", function () { draft.level = clamp(lvl.value, 1, KS_MAX_LEVEL); paint(); });
+      var attrs = h("div", { class: "bp-jw-attrs" });
+      for (var i = 0; i < def.tier; i += 1) {
+        (function (i) {
+          var s = h("select", { id: "bp-tj-a" + i, class: "fx-select bp-wide", "aria-label": "Attribute " + (i + 1) });
+          s.appendChild(h("option", { value: "", text: "Choose attribute " + (i + 1) }));
+          def.pool.forEach(function (p, pi) {
+            var type = p[1] || (TYPED_BY_JEWEL[p[0]] ? def.el : null);
+            s.appendChild(h("option", { value: String(pi), text: label(p[0], type, jewelValue(draft, p)) + (p[3] > draft.level ? " (from jewel level " + p[3] + ")" : ""), disabled: p[3] > draft.level, selected: draft.attrs[i] === pi }));
+          });
+          s.addEventListener("change", function () { draft.attrs[i] = s.value === "" ? undefined : +s.value; });
+          attrs.appendChild(s);
+        })(i);
+      }
+      var panel = h("div", { class: "fx-card bp-panel" },
+        h("button", { type: "button", class: "fx-close", "aria-label": "Close", onclick: function () { panel.remove(); } }, "×"),
+        h("h3", { class: "fx-h3 fx-icon-line" }, icon(draft.id, 32), "Jewel: " + slot.where),
+        h("div", { class: "fx-toolbar" },
+          h("label", { class: "fx-field" }, el("span", "fx-field-label", "Jewel"), jSel),
+          h("label", { class: "fx-field" }, el("span", "fx-field-label", "Jewel level"), lvl)),
+        attrs,
+        h("div", { class: "fx-chips" },
+          h("button", { type: "button", class: "fx-chip is-on", onclick: function () { draft.attrs = draft.attrs.filter(function (a) { return a !== undefined && a !== null; }); slot.set(cleanJewel(draft)); panel.remove(); treeChanged(); } }, "Save jewel"),
+          cur ? h("button", { type: "button", class: "fx-chip ks-remove", onclick: function () { slot.set(null); panel.remove(); treeChanged(); } }, "Remove jewel") : null));
+      var old = where.querySelector(".bp-panel");
+      if (old) { old.replaceWith(panel); } else { where.insertBefore(panel, where.firstChild); }
+      show(panel);
+    };
+    paint();
+  }
+
+  function treeChanged() { save(); compute(); renderStrip(); renderTreeSide(); if (tree) { tree.update(); } }
+
+  function renderTreeSide() {
+    if (!treeSide) { return; }
+    var keep = treeSide.querySelector(".bp-panel");
+    treeSide.replaceChildren();
+    if (keep) { treeSide.appendChild(keep); }
+    var ts = R.ts;
+    if (!ts) { return; }
+    var nodes = Array.from(ts.live).map(function (id) { return tree ? tree.node(id) : null; }).filter(Boolean);
+    var keys = B.tree.alloc.map(function (id) { return tree && ts.live.has(id) ? tree.node(id) : null; }).filter(function (n) { return n && n.k === "big"; });
+    var jewels = nodes.filter(function (n) { return n.k === "jewel"; });
+    if (keys.length) {
+      treeSide.appendChild(h("h3", { class: "fx-h3", text: "Keystones in your build (" + keys.length + ")" }));
+      treeSide.appendChild(h("div", { class: "ks-index-list" }, keys.map(function (n) {
+        return h("div", { class: "ks-build-row" },
+          h("button", { type: "button", class: "ks-index-row", onclick: function () { tree.locate(n); } },
+            iconSprite(IMG + "keystone-icons.webp", n.i, KS.atlasCols, 32),
+            h("span", { class: "ks-index-name" }, n.n, h("span", { class: "ks-tier", text: "Tier " + n.t })),
+            h("span", { class: "ks-index-desc" }, markup(n.d))),
+          h("button", { type: "button", class: "fx-chip ks-remove", onclick: function () { tree.remove(n.id); } }, "Remove"));
+      })));
+    }
+    if (jewels.length) {
+      treeSide.appendChild(h("h3", { class: "fx-h3", text: "Jewel sockets in your build" }));
+      treeSide.appendChild(h("div", { class: "bp-sockets" }, jewels.map(function (n) {
+        var j = B.tree.jewels[n.id];
+        return h("button", { type: "button", class: "bp-socket" + (j ? " is-full" : ""), onclick: function () { openTreeJewel(n); } }, j ? [icon(j.id, 18), jewelShort(j)] : "+ Jewel");
+      })));
+    }
+    var sums = new Map();
+    R.KT.forEach(function (t) { sums.set(t.id + "|" + (t.type || ""), t); });
+    if (sums.size) {
+      treeSide.appendChild(h("h3", { class: "fx-h3", text: "What your keystones give" }));
+      treeSide.appendChild(h("ul", { class: "fx-list ks-totals" }, Array.from(sums.values()).map(function (t) { return h("li", { text: label(t.id, t.type, t.sum) }); })));
+      treeSide.appendChild(el("p", "fx-muted fx-small", "Keystone effects that depend on a situation (on kill, below some health, per stack) are listed with the keystone and aren't added to the totals."));
+    }
+    if (!ts.live.size) { treeSide.appendChild(el("p", "fx-muted", "No keystones yet. Click a keystone on the tree to add the path to it.")); }
+  }
+
+  /* ---------- runes ---------- */
+  function renderRunes(target) {
+    var counts = runeCounts();
+    var words = runeWords();
+    target.appendChild(el("p", "fx-muted", "Ten rune slots in two rows. Slot 1 opens at level 5 and each next slot 5 levels later. Five runes in a row, in the right order, make a rune word with extra bonuses. You can use the same rune at most five times."));
+    [0, 1].forEach(function (row) {
+      var slots = h("div", { class: "bp-runes" });
+      for (var i = row * 5; i < row * 5 + 5; i += 1) {
+        (function (i) {
+          var r = B.runes[i], open = runeUnlocked(i);
+          var sel = h("select", { id: "bp-rune-" + i, class: "fx-select bp-wide", disabled: !open, "aria-label": "Rune slot " + (i + 1) },
+            h("option", { value: "", text: open ? "Empty" : "Opens at level " + (i + 1) * 5 }),
+            D.runes.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (rn) { return h("option", { value: String(rn.id), text: rn.name + " (" + rn.word + ")", selected: r && r.id === rn.id }); }));
+          sel.addEventListener("change", function () { B.runes[i] = sel.value ? { id: +sel.value, q: r ? r.q : 4 } : null; changed(); });
+          var cell = h("div", { class: "bp-rune" + (open ? "" : " is-locked") }, h("span", { class: "bp-rune-head" }, r && open ? icon(r.id, 32) : U.itemIcon(null, 1, 32), el("span", "fx-field-label", "Slot " + (i + 1))), sel);
+          if (r && open) {
+            var q = h("select", { id: "bp-rq-" + i, class: "fx-select bp-mini", "aria-label": "Rune quality" }, QUALITY.map(function (n, k) { return h("option", { value: String(k), text: n, selected: k === r.q }); }));
+            q.addEventListener("change", function () { r.q = +q.value; changed(); });
+            cell.appendChild(q);
+            var def = runeById.get(r.id);
+            var a = def ? (def.q[BBQ[r.q]] || []) : [];
+            cell.appendChild(h("ul", { class: "fx-list fx-small" }, a.map(function (x) { return h("li", { text: attrLine(x) }); })));
+            if ((counts.get(r.id) || 0) > 5) { cell.appendChild(el("p", "ks-status is-bad", "More than five of this rune.")); cell.classList.add("is-warn"); }
+          }
+          slots.appendChild(cell);
+        })(i);
+      }
+      var w = words[row];
+      target.appendChild(h("h3", { class: "fx-h3", text: "Rune word " + (row + 1) }));
+      target.appendChild(slots);
+      target.appendChild(w.rw ? h("div", { class: "fx-card bp-word is-on" }, el("strong", "fx-tip-title", w.name),
+        h("ul", { class: "fx-list" }, w.rw.a.map(function (a) { return h("li", { text: label(a[0], a[1], a[2]) }); })))
+        : el("p", "fx-muted", w.dup ? "This is the same rune word as the first row, so it counts only once." : w.full ? "“" + w.name + "â€ is not a rune word." : "Fill all five slots to form a rune word."));
+    });
+    // the list of rune words, to fill a row from
+    var q = "";
+    var listBox = h("div", { class: "bp-wordlist" });
+    var byWord = new Map();
+    D.runes.forEach(function (r) { if (!byWord.has(r.word)) { byWord.set(r.word, r); } });
+    var paint = function () {
+      listBox.replaceChildren();
+      D.runewords.filter(function (w) { return !q || norm(w.name + " " + w.a.map(function (a) { return label(a[0], a[1], a[2]); }).join(" ")).indexOf(q) >= 0; }).forEach(function (w) {
+        var parts = w.name.split(" ");
+        var can = parts.every(function (p) { return byWord.has(p); });
+        listBox.appendChild(h("div", { class: "bp-word-row" },
+          h("div", null,
+            h("div", { class: "bp-word-runes", "aria-hidden": "true" }, parts.map(function (p) { return byWord.has(p) ? icon(byWord.get(p).id, 24) : U.itemIcon(null, 1, 24); })),
+            el("strong", null, w.name), h("ul", { class: "fx-list fx-small" }, w.a.map(function (a) { return h("li", { text: label(a[0], a[1], a[2]) }); }))),
+          h("div", { class: "fx-chips" }, [0, 1].map(function (row) {
+            return h("button", { type: "button", class: "fx-chip", disabled: !can, onclick: function () {
+              parts.forEach(function (p, k) { var old = B.runes[row * 5 + k]; B.runes[row * 5 + k] = { id: byWord.get(p).id, q: old ? old.q : 4 }; });
+              changed();
+            } }, "Use in row " + (row + 1));
+          }))));
+      });
+    };
+    target.appendChild(h("h3", { class: "fx-h3", text: "All rune words" }));
+    target.appendChild(h("div", { class: "fx-toolbar" }, U.search("bp-rw-q", "Find a rune word or bonus", "", function (v) { q = norm(v.trim()); paint(); })));
+    target.appendChild(listBox);
+    paint();
+  }
+
+  /* ---------- all stats ---------- */
+  function groupOf(id) {
+    if (/MAXIMUM_STATISTICS/.test(id)) { return "other"; }
+    if (/TAKEN|HEALTH|MANA_MAX|BARRIER|ARMOR|BLOCK|DODGE|REFLECT|THORNS|REGENERATION|ABSORB|SUPPRESS|STEAL|LEECH|MAX_RESISTANCES|^ITEM_RESISTANCES|REDUCE_CRITICAL/.test(id) && !/REDUCE_RESISTANCES|PENETRATE/.test(id)) { return "def"; }
+    if (/DAMAGE|CRITICAL|DOUBLE|ATTACK|BOUNCE|PIERCE|CULLING|DEATH_HIT|LUCKY|CONDITION|CONVERT|PENETRATE|REDUCE_RESISTANCES|STATISTICS|HIT|SPELL_CAST/.test(id)) { return "off"; }
+    return "other";
+  }
+  function renderStats(target) {
+    var c = R.ctx, sc = c.sc;
+    var row = function (l, v) { return [el("dt", null, l), el("dd", null, v)]; };
+    var resRows = [];
+    E.RES_ELEMENTS.forEach(function (e) {
+      var v = (sc["g_resistances_" + e] || 0) + (sc["k_resistances_" + e] || 0);
+      if (v) { resRows.push(row(e.charAt(0).toUpperCase() + e.slice(1) + " resistance", fmtNum(v) + "%")); }
+    });
+    var allRes = (sc.g_resistances || 0) + (sc.k_resistances || 0) + (sc.g_resistances_all || 0) + (sc.k_resistances_all || 0);
+    if (allRes) { resRows.push(row("All resistances", "+" + fmtNum(allRes) + "%")); }
+    var statRows = E.STATS.map(function (s) { return row(s[1], String(Math.round(sc[s[0]] || 0))); });
+    target.appendChild(h("div", { class: "bp-stat-grid" },
+      h("div", { class: "fx-card" }, el("h3", "fx-h3", "Offensive"), h("dl", { class: "fx-facts" },
+        row("Total DPS", big(c.dps)), row("Auto attack DPS", big(c.basicDps)), row("Spell DPS", big(c.spellDps)),
+        c.weapon ? row("Weapon damage", fmtNum(sc.weapon_min, 0) + "–" + fmtNum(sc.weapon_max, 0) + " (" + (c.weapon.el || "physical") + ")") : row("Weapon", "none"),
+        row("Average hit", big(c.hit)), row("Attacks per second", fmtNum(c.rate, 2)),
+        row("Critical hit chance", fmtNum(c.critChance) + "%"), row("Critical hit multiplier", "×" + fmtNum(c.critMulti)),
+        row("Double hit chance", fmtNum(c.doubleChance) + "%"), row("Weapon damage from statistics and items", "+" + fmtNum(sc.weapon_dmg) + "%"),
+        sc.magic_voc ? row("Magic damage from statistics", "+" + fmtNum(sc.magic_voc) + "%") : null,
+        sc.dot_voc ? row("Damage over time from statistics", "+" + fmtNum(sc.dot_voc) + "%") : null,
+        (c.bonus || []).length ? row("Bonus damage", c.bonus.map(function (b) { return fmtNum(b.pct) + "% " + b.el; }).join(", ")) : null)),
+      h("div", { class: "fx-card" }, el("h3", "fx-h3", "Defensive"), h("dl", { class: "fx-facts" },
+        row("Health", big(c.hp)), row("Mana", big(c.mana)), row("Barrier", big(c.barrier)), row("Armor", big(sc.armor)),
+        row("Mana regeneration", fmtNum(c.manaRegen, 1) + " per second"), resRows)),
+      h("div", { class: "fx-card" }, el("h3", "fx-h3", "Statistics"), h("dl", { class: "fx-facts" }, statRows,
+        sc.itemstat_rolled ? row("From item rolls", sc.itemstat_rolled + " points (average of each item's 1 to maximum)") : null,
+        row("Equipment weight", fmtNum(sc.weight / 100, 2) + " oz")))));
+    // every bonus, added up, with where it comes from
+    var map = new Map();
+    var add = function (id, type, v, from) {
+      if (typeof v !== "number" || id === "ITEM_MIN_DAMAGE" || id === "ITEM_MAX_DAMAGE" || id === "ITEM_JEWEL_SLOTS" || id === "ITEM_ATTACK_SPEED" || id === "ITEM_CONDITION") { return; }
+      var k = id + "|" + (type || "");
+      var t = map.get(k);
+      if (!t) { t = { id: id, type: type, sum: 0, from: {} }; map.set(k, t); }
+      t.sum += v; t.from[from] = (t.from[from] || 0) + v;
+    };
+    c.eq.forEach(function (x) { if (x.k !== "extra") { x.r.a.forEach(function (a) { add(a[0], a[1], a[2], "items"); }); } });
+    R.KT.forEach(function (t) { add(t.id, t.type, t.sum, "keystones"); });
+    var P = R.x.parts;
+    P.jewels.concat(P.tree).forEach(function (a) { add(a[0], a[1], a[2], "jewels"); });
+    P.runes.forEach(function (a) { add(a[0], a[1], a[2], "runes"); });
+    P.words.forEach(function (a) { add(a[0], a[1], a[2], "rune words"); });
+    P.sets.forEach(function (a) { add(a[0], a[1], a[2], "sets"); });
+    var groups = { off: [], def: [], other: [] };
+    map.forEach(function (t) { groups[groupOf(t.id)].push(t); });
+    var dots = [];
+    c.eq.forEach(function (x) { x.r.a.forEach(function (a) { if (a[0] === "ITEM_CONDITION") { dots.push(attrLine(a)); } }); });
+    [["off", "Offensive bonuses"], ["def", "Defensive bonuses"], ["other", "Other bonuses"]].forEach(function (g) {
+      var list = groups[g[0]].sort(function (a, b) { return label(a.id, a.type, 0).localeCompare(label(b.id, b.type, 0)); });
+      if (!list.length && !(g[0] === "off" && dots.length)) { return; }
+      target.appendChild(el("h3", "fx-h3", g[1]));
+      target.appendChild(h("div", { class: "bp-table-wrap" }, h("table", { class: "fx-table bp-bonus" },
+        h("thead", null, h("tr", null, el("th", null, "Bonus"), el("th", null, "From"))),
+        h("tbody", null, list.map(function (t) {
+          return h("tr", null, el("td", null, label(t.id, t.type, t.sum)), el("td", "fx-muted fx-small", Object.keys(t.from).length > 1 ? Object.keys(t.from).map(function (f) { return f + " " + fmtNum(t.from[f]); }).join(" \u00b7 ") : Object.keys(t.from)[0]));
+        }), g[0] === "off" ? dots.map(function (d) { return h("tr", null, el("td", null, d), el("td", "fx-muted fx-small", "items or runes")); }) : null))));
+    });
+    target.appendChild(el("p", "fx-muted fx-small", "Totals before any monster's resistances. Item statistics count the average of each item's roll. Spell buffs, keystone effects that depend on a situation and conditional upgrades are counted in DPS where the game data allows, and listed as text otherwise."));
+  }
+
+  /* ---------- export and import ---------- */
+  function exportBuild() {
+    var data = JSON.stringify({ format: FORMAT, version: 1, game: "Rangers Arcani", saved: new Date().toISOString(), summary: className(B.cls) + ", level " + B.level, build: B }, null, 2);
+    var name = "rangers-arcani-" + className(B.cls).toLowerCase() + "-level-" + B.level + ".json";
+    saveFile(name, data).then(function (ok) {
+      setNotice(ok === "saved" ? "Saved " + name + "." : ok === "declined" ? null : "Your browser saves " + name + " to its downloads.");
+    }, function () { setNotice("The file couldn't be saved here. Try again from the website.", true); });
+  }
+  function saveFile(name, text) {
+    var viaBlob = function () {
+      var url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      var a = h("a", { href: url, download: name, hidden: true });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return "download";
+    };
+    // inside a claude.ai preview the page can't download by itself; the preview's save prompt does it
+    return downloads().then(function (d) {
+      if (!d) { return viaBlob(); }
+      return d.save({ filename: name, data: text }).then(function () { return "saved"; }, function (e) { return e && e.code === "declined" ? "declined" : viaBlob(); });
+    }, viaBlob);
+  }
+  var dl = null;
+  function downloads() {
+    if (!dl) { dl = Promise.resolve(null); }
+    return dl;
+  }
+  function importFile() {
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) { return; }
+    if (f.size > 2e6) { setNotice("That file is too big to be a build.", true); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var x = null;
+      try { x = JSON.parse(String(rd.result)); } catch (e) { x = null; }
+      var b = x && (x.format === FORMAT || x.cls) ? clean(x) : null;
+      if (!b) { setNotice(f.name + " isn't a Rangers Arcani build. Pick a file made with Export build.", true); return; }
+      B = b; tree = null; ui.panel = null;
+      renderHead();
+      setNotice("Imported " + f.name + ": " + className(B.cls) + ", level " + B.level + ".");
+      changed();
+    };
+    rd.onerror = function () { setNotice("The file couldn't be read.", true); };
+    rd.readAsText(f);
+  }
+
+  /* =====================================================================
+     The keystone tree (keystones.json, layout from game_keystones.lua)
+     ===================================================================== */
+  var PORTRAITS = {
+    Mage: { src: IMG + "portraits/elementalist.webp", w: 572, h: 687 },
+    Hunter: { src: IMG + "portraits/tracker.webp", w: 572, h: 686 },
+    Warrior: { src: IMG + "portraits/crusader.webp", w: 512, h: 768 }
+  };
+  var NODE_SIZE = { small: 30, big: 64, jewel: 52, start: 76 };
+  var C_ALLOC = "#ffd86b", C_ADD = "#9fe06a", C_BAD = "#ff6a5d";
+
+  function TreeWidget(host, data, api) {
+    var nodes = data.nodes;
+    var byNode = new Map(nodes.map(function (n) { return [n.id, n]; }));
+    var adj = new Map(nodes.map(function (n) { return [n.id, []]; }));
+    data.edges.forEach(function (e) { adj.get(e[0]).push(e[1]); adj.get(e[1]).push(e[0]); });
+    var starts = nodes.filter(function (n) { return n.k === "start"; });
+    var startOf = {};
+    starts.forEach(function (s) { startOf[s.s] = s; });
+    var atlas = new Image(); if (window.RAWikiArt && window.RAWikiArt.keystones) { atlas.src = IMG + "keystone-icons.webp"; atlas.onload = draw; }
+    var portraits = {};
+    Object.keys(PORTRAITS).forEach(function (key) { var im = new Image(); if (window.RAWikiArt && window.RAWikiArt.portraits) { im.src = PORTRAITS[key].src; im.onload = draw; } portraits[key] = im; });
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    nodes.forEach(function (n) {
+      var p = n.s && PORTRAITS[n.s], r = (NODE_SIZE[n.k] || 30) / 2;
+      var rx = p ? p.w / 2 : r, ry = p ? p.h / 2 : r;
+      minX = Math.min(minX, n.x - rx); maxX = Math.max(maxX, n.x + rx); minY = Math.min(minY, n.y - ry); maxY = Math.max(maxY, n.y + ry);
+    });
+    var st = { query: "", hover: null, selected: null, preview: null, note: null };
+    var allocSet = new Set();
+    function startId() { return startOf[api.start()].id; }
+    function syncAlloc() { allocSet = new Set(api.alloc()); }
+    function inTree(id) { return id === startId() || allocSet.has(id); }
+
+    function pathTo(id) {
+      var sid = startId();
+      if (inTree(id)) { return []; }
+      var prev = new Map([[id, null]]), queue = [id];
+      for (var i = 0; i < queue.length; i += 1) {
+        var c = queue[i], nbs = adj.get(c);
+        for (var j = 0; j < nbs.length; j += 1) {
+          var nb = nbs[j];
+          if (prev.has(nb)) { continue; }
+          if (byNode.get(nb).k === "start" && nb !== sid) { continue; }
+          prev.set(nb, c);
+          if (inTree(nb)) { var path = [], x = c; while (x !== null) { path.push(x); x = prev.get(x); } return path; }
+          queue.push(nb);
+        }
+      }
+      return null;
+    }
+    function removalSet(id) {
+      var sid = startId(), keep = new Set([sid]), queue = [sid];
+      for (var i = 0; i < queue.length; i += 1) { adj.get(queue[i]).forEach(function (nb) { if (nb !== id && allocSet.has(nb) && !keep.has(nb)) { keep.add(nb); queue.push(nb); } }); }
+      return api.alloc().filter(function (x) { return !keep.has(x); });
+    }
+    function allocate(id) {
+      var n = byNode.get(id);
+      if (!n || n.k === "start" || allocSet.has(id)) { return; }
+      var path = pathTo(id);
+      if (!path) { return; }
+      if (path.length > api.left()) { st.note = "This needs " + path.length + " points and you have " + Math.max(0, api.left()) + " left."; return; }
+      st.note = null;
+      api.set(api.alloc().concat(path));
+      syncAlloc();
+    }
+    function remove(id) {
+      var gone = new Set(removalSet(id));
+      api.set(api.alloc().filter(function (x) { return !gone.has(x); }));
+      syncAlloc();
+      st.preview = null;
+      if (st.selected !== null) { showInfo(byNode.get(st.selected)); }
+      draw();
+    }
+
+    var canvas = h("canvas", { class: "ks-canvas", role: "img", "aria-label": "Keystone tree. The list next to the tree shows your keystones as text." });
+    var tooltip = h("div", { class: "fx-tooltip", hidden: true });
+    var info = h("div", { class: "ks-info", hidden: true });
+    var counter = h("div", { class: "ks-counter", "aria-live": "polite" });
+    var stage = h("div", { class: "ks-stage" }, canvas, tooltip, info, counter,
+      h("div", { class: "ks-zoom" },
+        h("button", { type: "button", class: "fx-btn", "aria-label": "Zoom in", onclick: function () { zoomBy(1.3); } }, "+"),
+        h("button", { type: "button", class: "fx-btn", "aria-label": "Zoom out", onclick: function () { zoomBy(1 / 1.3); } }, "−"),
+        h("button", { type: "button", class: "fx-btn fx-btn-text", onclick: fit }, "Fit")));
+    host.replaceChildren(h("div", { class: "fx-toolbar" }, U.search("bp-ks-q", "Find a keystone or effect", "", function (v) { st.query = norm(v.trim()); draw(); })), stage);
+
+    var ctx = canvas.getContext("2d");
+    var view = { s: 0.2, x: 0, y: 0 }, W = 0, H = 0;
+    function matches(n) { if (!st.query) { return true; } return norm((n.n || "") + " " + (n.d || "") + " " + (n.a || []).join(" ")).indexOf(st.query) >= 0; }
+    function resize() { var r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
+    function fit() { var s = Math.min(W / (maxX - minX), H / (maxY - minY)) * 0.96; view.s = s; view.x = W / 2 - ((minX + maxX) / 2) * s; view.y = H / 2 - ((minY + maxY) / 2) * s; draw(); }
+    function clampScale(s) { var lo = Math.min(W / (maxX - minX), H / (maxY - minY)) * 0.6; return Math.max(lo, Math.min(2.2, s)); }
+    function zoomBy(f, cx, cy) { cx = cx === undefined ? W / 2 : cx; cy = cy === undefined ? H / 2 : cy; var s2 = clampScale(view.s * f); view.x = cx - (cx - view.x) * (s2 / view.s); view.y = cy - (cy - view.y) * (s2 / view.s); view.s = s2; draw(); }
+    function centerOn(n, scale) { if (scale) { view.s = clampScale(scale); } view.x = W / 2 - n.x * view.s; view.y = H / 2 - n.y * view.s; draw(); }
+
+    var frame = 0;
+    function draw() { if (!frame) { frame = requestAnimationFrame(paint); } }
+    function paint() {
+      frame = 0;
+      if (!W) { return; }
+      var left = api.left();
+      counter.textContent = (allocSet.size) + " points used · " + left + " left";
+      counter.classList.toggle("is-over", left < 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); ctx.translate(view.x, view.y); ctx.scale(view.s, view.s);
+      var dim = !!st.query, sid = startId();
+      var pv = st.preview, pvSet = new Set(pv ? pv.ids : []), pvColor = pv ? (pv.remove || !pv.ok ? C_BAD : C_ADD) : null;
+      starts.forEach(function (n) { var p = PORTRAITS[n.s], im = portraits[n.s]; if (p && im.complete && im.naturalWidth) { ctx.globalAlpha = n.id === sid ? 0.85 : 0.3; ctx.drawImage(im, n.x - p.w / 2, n.y - p.h / 2, p.w, p.h); } });
+      ctx.lineCap = "round";
+      data.edges.forEach(function (e) {
+        var a = byNode.get(e[0]), b = byNode.get(e[1]);
+        var tA = inTree(e[0]), tB = inTree(e[1]);
+        var color = "#7A6650", width = 3, alpha = dim && !(matches(a) && matches(b)) ? 0.18 : 0.55;
+        if (pv && pv.remove && ((pvSet.has(e[0]) && (pvSet.has(e[1]) || tB)) || (pvSet.has(e[1]) && tA))) { color = C_BAD; width = 5; alpha = 1; }
+        else if (tA && tB) { color = C_ALLOC; width = 5; alpha = 1; }
+        else if (pv && !pv.remove && (pvSet.has(e[0]) || tA) && (pvSet.has(e[1]) || tB) && (pvSet.has(e[0]) || pvSet.has(e[1]))) { color = pvColor; width = 5; alpha = 1; }
+        ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      });
+      var cols = data.atlasCols, showLabels = view.s >= 0.5;
+      nodes.forEach(function (n) {
+        var size = NODE_SIZE[n.k] || 30, r = size / 2, mine = inTree(n.id), inPv = pvSet.has(n.id), hit = matches(n);
+        var faded = !mine && !inPv;
+        ctx.globalAlpha = dim && !hit && !mine && !inPv ? 0.2 : (faded ? 0.6 : 1);
+        if (n.k === "jewel") {
+          ctx.fillStyle = "#1c120b"; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = mine && api.jewel(n.id) ? "#5fe0c2" : faded ? "#5d6f69" : "#3fb59a";
+          ctx.beginPath(); ctx.moveTo(n.x, n.y - r * 0.55); ctx.lineTo(n.x + r * 0.45, n.y); ctx.lineTo(n.x, n.y + r * 0.55); ctx.lineTo(n.x - r * 0.45, n.y); ctx.closePath(); ctx.fill();
+        } else if (atlas.complete && atlas.naturalWidth) {
+          ctx.save(); ctx.beginPath(); ctx.arc(n.x, n.y, r - 1, 0, Math.PI * 2); ctx.clip();
+          if (faded) { ctx.filter = "grayscale(1)"; }
+          ctx.drawImage(atlas, (n.i % cols) * 32, Math.floor(n.i / cols) * 32, 32, 32, n.x - r, n.y - r, size, size);
+          ctx.restore();
+        } else { ctx.fillStyle = n.k === "small" ? (mine ? "#ffd86b" : "#60798c") : "#142e43"; ctx.beginPath(); ctx.arc(n.x,n.y,r-1,0,Math.PI*2); ctx.fill(); if(n.k!=="small"){ctx.fillStyle=mine?"#ffd86b":"#b6dbea";ctx.font="bold "+(n.k==="start"?28:22)+"px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n.k==="start"?n.n[0]:"✦",n.x,n.y);}
+        }
+        var selected = st.selected === n.id, hovered = st.hover === n.id;
+        if (mine || inPv) { ctx.globalAlpha = 1; }
+        ctx.lineWidth = (n.k === "small" ? 2 : 3.5) + (mine || inPv ? 1.5 : 0) + (selected || hovered ? 2 : 0);
+        ctx.strokeStyle = inPv ? pvColor : mine ? C_ALLOC : hovered ? "#ffe17a" : (dim && hit) ? "#ffd86b" : n.k === "small" ? "#7A6650" : "#c9a227";
+        ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.stroke();
+        if (selected) { ctx.strokeStyle = "#fff6c4"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(n.x, n.y, r + 5, 0, Math.PI * 2); ctx.stroke(); }
+        if (n.k === "big" && n.t && view.s >= 0.32) {
+          var bx = n.x + r * 0.72, by = n.y - r * 0.72;
+          ctx.fillStyle = "#2a1609"; ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#ffe9a3"; ctx.font = "bold 15px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(n.t), bx, by + 1);
+        }
+        if (showLabels && (n.k === "big" || n.k === "start") && n.n) {
+          ctx.font = (n.k === "start" ? "bold 20px" : "15px") + " Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+          ctx.lineWidth = 4; ctx.strokeStyle = "rgba(10,6,3,.9)"; ctx.strokeText(n.n, n.x, n.y + r + 5);
+          ctx.fillStyle = mine ? "#fff3c0" : "#ffe9a3"; ctx.fillText(n.n, n.x, n.y + r + 5);
+        }
+      });
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    function worldAt(px, py) { return { x: (px - view.x) / view.s, y: (py - view.y) / view.s }; }
+    function nodeAt(px, py) { var p = worldAt(px, py), best = null, bestD = Infinity; nodes.forEach(function (n) { var r = (NODE_SIZE[n.k] || 30) / 2 + 4 / view.s, dx = n.x - p.x, dy = n.y - p.y, d = dx * dx + dy * dy; if (d <= r * r && d < bestD) { best = n; bestD = d; } }); return best; }
+
+    function describe(n, target) {
+      target.replaceChildren();
+      var kind = n.k === "big" ? "Keystone" + (n.t ? " · tier " + n.t : "") : n.k === "small" ? "Small passive · 1 point" : n.k === "jewel" ? "Jewel socket · 1 point" : "Start node";
+      target.appendChild(h("strong", { class: "fx-tip-title", text: n.n || (n.k === "jewel" ? "Jewel socket" : n.a && n.a.length ? n.a.join(", ") : "Passive") }));
+      target.appendChild(el("span", "fx-tip-kind", kind));
+      if (n.d) { target.appendChild(h("p", null, markup(n.d))); }
+      if (n.k === "jewel") { var j = api.jewel(n.id); target.appendChild(el("p", null, j ? jewelName(j) + ": " + jewelAttrs(j).map(function (a) { return label(a[0], a[1], a[2]); }).join(", ") : "Holds one jewel while it is allocated.")); }
+      return target;
+    }
+    function status(n) {
+      if (n.k === "start") { return { text: n.id === startId() ? "Your class starts here." : "Start of other classes." }; }
+      if (allocSet.has(n.id)) { var g = removalSet(n.id).length; return { text: "In your build. Removing it frees " + g + " point" + (g === 1 ? "" : "s") + "." }; }
+      var p = pathTo(n.id);
+      if (!p) { return { bad: true, text: "Can't be reached from your start." }; }
+      if (p.length > api.left()) { return { bad: true, text: "Needs " + p.length + " points, " + Math.max(0, api.left()) + " left." }; }
+      return { text: "Adds " + p.length + " point" + (p.length === 1 ? "" : "s") + "." };
+    }
+    function showInfo(n) {
+      if (!n) { info.hidden = true; return; }
+      describe(n, info);
+      var s = status(n);
+      info.appendChild(el("p", "ks-status" + (s.bad ? " is-bad" : ""), (st.note && st.selected === n.id && !allocSet.has(n.id)) ? st.note : s.text));
+      var act = h("div", { class: "fx-chips" });
+      if (allocSet.has(n.id)) {
+        act.appendChild(h("button", { type: "button", class: "fx-chip ks-remove", onclick: function () { remove(n.id); } }, "Remove from build"));
+        if (n.k === "jewel") { act.appendChild(h("button", { type: "button", class: "fx-chip", onclick: function () { api.editJewel(n); } }, api.jewel(n.id) ? "Change jewel" : "Add jewel")); }
+      } else if (n.k !== "start" && !s.bad) {
+        act.appendChild(h("button", { type: "button", class: "fx-chip", onclick: function () { allocate(n.id); showInfo(n); draw(); } }, "Add to build"));
+      }
+      if (act.firstChild) { info.appendChild(act); }
+      info.appendChild(h("button", { type: "button", class: "fx-close", "aria-label": "Close details", onclick: function () { st.selected = null; info.hidden = true; draw(); } }, "×"));
+      info.hidden = false;
+    }
+    function setPreview(n) {
+      if (!n || n.k === "start") { st.preview = null; return; }
+      if (allocSet.has(n.id)) { st.preview = { ids: removalSet(n.id), remove: true }; return; }
+      var p = pathTo(n.id);
+      st.preview = p ? { ids: p, ok: p.length <= api.left() } : null;
+    }
+    function click(n) {
+      if (!n) { st.selected = null; info.hidden = true; draw(); return; }
+      st.selected = n.id;
+      if (n.k !== "start" && !allocSet.has(n.id)) { allocate(n.id); }
+      setPreview(st.hover !== null ? byNode.get(st.hover) : null);
+      showInfo(n);
+      draw();
+    }
+
+    function local(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, k: r.width ? canvas.offsetWidth / r.width : 1 }; }
+    var pointers = new Map(), drag = null, moved = false, pinch = null;
+    canvas.addEventListener("pointerdown", function (e) {
+      if (e.button === 2) { return; }
+      var pt = local(e); canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, pt);
+      if (pointers.size === 1) { drag = { x: pt.x, y: pt.y, vx: view.x, vy: view.y }; moved = false; }
+      if (pointers.size === 2) { var p = Array.from(pointers.values()); pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: view.s }; drag = null; }
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      var pt = local(e);
+      if (pointers.has(e.pointerId)) { pointers.set(e.pointerId, pt); }
+      if (pinch && pointers.size === 2) { var p = Array.from(pointers.values()), d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); zoomBy((pinch.s * d / pinch.d) / view.s, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2); moved = true; return; }
+      if (drag) { var dx = pt.x - drag.x, dy = pt.y - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; } if (moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; tooltip.hidden = true; draw(); } return; }
+      var n = nodeAt(pt.x, pt.y), id = n ? n.id : null;
+      canvas.style.cursor = n ? "pointer" : "grab";
+      if (id !== st.hover) { st.hover = id; setPreview(n); draw(); }
+      if (n) {
+        describe(n, tooltip);
+        var s = status(n);
+        tooltip.appendChild(el("p", "ks-status" + (s.bad ? " is-bad" : ""), s.text + (allocSet.has(n.id) ? " Right-click to remove." : "")));
+        tooltip.hidden = false;
+        var tw = 316 / pt.k, th = tooltip.offsetHeight / pt.k, tx = pt.x + 16, ty = pt.y + 16;
+        if (tx + tw > W) { tx = pt.x - tw; }
+        if (ty + th > H) { ty = Math.max(8, H - th - 8); }
+        tooltip.style.left = (tx * pt.k) + "px"; tooltip.style.top = (ty * pt.k) + "px";
+      } else { tooltip.hidden = true; }
+    });
+    function release(e) {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) { pinch = null; }
+      if (drag && !moved && e.type === "pointerup" && e.button !== 2) { var pt = local(e); click(nodeAt(pt.x, pt.y)); }
+      if (pointers.size === 0) { drag = null; }
+    }
+    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointercancel", release);
+    canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); var pt = local(e), n = nodeAt(pt.x, pt.y); if (n && allocSet.has(n.id)) { remove(n.id); st.hover = n.id; setPreview(n); tooltip.hidden = true; draw(); } });
+    canvas.addEventListener("pointerleave", function () { tooltip.hidden = true; if (st.hover !== null) { st.hover = null; st.preview = null; draw(); } });
+    canvas.addEventListener("wheel", function (e) { e.preventDefault(); var pt = local(e); zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, pt.x, pt.y); }, { passive: false });
+
+    syncAlloc();
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        var first = !W; resize();
+        if (first) {
+          var al = api.alloc();
+          if (al.length) { centerOn(byNode.get(al[al.length - 1]), 0.4); }
+          else {
+            // a new tree: the start's portrait would fill the view, so look a little towards the nodes around it
+            var st0 = byNode.get(startId()), near = nodes.filter(function (n) { return n.k !== "start" && Math.hypot(n.x - st0.x, n.y - st0.y) < 1400; });
+            var cx = near.reduce(function (t, n) { return t + n.x; }, 0) / (near.length || 1), cy = near.reduce(function (t, n) { return t + n.y; }, 0) / (near.length || 1);
+            centerOn(near.length ? { x: st0.x + (cx - st0.x) * 0.7, y: st0.y + (cy - st0.y) * 0.7 } : st0, 0.4);
+          }
+        }
+      }).observe(canvas);
+    } else { resize(); fit(); }
+
+    return {
+      update: function () { syncAlloc(); if (st.selected !== null) { showInfo(byNode.get(st.selected)); } draw(); },
+      node: function (id) { return byNode.get(id); },
+      locate: function (n) { centerOn(n, Math.max(view.s, 0.7)); st.selected = n.id; showInfo(n); show(stage); draw(); },
+      remove: function (id) { remove(id); }
+    };
+  }
+
+  window.RAPlanner = { render: render };
+})();
