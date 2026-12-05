@@ -527,6 +527,8 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 
 </style>
 <script src="minimap.js"></script>
+<link rel="stylesheet" href="monsters.css">
+<link rel="stylesheet" href="library-links.css">
 </head>
 
 <body>
@@ -586,6 +588,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 
                 <section id="questChain" class="quest-chain" hidden aria-label="Quest chain"></section>
                 <section id="npcStartingPoint" hidden></section>
+                <section id="questEncounters" class="mb-section lib-section" hidden></section>
                 <div id="walkthrough"></div>
 
                 <section id="rewardsPanel"
@@ -598,6 +601,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 
                 </section>
 
+                <section id="questItemRewards" class="mb-section lib-section" hidden></section>
                 <a class="button" href="quests.html">
 
                     ← BACK TO QUEST ARCHIVE
@@ -643,6 +647,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
     <script type="module">
 
         import { supabase } from "./supabase.js";
+        import {showQuestRewards,showEncounters} from "./library-links.js";
 
         const $ = id => document.getElementById(id);
 
@@ -1245,6 +1250,8 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
                 $("loading").hidden = true;
 
                 $("questPanel").hidden = false;
+                void showQuestRewards($("questItemRewards"),quest.id);
+                void showEncounters($("questEncounters"),quest.id);
                 renderQuestChain(quest,steps).catch(error=>console.warn("Quest chain unavailable",error));
 
 

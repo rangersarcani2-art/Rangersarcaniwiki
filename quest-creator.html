@@ -513,6 +513,8 @@
 </style>
 
 <script src="minimap.js"></script>
+<link rel="stylesheet" href="monsters.css">
+<link rel="stylesheet" href="library-links.css">
 </head>
 
 <body>
@@ -661,6 +663,9 @@
                 </div>
 
             </section>
+
+            <div id="rewardPicker" class="mb-section lib-section"></div>
+            <div id="questMonsterPicker" class="mb-section lib-section"></div>
 
             <!-- THUMBNAIL -->
 
@@ -815,6 +820,8 @@
     <script type="module">
 
         import { supabase } from "./supabase.js";
+        import {makeRewardPicker,makeMonsterPicker} from "./library-links.js";
+        let rewardPicker,questMonsterPicker;
 
         const $ = id => document.getElementById(id);
 
@@ -2074,6 +2081,8 @@
 
             }
 
+            rewardPicker?.preview(container);
+            questMonsterPicker?.preview(container);
             $("previewDialog").showModal();
 
         });
@@ -2179,14 +2188,16 @@
 
                 const { data, error } = await supabase.rpc(
 
-                    "save_quest_with_requirements",
+                    "save_quest_with_library",
 
                     {
 
                         p_quest: quest,
 
                         p_blocks: savedBlocks,
-                        p_requirements: [...chainRequired]
+                        p_requirements: [...chainRequired],
+                        p_rewards: rewardPicker.rows(),
+                        p_monsters: questMonsterPicker.ids()
 
                     }
 
@@ -2319,6 +2330,8 @@
 
                 await loadQuest();
                 await loadRequirements();
+                const owner=params.has("id")?questId:null;
+                [rewardPicker,questMonsterPicker]=await Promise.all([makeRewardPicker($("rewardPicker"),owner,markDirty),makeMonsterPicker($("questMonsterPicker"),owner,markDirty)]);
 
                 renderThumbnail();
 
