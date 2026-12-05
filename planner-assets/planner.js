@@ -23,7 +23,7 @@
   var RUNE_SLOTS = 10;     // two rune words of five runes; slot N opens at level 5 x N (Player::canRuneUse)
   var GRID = [["neck", "head", null], ["lhand", "armor", "rhand"], ["ring1", "legs", "ring2"], ["ammo", "feet", null]];
   var SLOT_LABEL = { neck: "Amulet", head: "Helmet", lhand: "Weapon", armor: "Armor", rhand: "Off-hand", ring1: "Ring", legs: "Legs", ring2: "Ring", feet: "Boots", ammo: "Ammunition" };
-  var TABS = [["gear", "Equipment"], ["spells", "Spells"], ["tree", "Keystones"], ["runes", "Runes"], ["stats", "All stats"]];
+  var TABS = [["advisor", "✦ Build Advisor"], ["gear", "Equipment"], ["spells", "Spells"], ["tree", "Keystones"], ["runes", "Runes"], ["stats", "All stats"]];
   var ELEMENT_COLORS = { physical: "#c9c2b2", fire: "#ff8c2a", ice: "#88b0ef", energy: "#c06ae0", earth: "#7fbf3f", holy: "#f2d36b", death: "#9c86c9", bleed: "#d9534f", toxic: "#a6d13a", lifedrain: "#e0607e", manadrain: "#5f8fe0" };
 
   var D = null, KS = null, S = null, byId = null, known = null, runeById = null, jewelById = null, wordByName = null, setByItem = null;
@@ -414,10 +414,110 @@
 
   function renderBody() {
     if (ui.tab !== "tree") { tree = null; }
-    var fn = { gear: renderGear, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab];
+    var fn = { advisor: renderAdvisor, gear: renderGear, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab];
     if (ui.tab === "tree" && tree) { tree.update(); renderTreeSide(); return; }
     body.replaceChildren();
     fn(body);
+  }
+
+  /* Build Advisor: compares one legal change at a time against the current build. */
+  var advisor = { goal: 'crit', scope: 'gear', quality: 'same', serial: 0, undo: null };
+  var goals = {
+    crit: {name:'Critical Strike', desc:'Prioritise critical chance and multiplier while retaining useful damage.', w:{crit:0.25, effectiveCrit:0.20, multi:0.20, dps:0.35}},
+    dps: {name:'Maximum DPS', desc:'Prioritise estimated total damage in the current rotation.', w:{dps:1}},
+    bleed: {name:'Bleeding', desc:'Prioritise estimated bleeding damage per second, with total DPS as a secondary goal.', w:{bleed:0.75,dps:0.25}},
+    dot: {name:'Damage over time', desc:'Prioritise estimated damage over time across elements.', w:{dot:0.75,dps:0.25}},
+    spell: {name:'Spell damage', desc:'Prioritise the damage of your class spells, not auto attacks.', w:{spell:0.8,dps:0.2}},
+    double: {name:'Double Hit', desc:'Prioritise double hit chance and total DPS.', w:{double:0.6,dps:0.4}},
+    tank: {name:'Survivability', desc:'Prioritise health + barrier and armor. Does not model healing, dodge or every defensive effect.', w:{pool:0.65,armor:0.35}},
+    mana: {name:'Mana sustain', desc:'Prioritise mana regeneration relative to consumption, while retaining damage.', w:{sustain:0.7,dps:0.3}}
+  };
+  function advCopy(x){return JSON.parse(JSON.stringify(x));}
+  function advMetrics(r){
+    var c=r.ctx, bleed=0,dot=0, critHits=0,hitCount=0;
+    function hits(hs,rate,fraction){(hs||[]).forEach(function(h){if(!h.dot&&!h.cond&&h.dmg>0&&Number.isFinite(h.c)){var n=(h.eff==null?h.hits||0:h.eff)*(h.tgt||1)*rate;hitCount+=n;critHits+=n*h.c;}if(!h.dot&&!h.cond)return;var v=(h.dmg||0)*(h.bf==null?1:h.bf)*(h.eff==null?h.hits||0:h.eff)*(h.tgt||1)*rate*(fraction==null?1:fraction);dot+=v;if(h.el==='bleed')bleed+=v;});}
+    (c.basicHitsOut||[]).length&&hits(c.basicHitsOut,c.rate||0,1);
+    (c.plans||[]).forEach(function(p){if(p.on&&p.rank&&p.rate>0)hits(p.hitsOut,p.rate,p.dotFrac);});
+    (c.extras||[]).forEach(function(x){hits(x.hitsOut,x.rate||0,1);});
+    return {dps:c.dps||0,spell:c.spellDps||0,crit:c.critChance||0,effectiveCrit:hitCount?100*critHits/hitCount:c.critChance||0,multi:c.critMulti||1,double:c.doubleChance||0,bleed:bleed,dot:dot,pool:(c.hp||0)+(c.barrier||0),armor:c.sc.armor||0,sustain:(c.manaRegen||0)-(c.manaNeed||0),mana:c.mana||0};
+  }
+  var advFloor={dps:25,spell:25,crit:10,effectiveCrit:10,multi:1,double:10,bleed:25,dot:25,pool:100,armor:50,sustain:10};
+  var advNames={dps:'Total DPS',spell:'Spell DPS',crit:'Crit chance',effectiveCrit:'Rotation crit chance*',multi:'Crit multiplier',double:'Double hit',bleed:'Bleed DPS*',dot:'DoT DPS*',pool:'Health + barrier',armor:'Armor',sustain:'Net mana/s'};
+  function advFormat(k,v){return fmtNum(v,k==='multi'?3:1)+(k==='crit'||k==='effectiveCrit'||k==='double'?'%':k==='multi'?'×':'');}
+  function advScore(m,base,goal){return Object.keys(goal.w).reduce(function(s,k){return s+goal.w[k]*(m[k]-base[k])/Math.max(advFloor[k],Math.abs(base[k]));},0)*100;}
+  // Reuse the full planner calculation, but never save a trial or leave it active.
+  function advEvaluate(draft){var live=B, previous=R;try{B=draft;var r=compute();return {m:advMetrics(r),used:r.spellUsed,budget:r.spellBudget,tree:r.ts?r.ts.live.size:0,dead:r.ts?r.ts.dead:0};}finally{B=live;R=previous;sync();}}
+  function advGear(base,quality){var out=[];sync();Object.keys(SLOT_LABEL).forEach(function(k){
+    if(k==='ammo'&&!E.ammoNeed(S,byId))return;
+    var cur=base.equip[k], q=quality==='same'?(cur?cur.q:0):+quality;
+    E.candidates(S,byId,k).filter(function(it){return E.fitsVoc(it,base.cls)&&(+it.level||0)<=base.level&&!/depleted/i.test(it.name)&&!(cur&&cur.id===it.id&&cur.q===q);}).forEach(function(it){
+      // Validate hand rules without changing live equipment. Skip swaps that would remove a second slot.
+      var sim={equip:advCopy(S.equip)};E.equipItem(sim,byId,k,it.id);
+      if(!sim.equip[k]||sim.equip[k].id!==it.id||Object.keys(SLOT_LABEL).some(function(s){return s!==k&&((sim.equip[s]||{}).id!==(S.equip[s]||{}).id);}))return;
+      if(k==='lhand'||k==='rhand'){var oldNeed=E.ammoNeed(S,byId),newNeed=E.ammoNeed(sim,byId);if(newNeed!==oldNeed&&(newNeed||base.equip.ammo))return;}
+      var draft=advCopy(base);draft.equip[k]=equipEntry(k,it.id,q);if(cur&&cur.id===it.id){draft.equip[k].jewels=(cur.jewels||[]).slice(0,draft.equip[k].sockets);}
+      out.push({build:draft,title:it.name,sub:SLOT_LABEL[k]+' · '+QUALITY[q]+' · level '+(it.level||0)+' · replaces '+(cur?byId.get(cur.id).name:'empty slot')+(cur&&cur.id!==it.id&&(cur.jewels||[]).some(Boolean)?' · removes old jewels':''),pic:()=>icon(it.id,40),cost:0});
+    });
+  });return out;}
+  function advSpellChanges(base){var add=[],rem=[];var mine=S.spells.filter(function(sp){return sp.voc===base.cls&&!sp.via;});
+    mine.forEach(function(sp){var cur=base.spells[sp.id]||{},rank=cur.rank||0,tals=cur.tal||[],available=sp.level.filter(function(l){return l<=base.level;}).length;
+      function pic(){return D.icons[sp.id]==null?null:iconSprite(IMG+'spell-icons.webp',D.icons[sp.id],D.spellAtlasCols,40);}
+      function setRank(d,n){var v=d.spells[sp.id]||(d.spells[sp.id]={rank:0,tal:[]});v.rank=n;if(n===0)v.tal=[];if(n>rank)v.on=true;}
+      if(rank<available)add.push({id:sp.id,title:sp.name+' · Rank '+(rank+1),sub:'Learn or upgrade class spell',pic:pic,apply:function(d){setRank(d,rank+1);}});
+      if(rank>0&&cur.on===false)add.push({id:sp.id,title:sp.name+' · Enable in rotation',sub:'Already learned · no extra points',pic:pic,apply:function(d){d.spells[sp.id].on=true;}});
+      if(rank>0&&(rank>1||!tals.length))rem.push({id:sp.id,title:sp.name+' rank '+rank,apply:function(d){setRank(d,rank-1);}});
+      sp.talents.forEach(function(t){
+        if(tals.includes(t.name)){rem.push({id:sp.id,title:t.name,apply:function(d){d.spells[sp.id].tal=d.spells[sp.id].tal.filter(function(n){return n!==t.name;});}});return;}
+        if(rank>0&&t.level<=base.level&&(t.req||[]).every(function(n){var other=mine.find(function(p){return p.name===n;});return !other||((base.spells[other.id]||{}).rank>0);}))add.push({id:sp.id,title:t.name,sub:sp.name+' · talent · '+String(talentText(t,t.desc||'')).replace(/\[\/?v\]/g,''),pic:pic,apply:function(d){var v=d.spells[sp.id];v.tal=(v.tal||[]).concat(t.name);}});
+      });
+    });return {add:add,rem:rem};
+  }
+  function advSpellValid(d){return S.spells.filter(function(sp){return sp.voc===d.cls&&!sp.via;}).every(function(sp){var v=d.spells[sp.id]||{};return (v.tal||[]).every(function(n){var t=sp.talents.find(function(x){return x.name===n;});return t&&v.rank>0&&t.level<=d.level&&(t.req||[]).every(function(name){var other=S.spells.find(function(x){return x.voc===d.cls&&x.name===name;});return !other||((d.spells[other.id]||{}).rank>0);});});});}
+  function advSpells(base,metric,goal,initial){var sets=advSpellChanges(base),out=[];
+    var refunds=initial.used>=initial.budget?sets.rem.map(function(r){var d=advCopy(base);r.apply(d);if(!advSpellValid(d))return null;var e=advEvaluate(d);return {r:r,score:advScore(e.m,metric,goal)};}).filter(Boolean).sort(function(a,b){return b.score-a.score;}).slice(0,4):[];
+    sets.add.forEach(function(a){var d=advCopy(base);a.apply(d);if(advSpellValid(d))out.push({build:d,title:a.title,sub:a.sub,pic:a.pic,cost:1});
+      refunds.forEach(function(x){if(x.r.id===a.id)return;var d=advCopy(base);x.r.apply(d);a.apply(d);if(advSpellValid(d))out.push({build:d,title:a.title,sub:a.sub+' · refund '+x.r.title,pic:a.pic,cost:0});});
+    });return out;
+  }
+  function advTree(base,initial){var out=[],ts=R.ts;if(!ts||ts.dead||initial.tree>=treeBudget())return out;var prev=new Map(),queue=[ts.start].concat(Array.from(ts.live));queue.forEach(function(id){prev.set(id,null);});
+    for(var i=0;i<queue.length;i++){var n=ts.M.get(queue[i]);if(!n)continue;(n.adj||[]).forEach(function(id){var v=ts.M.get(id);if(!v||v.kind==='start'||prev.has(id))return;prev.set(id,n.id);queue.push(id);});}
+    S.tree.nodes.filter(function(n){return n.kind==='big'&&!ts.live.has(n.id)&&prev.has(n.id);}).forEach(function(n){var path=[],id=n.id;while(prev.get(id)!=null){path.push(id);id=prev.get(id);}if(!path.length||path.length>treeBudget()-initial.tree)return;
+      var d=advCopy(base);d.tree.alloc=Array.from(new Set(d.tree.alloc.concat(path.reverse())));var art=KS.nodes.find(function(x){return x.id===n.id;});out.push({build:d,title:n.name,sub:path.length+' keystone point(s) · '+(n.desc||'')+' · conditional effects may not be scored',pic:()=>art?iconSprite(IMG+'keystone-icons.webp',art.i,KS.atlasCols,40):null,cost:path.length});
+    });return out;
+  }
+  function renderAdvisor(target){
+    var run=++advisor.serial, base=advCopy(B), snapshot=JSON.stringify(B), goal=goals[advisor.goal], metric=advMetrics(R), initial={used:R.spellUsed,budget:R.spellBudget,tree:treeUsed()};
+    var status=el('p','fx-muted','Choose a goal and scan for upgrades. Nothing is changed until you apply a suggestion.');status.setAttribute('role','status');
+    var results=h('div',{class:'adv-results'}), progress=h('progress',{max:1,value:0,hidden:true,'aria-label':'Scanning candidates'});
+    function selector(id,options,current,fn){return h('select',{id:id,class:'fx-select',onchange:function(e){fn(e.target.value);renderBody();}},options.map(function(o){return h('option',{value:o[0],text:o[1],selected:o[0]===current});}));}
+    var scan=h('button',{class:'fx-chip adv-primary',id:'adv-scan',type:'button',onclick:analyze},'Find upgrades');
+    var stats=Array.from(new Set(Object.keys(goal.w).concat(['dps','crit','multi','sustain'])));
+    target.appendChild(h('section',{class:'adv-hero'},el('span','adv-eyebrow','BUILD INTELLIGENCE · '+className(B.cls)+' · LEVEL '+B.level),el('h2','adv-title','Build Advisor'),el('p','fx-muted',goal.desc),h('div',{class:'adv-controls'},h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),selector('adv-goal',Object.keys(goals).map(k=>[k,goals[k].name]),advisor.goal,v=>advisor.goal=v)),h('label',{class:'fx-field'},el('span','fx-field-label','What to improve'),selector('adv-scope',[['spells','Class spells & talents'],['gear','Equipment'],['tree','Keystones']],advisor.scope,v=>advisor.scope=v)),advisor.scope==='gear'?h('label',{class:'fx-field'},el('span','fx-field-label','Compare quality'),selector('adv-quality',[['same','Same as equipped (empty: Normal)']].concat(QUALITY.map((q,i)=>[String(i),q])),advisor.quality,v=>advisor.quality=v)):null,scan,advisor.undo&&advisor.after===JSON.stringify(B)?h('button',{class:'fx-chip',type:'button',onclick:function(){B=advCopy(advisor.undo);advisor.undo=null;renderHead();changed();}},'Undo last applied change'):null),h('div',{class:'adv-metrics'},stats.map(k=>h('div',null,el('span','fx-field-label',advNames[k]),el('strong',null,advFormat(k,metric[k]))))),status,progress));
+    var mine=S.spells.filter(sp=>sp.voc===B.cls&&!sp.via);var learned=mine.filter(sp=>(B.spells[sp.id]||{}).rank>0);
+    target.appendChild(h('div',{class:'adv-summary'},el('span',null,'Class skills: '+learned.length+' / '+mine.length+' learned'),el('span',null,'Spell points: '+initial.used+' / '+initial.budget),el('span',null,'Keystones: '+initial.tree+' / '+treeBudget()),h('button',{class:'fx-link',type:'button',onclick:function(){ui.tab='spells';renderTabs();renderBody();}},'Review class spells →')));
+    if(metric.sustain<0)target.appendChild(el('p','adv-warning','Mana warning: the current rotation consumes more mana than it regenerates. DPS assumes the engine’s rotation model.'));
+    target.appendChild(results);target.appendChild(el('p','fx-muted fx-small','* Bleed / DoT estimates use damage events from the engine, not measured combat. Rotation crit chance is the hit-frequency-weighted chance of modeled non-DoT hits, including class-specific effects. Keystone suggestions are sorted by score per point. Goal score is a weighted relative change, not a percent DPS increase. Scans are local one-change comparisons (spell swaps use up to four low-cost refunds); they do not prove a global optimum. Conditional effects, unmodelled skills, monster resistances, healing and real combat positioning are not fully represented.'));
+    async function analyze(){
+      scan.disabled=true;progress.hidden=false;results.replaceChildren();status.textContent='Preparing candidates…';await new Promise(r=>setTimeout(r,0));
+      if(run!==advisor.serial||!target.isConnected||ui.tab!=='advisor')return;
+      try{
+        var candidates=advisor.scope==='gear'?advGear(base,advisor.quality):advisor.scope==='tree'?advTree(base,initial):advSpells(base,metric,goal,initial);
+        var ranked=[],checked=0;progress.max=Math.max(1,candidates.length);
+        for(var i=0;i<candidates.length;i++){
+          if(run!==advisor.serial||!target.isConnected||ui.tab!=='advisor'||JSON.stringify(B)!==snapshot)return;
+          var c=candidates[i];var r=advEvaluate(c.build);checked++;var score=advScore(r.m,metric,goal);
+          if(Number.isFinite(score)&&score>0.005&&r.used<=r.budget&&r.tree<=Math.min(KS_MAX_LEVEL,base.level)+(base.tree.bonus||0)&&!r.dead){ranked.push({c:c,m:r.m,score:score,used:r.used});}
+          if(i%8===7||i===candidates.length-1){progress.value=i+1;status.textContent='Comparing '+(i+1)+' / '+candidates.length+' candidates…';await new Promise(r=>setTimeout(r,0));}
+        }
+        if(run!==advisor.serial||ui.tab!=='advisor'||JSON.stringify(B)!==snapshot)return;
+        ranked.sort((a,b)=>advisor.scope==='tree'?b.score/Math.max(1,b.c.cost)-a.score/Math.max(1,a.c.cost):b.score-a.score);var seen=new Set(),top=ranked.filter(x=>{var k=x.c.title+'|'+x.c.sub;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,12);
+        status.textContent=checked+' candidates compared · '+ranked.length+' positive changes'+(!checked&&advisor.scope==='tree'?' · no reachable nodes within the remaining budget':'');
+        if(!top.length)results.appendChild(el('p','fx-muted','No positive legal change in this scan. Try another goal, quality, free spell points or equipment.'));
+        top.forEach(function(x,i){var c=x.c;var keys=Array.from(new Set(Object.keys(goal.w).concat(['dps','crit','sustain'])));var changes=keys.map(function(k){return h('div',null,el('span','fx-field-label',advNames[k]),el('span',null,advFormat(k,metric[k])+' → '+advFormat(k,x.m[k])),el('small',x.m[k]>=metric[k]?'adv-up':'adv-down',(x.m[k]-metric[k]>=0?'+':'')+fmtNum(x.m[k]-metric[k],k==='multi'?3:1)+(k==='crit'||k==='effectiveCrit'||k==='double'?' pp':'')));});
+          results.appendChild(h('article',{class:'adv-card'},h('div',{class:'adv-card-head'},c.pic?c.pic():null,h('div',{class:'bp-grow'},el('span','adv-eyebrow','OPTION '+(i+1)+' · SCORE +'+fmtNum(x.score,2)+(advisor.scope==='tree'?' · '+fmtNum(x.score/Math.max(1,c.cost),2)+' per point':'')),el('h3',null,c.title),el('p','fx-muted fx-small',c.sub)),h('button',{class:'fx-chip adv-primary',type:'button',onclick:function(){if(JSON.stringify(B)!==snapshot){renderBody();return;}advisor.undo=advCopy(B);B=advCopy(c.build);advisor.after=JSON.stringify(B);changed();setNotice('Applied '+c.title+'. Undo is available in Build Advisor.');}},'Apply change')),h('div',{class:'adv-deltas'},changes)));
+        });
+      }catch(e){status.textContent='Scan failed: '+e.message;console.error(e);}finally{if(run===advisor.serial&&ui.tab==='advisor'){compute();scan.disabled=false;progress.hidden=true;}}
+    }
   }
 
   /* ---------- equipment ---------- */
