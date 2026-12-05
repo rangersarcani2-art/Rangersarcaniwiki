@@ -1,0 +1,2 @@
+import {$,supabase,idValid,renderGuide} from './guides-common.js';
+try{const id=new URLSearchParams(location.search).get('id');if(!idValid(id))throw Error('Invalid guide link.');const {data,error}=await supabase.from('wiki_guides').select('*').eq('id',id).eq('status','published').maybeSingle();if(error)throw error;if(!data)throw Error('Guide not published or unavailable.');document.title=data.title+' · Rangers Arcani Wiki';await renderGuide(data,$('guide'));$('status').hidden=true;}catch(e){$('status').textContent=e.message;$('status').className='error';}
