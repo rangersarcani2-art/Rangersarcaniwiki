@@ -23,13 +23,14 @@
   var RUNE_SLOTS = 10;     // two rune words of five runes; slot N opens at level 5 x N (Player::canRuneUse)
   var GRID = [["neck", "head", null], ["lhand", "armor", "rhand"], ["ring1", "legs", "ring2"], ["ammo", "feet", null]];
   var SLOT_LABEL = { neck: "Amulet", head: "Helmet", lhand: "Weapon", armor: "Armor", rhand: "Off-hand", ring1: "Ring", legs: "Legs", ring2: "Ring", feet: "Boots", ammo: "Ammunition" };
-  var TABS = [["advisor", "✦ Build Advisor"], ["gear", "Equipment"], ["development", "✦ Skill & Passive Lab"], ["rotation", "✦ Rotation Studio"], ["spells", "Spells"], ["tree", "Keystones"], ["runes", "Runes"], ["stats", "All stats"]];
+  var TABS = [["overview","Overview"],["gear","Equipment"],["development","Development"],["rotation","Rotation"],["runes","Runes"],["compare","Compare"],["advisor","Advisor"],["stats","All stats"],["spells","Skills"],["tree","Passive tree"]];
+  var UX_INFO={overview:["01 / OVERVIEW","Your build at a glance","Review your character and choose what to work on next."],gear:["02 / EQUIPMENT","Equip your character","Choose a slot, preview an item and equip it when you are ready."],development:["03 / DEVELOPMENT","Develop your character","Spend skill and passive points together. Preview the impact before applying."],spells:["03 / DEVELOPMENT","Skills & talents","Choose abilities, ranks and talents for your class."],tree:["03 / DEVELOPMENT","Passive tree","Explore connected paths and preview point investments."],rotation:["04 / ROTATION","Plan your spell sequence","Choose an Invocation combo, build a sequence and review its effects."],runes:["05 / RUNES","Runes & rune words","Choose runes and discover bonuses from completed words."],compare:["06 / ANALYSIS","Compare builds","See what changed since your last edit or against a pinned reference."],advisor:["06 / ANALYSIS","Find improvements","Scan legal changes for your selected build goal."],stats:["06 / ANALYSIS","Detailed statistics","Inspect all calculated attributes and their sources."]};
   var ELEMENT_COLORS = { physical: "#c9c2b2", fire: "#ff8c2a", ice: "#88b0ef", energy: "#c06ae0", earth: "#7fbf3f", holy: "#f2d36b", death: "#9c86c9", bleed: "#d9534f", toxic: "#a6d13a", lifedrain: "#e0607e", manadrain: "#5f8fe0" };
 
   var D = null, KS = null, S = null, byId = null, known = null, runeById = null, jewelById = null, wordByName = null, setByItem = null;
   var B = null;           // the build
   var R = null;           // last computed result
-  var ui = { tab: "gear", panel: null, msg: null, open: {} };
+  var ui = { tab: "overview", panel: null, msg: null, open: {}, wide:false, tipOpen:false, compareMode:"all" };
   var root = null, tree = null;
 
   /* ---------- helpers ---------- */
@@ -352,23 +353,30 @@
     });
   }
 
-  var head, strip, tabsEl, body, fileInput, notice, livePanel, tipPanel, skillHost;
+  var head, strip, tabsEl, body, fileInput, notice, livePanel, tipPanel, skillHost, workspace, heading, rail, stage, goalSelect, expandButton, devSummary;
+  function uxButton(label,action,cls){return h('button',{type:'button',class:cls||'fx-chip',onclick:action},label);}
+  function navigate(tab,scroll){if(!TABS.some(t=>t[0]===tab))return; if(ui.tab!==tab){tree=null;skillHost=null;ui.panel=null;advisor.serial++;}ui.tab=tab;renderTabs();renderBody();if(scroll&&stage){stage.scrollIntoView({block:'start'});}}
+  function saveUXGoal(){try{localStorage.setItem('ra-wiki-planner-goal',liveState.goal);}catch(e){}}
   function page() {
+    try{var goal=localStorage.getItem('ra-wiki-planner-goal');if(Object.prototype.hasOwnProperty.call(goals,goal)){liveState.goal=goal;advisor.goal=goal;}}catch(e){}
     fileInput = h("input", { type: "file", accept: ".json,application/json", hidden: true, id: "bp-file" });
     fileInput.addEventListener("change", importFile);
     head = h("div", { class: "fx-filters bp-head" });
-    strip = h("div", { class: "bp-strip", "aria-live": "polite" });
+    strip = h("div", { class: "bp-strip", "aria-label":"Current build totals" });
     livePanel = h("section", {class:"live-lab", "aria-label":"Live build comparison"});
     tipPanel = h("section", {class:"live-tips", "aria-label":"Automatic build tips"});
     liveState.last = null; liveState.before = null; liveState.pin = null;
-    tabsEl = h("div", { class: "fx-tabs", role: "tablist", "aria-label": "Build planner" });
+    tabsEl = h("nav", { class: "fx-tabs", "aria-label": "Build workspace" });
     notice = h("p", { class: "bp-notice", hidden: true, "aria-live": "polite" });
-    body = h("div", { class: "bp-body" });
-    root.replaceChildren(
-      h("p", { class: "fx-lede", text: "Plan a character: equipment with qualities and jewels, spells and upgrades, keystones and runes. The totals follow the game's own formulas. Your build is kept in this browser; export it to a file to keep it or share it." }),
-      head, strip, livePanel, notice, tabsEl, tipPanel, body, fileInput);
-    renderHead();
-    refresh();
+    body = h("div", { class: "bp-body", id:"bp-work-area" });
+    heading=h('div',{class:'ux-heading'});
+    expandButton=uxButton('Focus mode',()=>{ui.wide=!ui.wide;workspace.classList.toggle('ux-wide',ui.wide);expandButton.textContent=ui.wide?'Show side panel':'Focus mode';expandButton.setAttribute('aria-pressed',String(ui.wide));if(tree)requestAnimationFrame(()=>tree&&tree.update());},'fx-chip ux-expand');
+    expandButton.setAttribute('aria-pressed','false');
+    stage=h('section',{class:'ux-stage'},heading,body);
+    rail=h('aside',{class:'ux-rail','aria-label':'Build insights'},livePanel,tipPanel);
+    workspace=h('div',{class:'ux-workspace'},h('aside',{class:'ux-sidebar'},head,tabsEl,el('p','ux-local','Saved in this browser. Export a copy to share or keep.')),stage,rail);
+    root.replaceChildren(strip,notice,workspace,fileInput);
+    renderHead(); refresh();
   }
 
   function setNotice(text, bad) {
@@ -380,22 +388,18 @@
   function renderHead() {
     var cls = h("select", { id: "bp-class", class: "fx-select" }, S.voc.map(function (v) { return h("option", { value: v.id, text: v.name, selected: v.id === B.cls }); }));
     cls.addEventListener("change", function () {
-      var keepLevel = B.level;
-      B = example(cls.value, keepLevel);
-      setNotice("Switched to " + className(B.cls) + ": the equipment, spells and keystones start over with a suggested set for level " + B.level + ".");
-      tree = null;
-      changed();
+      if(cls.value===B.cls)return;
+      if(!confirm('Switch class and start a suggested build? Your current build will be replaced. You can undo this change.')){cls.value=B.cls;return;}
+      B=example(cls.value,B.level);tree=null;skillHost=null;
+      setNotice("Started a " + className(B.cls) + " build at level " + B.level + ".");changed();
     });
     var lvl = h("input", { id: "bp-level", class: "fx-search bp-num", type: "number", min: "1", max: "999", value: String(B.level), inputmode: "numeric" });
     lvl.addEventListener("change", function () { B.level = clamp(lvl.value, 1, 999); lvl.value = String(B.level); changed(); });
-    head.replaceChildren(
-      h("div", { class: "bp-head-row" },
-        h("label", { class: "fx-field" }, h("span", { class: "fx-field-label", text: "Class" }), cls),
-        h("label", { class: "fx-field" }, h("span", { class: "fx-field-label", text: "Level" }), lvl),
-        h("div", { class: "fx-chips bp-file-actions" },
-          h("button", { type: "button", class: "fx-chip", onclick: function () { fileInput.value = ""; fileInput.click(); } }, "Import build"),
-          h("button", { type: "button", class: "fx-chip", onclick: exportBuild }, "Export build"),
-          h("button", { type: "button", class: "fx-chip", onclick: function () { B = example(B.cls, B.level); tree = null; setNotice("Started a new " + className(B.cls) + " build with a suggested set for level " + B.level + "."); changed(); } }, "New build"))));
+    goalSelect=h('select',{id:'live-goal',class:'fx-select',onchange:function(e){liveState.goal=e.target.value;advisor.goal=e.target.value;saveUXGoal();renderLive();scheduleTips();if(tree)tree.update();renderDevSummary();if(ui.tab==='overview'||ui.tab==='advisor'||ui.tab==='compare')renderBody();}},Object.keys(goals).map(k=>h('option',{value:k,text:goals[k].name,selected:k===liveState.goal})));
+    head.replaceChildren(el('span','ux-eyebrow','BUILD SETUP'),h('div',{class:'bp-head-row'},
+      h('label',{class:'fx-field'},el('span','fx-field-label','Class'),cls),h('label',{class:'fx-field'},el('span','fx-field-label','Level'),lvl),
+      h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),goalSelect)),
+      h('details',{class:'ux-disclosure'},h('summary',null,'Build files'),h('div',{class:'ux-file-actions'},uxButton('Import build',()=>{fileInput.value='';fileInput.click();}),uxButton('Export build',exportBuild),uxButton('New build',()=>{if(!confirm('Start a new suggested build? You can undo this change.'))return;B=example(B.cls,B.level);tree=null;skillHost=null;setNotice('Started a new suggested build.');changed();}))));
   }
 
   function changed() { save(); refresh(); }
@@ -421,25 +425,53 @@
     if(liveState.last){var ref=liveState.pin||liveState.before||liveState.last;["dps","hp","mana","barrier","armor"].forEach(function(k,i){var diff=liveState.last.m[k]-ref.m[k];strip.children[i].appendChild(el("span","live-strip-delta "+liveClass(diff),liveDelta(k,diff)));});}
     strip.children[5].classList.toggle("is-over", R.spellUsed > R.spellBudget);
     strip.children[6].classList.toggle("is-over", treeLeft() < 0);
+    renderDevSummary();
   }
 
   function renderTabs() {
-    tabsEl.replaceChildren.apply(tabsEl, TABS.map(function (t) {
-      return h("button", { type: "button", role: "tab", class: "fx-tab", id: "bp-tab-" + t[0], "aria-selected": ui.tab === t[0] ? "true" : "false",
-        onclick: function () { if(ui.tab!==t[0]){tree=null;skillHost=null;} ui.tab = t[0]; ui.panel = null; renderTabs(); renderBody(); } }, t[1]);
-    }));
+    var groups=[['WORKSPACE',['overview','gear','development','rotation','runes']],['ANALYSIS',['compare','advisor','stats']]];
+    var symbols={overview:'⌂',gear:'◇',development:'✦',rotation:'↻',runes:'◈',compare:'⇄',advisor:'✧',stats:'▤'};
+    tabsEl.replaceChildren(...groups.map(([name,ids])=>h('div',{class:'ux-nav-group'},el('span','ux-nav-label',name),...ids.map(id=>{
+      var selected=ui.tab===id||(id==='development'&&['spells','tree'].includes(ui.tab));
+      return h('button',{type:'button',class:'fx-tab',id:'bp-tab-'+id,'aria-current':selected?'page':null,'aria-selected':String(selected),onclick:()=>navigate(id,true)},el('span','ux-nav-icon',symbols[id]),el('span',null,TABS.find(t=>t[0]===id)[1]),id==='rotation'&&B.cls!=='VOCATION_ELEMENTALIST'?el('small','ux-nav-note','Ele.'):null);
+    }))));
   }
-
   function renderBody() {
     if (ui.tab !== "tree" && ui.tab !== "development") { tree = null; skillHost=null; }
-    var fn = { advisor: renderAdvisor, gear: renderGear, development: renderDevelopment, rotation: function(target){if(window.RARotationStudio)window.RARotationStudio.render(target,B,R.ctx,D);else target.appendChild(el("p","fx-small","Rotation Studio script missing."));}, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab];
+    var info=UX_INFO[ui.tab]||UX_INFO.overview;
+    heading.replaceChildren(h('div',null,el('span','ux-eyebrow',info[0]),el('h2',null,info[1]),el('p',null,info[2])),h('div',{class:'ux-heading-actions'},uxButton('Sections',()=>tabsEl.scrollIntoView({block:'start'}),'fx-chip ux-mobile-nav'),expandButton));
+    if(ui.tab==='rotation'&&B.cls==='VOCATION_ELEMENTALIST')heading.append(h('div',{class:'ux-subnav ux-context-link'},uxButton('Review skills & talents',()=>navigate('development',true))));
+    var dev=['development','spells','tree'].includes(ui.tab);
+    if(dev)heading.append(h('div',{class:'ux-subnav'},...['development','spells','tree'].map(k=>h('button',{type:'button',id:'bp-sub-'+k,class:'fx-chip','aria-pressed':String(ui.tab===k),onclick:()=>navigate(k,false)},({development:'Side by side',spells:'Skills only',tree:'Passive tree only'})[k]))));
+    if(dev&&B.cls==='VOCATION_ELEMENTALIST')heading.append(h('div',{class:'ux-subnav ux-context-link'},uxButton('Test spell rotation →',()=>navigate('rotation',true))));
+    var fn = {overview:renderOverview,compare:renderCompare,advisor: renderAdvisor, gear: renderGear, development: renderDevelopment, rotation: function(target){if(window.RARotationStudio)window.RARotationStudio.render(target,B,R.ctx,D);else target.appendChild(el("p","fx-small","Rotation Studio script missing."));}, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab]||renderOverview;
     if ((ui.tab === "tree" || ui.tab === "development") && tree && body.contains(treeSide)) { tree.update(); renderTreeSide(); if(ui.tab==="development") renderLabSkills(); return; }
-    body.replaceChildren();
-    fn(body);
+    body.replaceChildren(); fn(body);
+  }
+  function renderOverview(target){
+    var m=advMetrics(R), count=Object.keys(SLOT_LABEL).filter(k=>B.equip[k]&&byId.has(B.equip[k].id)).length, portrait=PORTRAITS[START_OF[B.cls]], learned=R.ctx.plans.filter(p=>p.rank&&!p.sp.via).length;
+    var metric=(k)=>h('div',{class:'ux-over-metric'},el('span','fx-small',LIVE_NAMES[k]),el('strong',null,liveFormat(k,m[k])));
+    var cards=[['gear','Equipment',count+' / 10 slots equipped','Review gear and compare upgrades.'],['development','Development',learned+' skills learned','Spend '+Math.max(0,R.spellBudget-R.spellUsed)+' skill and '+Math.max(0,treeLeft())+' passive points.'],['rotation','Rotation',B.cls==='VOCATION_ELEMENTALIST'?'Invocation planner':'Elementalist only','Choose combos and plan a cast sequence.'],['runes','Runes',(B.runes||[]).filter(Boolean).length+' / 10 placed','Configure rune words and bonuses.'],['compare','Compare',liveState.pin?'Pinned reference':'Last edit','Review before and after values.'],['advisor','Advisor',goals[liveState.goal].name,'Find improvements for your goal.']];
+    target.append(h('section',{class:'ux-character'},h('div',{class:'ux-character-art'},portrait?h('img',{src:portrait.src,alt:'',onerror:e=>e.target.hidden=true}):null),h('div',{class:'ux-character-copy'},el('span','ux-eyebrow',START_OF[B.cls]+' · LEVEL '+B.level),el('h3',null,className(B.cls)),el('p','fx-small','Focus: '+goals[liveState.goal].name),h('div',{class:'ux-over-metrics'},['dps','crit','pool','sustain'].map(metric)),uxButton('Edit equipment',()=>navigate('gear',true),'fx-chip adv-primary'))),el('h3','ux-section-title','Choose your next step'),h('div',{class:'ux-over-grid'},cards.map(([id,n,value,desc])=>h('button',{type:'button',class:'ux-over-card',onclick:()=>navigate(id,true)},el('span','ux-eyebrow',n),el('strong',null,value),el('span','fx-small',desc),el('span','ux-over-link','Open '+n+' →')))));
+    if(R.spellUsed>R.spellBudget||treeLeft()<0||(R.ts&&R.ts.dead))target.prepend(el('p','adv-warning','Some allocated points exceed the budget or are disconnected. Review Development before sharing this build.'));
+    target.append(el('p','ux-footnote','DPS is an engine estimate, not a complete combat simulation. Invocation effects and conditional defenses may be excluded.'));
+  }
+  function compareActions(){return h('div',{class:'ux-compare-actions'},uxButton(liveState.pin?'Unpin reference':'Pin current build',()=>{liveState.pin=liveState.pin?null:liveState.last;renderLive();renderStrip();if(ui.tab==='compare'||ui.tab==='overview')renderBody();}),h('button',{type:'button',class:'fx-chip',disabled:!liveState.before||liveState.before.key===liveState.last.key,onclick:()=>{B=advCopy(liveState.before.build);tree=null;skillHost=null;renderHead();changed();}},'Undo last change'));}
+  function compareReference(){return liveState.pin||liveState.before||liveState.last;}
+  function renderCompare(target){var m=liveState.last.m,a=compareReference().m;var groups=[['Offense',['dps','spell','basic','crit','multi','double']],['Defense',['hp','barrier','armor']],['Resources',['mana','sustain']]];
+    target.append(h('section',{class:'ux-compare-intro'},el('span','ux-eyebrow',liveState.pin?'PINNED REFERENCE':'LAST CHANGE'),el('p',null,'Reference: '+className(compareReference().build.cls)+' · Level '+compareReference().build.level),compareActions(),liveHint(a,m),h('label',{class:'bp-check'},h('input',{type:'checkbox',checked:ui.compareMode==='changed',onchange:e=>{ui.compareMode=e.target.checked?'changed':'all';renderBody();}}),'Show only changed statistics')));
+    groups.forEach(([name,keys])=>{
+      var rows=keys.filter(k=>ui.compareMode==='all'||Math.abs(m[k]-a[k])>.00005);if(!rows.length)return;
+      var header=h('thead',null,h('tr',null,['Statistic','Before','Current','Change'].map(x=>el('th',null,x))));
+      var values=h('tbody',null,rows.map(k=>h('tr',null,el('td',null,LIVE_NAMES[k]),el('td',null,liveFormat(k,a[k])),el('td',null,liveFormat(k,m[k])),el('td',liveClass(m[k]-a[k]),liveDelta(k,m[k]-a[k])))));
+      target.append(h('section',{class:'ux-compare-group'},el('h3',null,name),h('div',{class:'bp-table-wrap'},h('table',{class:'fx-table ux-compare-table'},header,values))));
+    });
+    if(ui.compareMode==='changed'&&!LIVE_KEYS.some(k=>Math.abs(m[k]-a[k])>.00005))target.append(el('p','fx-small','No modeled statistic changed.'));
+    target.append(el('p','ux-footnote','Changes in critical and double hit chance are percentage points (pp). Positive numbers mean a numeric increase, not necessarily a better build.'));
   }
 
   /* Build Advisor: compares one legal change at a time against the current build. */
-  var advisor = { goal: 'crit', scope: 'gear', quality: 'same', serial: 0, undo: null };
+  var advisor = { goal: 'dps', scope: 'gear', quality: 'same', serial: 0, undo: null };
   var goals = {
     crit: {name:'Critical Strike', desc:'Prioritise critical chance and multiplier while retaining useful damage.', w:{crit:0.25, effectiveCrit:0.20, multi:0.20, dps:0.35}},
     dps: {name:'Maximum DPS', desc:'Prioritise estimated total damage in the current rotation.', w:{dps:1}},
@@ -510,9 +542,9 @@
     function selector(id,options,current,fn){return h('select',{id:id,class:'fx-select',onchange:function(e){fn(e.target.value);renderBody();}},options.map(function(o){return h('option',{value:o[0],text:o[1],selected:o[0]===current});}));}
     var scan=h('button',{class:'fx-chip adv-primary',id:'adv-scan',type:'button',onclick:analyze},'Find upgrades');
     var stats=Array.from(new Set(Object.keys(goal.w).concat(['dps','crit','multi','sustain'])));
-    target.appendChild(h('section',{class:'adv-hero'},el('span','adv-eyebrow','BUILD INTELLIGENCE · '+className(B.cls)+' · LEVEL '+B.level),el('h2','adv-title','Build Advisor'),el('p','fx-muted',goal.desc),h('div',{class:'adv-controls'},h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),selector('adv-goal',Object.keys(goals).map(k=>[k,goals[k].name]),advisor.goal,v=>advisor.goal=v)),h('label',{class:'fx-field'},el('span','fx-field-label','What to improve'),selector('adv-scope',[['spells','Class spells & talents'],['gear','Equipment'],['tree','Keystones']],advisor.scope,v=>advisor.scope=v)),advisor.scope==='gear'?h('label',{class:'fx-field'},el('span','fx-field-label','Compare quality'),selector('adv-quality',[['same','Same as equipped (empty: Normal)']].concat(QUALITY.map((q,i)=>[String(i),q])),advisor.quality,v=>advisor.quality=v)):null,scan,advisor.undo&&advisor.after===JSON.stringify(B)?h('button',{class:'fx-chip',type:'button',onclick:function(){B=advCopy(advisor.undo);advisor.undo=null;renderHead();changed();}},'Undo last applied change'):null),h('div',{class:'adv-metrics'},stats.map(k=>h('div',null,el('span','fx-field-label',advNames[k]),el('strong',null,advFormat(k,metric[k]))))),status,progress));
+    target.appendChild(h('section',{class:'adv-hero'},el('span','adv-eyebrow','BUILD INTELLIGENCE · '+className(B.cls)+' · LEVEL '+B.level),el('h2','adv-title','Build Advisor'),el('p','fx-muted',goal.desc),h('div',{class:'adv-controls'},h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),selector('adv-goal',Object.keys(goals).map(k=>[k,goals[k].name]),advisor.goal,v=>{advisor.goal=v;liveState.goal=v;saveUXGoal();if(goalSelect)goalSelect.value=v;renderLive();scheduleTips();})),h('label',{class:'fx-field'},el('span','fx-field-label','What to improve'),selector('adv-scope',[['spells','Class spells & talents'],['gear','Equipment'],['tree','Keystones']],advisor.scope,v=>advisor.scope=v)),advisor.scope==='gear'?h('label',{class:'fx-field'},el('span','fx-field-label','Compare quality'),selector('adv-quality',[['same','Same as equipped (empty: Normal)']].concat(QUALITY.map((q,i)=>[String(i),q])),advisor.quality,v=>advisor.quality=v)):null,scan,advisor.undo&&advisor.after===JSON.stringify(B)?h('button',{class:'fx-chip',type:'button',onclick:function(){B=advCopy(advisor.undo);advisor.undo=null;renderHead();changed();}},'Undo last applied change'):null),h('div',{class:'adv-metrics'},stats.map(k=>h('div',null,el('span','fx-field-label',advNames[k]),el('strong',null,advFormat(k,metric[k]))))),status,progress));
     var mine=S.spells.filter(sp=>sp.voc===B.cls&&!sp.via);var learned=mine.filter(sp=>(B.spells[sp.id]||{}).rank>0);
-    target.appendChild(h('div',{class:'adv-summary'},el('span',null,'Class skills: '+learned.length+' / '+mine.length+' learned'),el('span',null,'Spell points: '+initial.used+' / '+initial.budget),el('span',null,'Keystones: '+initial.tree+' / '+treeBudget()),h('button',{class:'fx-link',type:'button',onclick:function(){ui.tab='spells';renderTabs();renderBody();}},'Review class spells →')));
+    target.appendChild(h('div',{class:'adv-summary'},el('span',null,'Class skills: '+learned.length+' / '+mine.length+' learned'),el('span',null,'Spell points: '+initial.used+' / '+initial.budget),el('span',null,'Keystones: '+initial.tree+' / '+treeBudget()),h('button',{class:'fx-link',type:'button',onclick:function(){navigate('spells',true);}},'Review class spells →')));
     if(metric.sustain<0)target.appendChild(el('p','adv-warning','Mana warning: the current rotation consumes more mana than it regenerates. DPS assumes the engine’s rotation model.'));
     target.appendChild(results);target.appendChild(el('p','fx-muted fx-small','* Bleed / DoT estimates use damage events from the engine, not measured combat. Rotation crit chance is the hit-frequency-weighted chance of modeled non-DoT hits, including class-specific effects. Keystone suggestions are sorted by score per point. Goal score is a weighted relative change, not a percent DPS increase. Scans are local one-change comparisons (spell swaps use up to four low-cost refunds); they do not prove a global optimum. Conditional effects, unmodelled skills, monster resistances, healing and real combat positioning are not fully represented.'));
     async function analyze(){
@@ -543,17 +575,19 @@
   var LIVE_NAMES={dps:'Total DPS',spell:'Spell DPS',basic:'Auto DPS',crit:'Crit chance',multi:'Crit multiplier',double:'Double hit',hp:'Health',barrier:'Barrier',armor:'Armor',mana:'Mana',sustain:'Net mana/s',pool:'Health + barrier'};
   var liveState={last:null,before:null,pin:null,goal:'dps',serial:0,timer:null,selected:null};
   function liveFormat(k,v){return advFormat(k,v);}
-  function liveDelta(k,v){if(Math.abs(v)<0.00005)return '—';return (v>0?'+':'')+fmtNum(v,k==='multi'?3:1)+(k==='crit'||k==='double'?' pp':k==='multi'?'×':'');}
+  function liveDelta(k,v){if(Math.abs(v)<0.00005)return '—';return (v>0?'+':'')+fmtNum(v,k==='multi'?3:1)+(k==='crit'||k==='double'||k==='effectiveCrit'?' pp':k==='multi'?'×':'');}
   function liveClass(v){return v>0.00005?'adv-up':v< -0.00005?'adv-down':'fx-muted';}
   function liveCompact(a,b,keys){return h('div',{class:'live-mini'},keys.map(function(k){var diff=b[k]-a[k];return h('div',null,el('span','fx-small',LIVE_NAMES[k]),el('strong',liveClass(diff),liveDelta(k,diff)));}));}
   function liveHint(a,b){var d=b.dps-a.dps,p=b.pool-a.pool,ar=b.armor-a.armor,goal=goals[liveState.goal],score=advScore(b,a,goal);var text=score>0.005?'Tip: improves your '+goal.name.toLowerCase()+' goal.':score<-.005?'Tip: this is weaker for your '+goal.name.toLowerCase()+' goal.':'Tip: no modeled improvement for this goal.';text+=' DPS '+liveDelta('dps',d)+' · HP + barrier '+liveDelta('pool',p)+' · armor '+liveDelta('armor',ar)+'.';if(b.sustain<a.sustain-.01&&b.sustain<0)text+=' Mana sustain worsens.';return el('p','live-hint',text);}
   function liveCommit(){var now={build:advCopy(B),key:JSON.stringify(B),m:advMetrics(R)};if(!liveState.last){liveState.last=now;liveState.before=now;}else if(now.key!==liveState.last.key){liveState.before=liveState.last;liveState.last=now;}else{liveState.last=now;}renderLive();scheduleTips();}
-  function renderLive(){if(!livePanel||!liveState.last)return;var m=liveState.last.m,ref=liveState.pin||liveState.before||liveState.last,a=ref.m;var undo=liveState.before&&liveState.before.key!==liveState.last.key;
-    livePanel.replaceChildren(h('div',{class:'live-head'},h('div',null,el('span','inv-kicker','LIVE BUILD COMPARISON'),el('h2',null,liveState.pin?'Pinned reference':'Last change')),h('div',{class:'live-actions'},h('label',{class:'fx-field'},el('span','fx-field-label','Focus'),h('select',{class:'fx-select',id:'live-goal',onchange:function(e){liveState.goal=e.target.value;renderLive();scheduleTips();if(tree)tree.update();}},[['dps','Damage / DPS'],['tank','Defense'],['crit','Critical Strike'],['mana','Mana sustain']].map(x=>h('option',{value:x[0],text:x[1],selected:x[0]===liveState.goal})))),h('button',{class:'fx-chip',type:'button',onclick:function(){liveState.pin=liveState.pin?null:liveState.last;renderLive();renderStrip();}},liveState.pin?'Unpin reference':'Pin current build'),h('button',{class:'fx-chip',type:'button',disabled:!undo,onclick:function(){B=advCopy(liveState.before.build);tree=null;skillHost=null;renderHead();changed();}},'Undo last change'))),h('div',{class:'live-grid'},LIVE_KEYS.map(function(k){var d=m[k]-a[k];return h('div',{class:'live-stat'},el('span','fx-field-label',LIVE_NAMES[k]),el('strong',null,liveFormat(k,m[k])),el('span','live-before','was '+liveFormat(k,a[k])),el('span','live-change '+liveClass(d),liveDelta(k,d)));})),el('p','fx-small live-note',(liveState.pin?'Comparing against the pinned build.':'Comparing with the build immediately before your last edit.')+' · Estimates; percentage changes in chances are percentage points (pp).'));
+  function renderLive(){if(!livePanel||!liveState.last)return;var m=liveState.last.m,a=compareReference().m,keys=LIVE_KEYS.filter(k=>Math.abs(m[k]-a[k])>.00005);var top=keys.slice(0,5);
+    livePanel.replaceChildren(el('span','ux-eyebrow','LIVE INSIGHTS'),el('h3',null,liveState.pin?'Pinned comparison':'Last change'),el('p','fx-small',liveState.pin?'Against your pinned build':'Against your previous build'),top.length?h('div',{class:'ux-delta-list'},top.map(k=>h('div',{class:'ux-delta-row'},el('span',null,LIVE_NAMES[k]),el('strong',liveClass(m[k]-a[k]),liveDelta(k,m[k]-a[k]))))):el('p','ux-empty','Make a change to see its impact.'),...(keys.length?[liveHint(a,m)]:[]),compareActions(),uxButton('View full comparison'+(keys.length>5?' ('+keys.length+')':''),()=>navigate('compare',true),'fx-chip ux-full-link'));
   }
+
   function liveValid(r,d){return !r.dead&&r.used<=r.budget&&r.tree<=Math.min(KS_MAX_LEVEL,d.level)+(d.tree.bonus||0);}
   function liveTreeImpact(n,ids,remove){var d=advCopy(B),old=advMetrics(R),set=new Set(ids);d.tree.alloc=remove?d.tree.alloc.filter(id=>!set.has(id)):Array.from(new Set(d.tree.alloc.concat(ids)));try{var r=advEvaluate(d),cost=ids.length;return h('div',{class:'live-impact'},el('span','fx-small',(remove?'Remove ':'Allocate ')+cost+' point(s) · predicted change'),liveCompact(old,r.m,['dps','crit','hp','barrier','armor','sustain']),liveHint(old,r.m));}catch(e){return el('p','fx-small','Numerical preview unavailable.');}}
-  function renderDevelopment(target){var wrap=h('div',{class:'lab-columns'}),left=h('section',{class:'lab-pane'}),right=h('section',{class:'lab-pane lab-passive'});skillHost=h('div',{class:'lab-skill-host'});left.appendChild(h('div',{class:'lab-section-head'},el('span','inv-kicker','CLASS ABILITIES'),el('h2',null,'Skill Tree')));left.appendChild(skillHost);right.appendChild(h('div',{class:'lab-section-head'},el('span','inv-kicker','CONNECTED PASSIVES'),el('h2',null,'Passive Tree')));wrap.append(left,right);target.appendChild(wrap);renderLabSkills();renderTree(right);}
+  function renderDevSummary(){if(!devSummary||!devSummary.isConnected)return;var m=advMetrics(R);var learned=R.ctx.plans.filter(p=>p.rank&&!p.sp.via).length;devSummary.replaceChildren(h('div',null,el('span','ux-eyebrow','BUILD FOCUS'),el('strong',null,goals[liveState.goal].name)),h('div',null,el('span','fx-small','Learned skills'),el('strong',null,learned)),h('div',null,el('span','fx-small','Skill points left'),el('strong',R.spellUsed>R.spellBudget?'adv-down':'',R.spellBudget-R.spellUsed)),h('div',null,el('span','fx-small','Passive points left'),el('strong',treeLeft()<0?'adv-down':'',treeLeft())),h('div',null,el('span','fx-small','Net mana/s'),el('strong',m.sustain<0?'adv-down':'',fmtNum(m.sustain,1))));}
+  function renderDevelopment(target){devSummary=h('section',{class:'ux-dev-summary','aria-label':'Development summary'});target.append(devSummary);renderDevSummary();var wrap=h('div',{class:'lab-columns'}),left=h('section',{class:'lab-pane'}),right=h('section',{class:'lab-pane lab-passive'});skillHost=h('div',{class:'lab-skill-host'});left.appendChild(h('div',{class:'lab-section-head'},el('span','inv-kicker','CLASS ABILITIES'),el('h2',null,'Skill Tree')));left.appendChild(skillHost);right.appendChild(h('div',{class:'lab-section-head'},el('span','inv-kicker','CONNECTED PASSIVES'),el('h2',null,'Passive Tree')));wrap.append(left,right);target.appendChild(wrap);renderLabSkills();renderTree(right);}
   function renderLabSkills(){if(!skillHost||!skillHost.isConnected)return;var base=advMetrics(R),plans=R.ctx.plans.filter(p=>!p.sp.via),remaining=R.spellBudget-R.spellUsed;var selected=plans.find(p=>p.sp.id===liveState.selected)||plans[0];if(!selected)return;liveState.selected=selected.sp.id;
     var detail=h('div',{class:'lab-skill-detail'}),preview=h('div',{class:'lab-skill-preview','aria-live':'polite'},el('p','fx-small','Preview a rank or talent to see its impact on the entire build.'));
     function proposal(mut,title){var d=advCopy(B);mut(d);try{var r=advEvaluate(d);if(!liveValid(r,d)||!advSpellValid(d)){preview.replaceChildren(el('p','inv-warning','This change exceeds a point budget or removes a required skill.'));return;}preview.replaceChildren(el('strong',null,title),liveCompact(base,r.m,['dps','spell','crit','hp','barrier','armor','sustain']),liveHint(base,r.m),h('button',{class:'fx-chip adv-primary',type:'button',onclick:function(){B=d;changed();}},'Apply change'));preview.scrollIntoView({block:'nearest'});}catch(e){preview.replaceChildren(el('p','inv-warning','Unable to calculate this change.'));}}
@@ -563,14 +597,14 @@
     if(D.texts[sp.id])detail.appendChild(h('p',{class:'fx-small'},markup(D.texts[sp.id])));
     detail.appendChild(h('div',{class:'fx-chips'},h('button',{type:'button',class:'fx-chip',disabled:rank<=0,onclick:()=>rankChange(rank-1)},'− Rank'),h('button',{type:'button',class:'fx-chip',disabled:rank>=maxRank||remaining<=0,onclick:()=>rankChange(rank+1)},'+ Rank'),rank?h('button',{type:'button',class:'fx-chip',onclick:()=>proposal(d=>{d.spells[sp.id].on=sel.on===false;},sel.on===false?'Enable in rotation':'Disable in rotation')},sel.on===false?'Enable rotation':'Disable rotation'):null));
     detail.appendChild(preview);
-    if(sp.talents.length)detail.appendChild(h('div',{class:'lab-talents'},el('span','inv-kicker','TALENTS · 1 POINT EACH'),sp.talents.map(function(t){var on=(sel.tal||[]).includes(t.name),need=(t.req||[]).filter(n=>{var other=S.spells.find(x=>x.voc===B.cls&&x.name===n);return other&&!(B.spells[other.id]||{}).rank;});return h('div',{class:'lab-talent'+(on?' is-learned':'')},h('div',null,el('strong',null,t.name),el('small','fx-muted','Lv '+t.level+(need.length?' · Requires '+need.join(', '):'')),h('p',{class:'fx-small'},markup(talentText(t,t.desc||'')))),h('button',{type:'button',class:'fx-chip',disabled:!rank||(!on&&(t.level>B.level||remaining<=0||need.length>0)),onclick:()=>proposal(d=>{var v=d.spells[sp.id];v.tal=(v.tal||[]).filter(n=>n!==t.name);if(!on)v.tal.push(t.name);},(on?'Remove ':'Learn ')+t.name)},on?'−':'+'));})));
+    if(sp.talents.length)detail.appendChild(h('div',{class:'lab-talents'},el('span','inv-kicker','TALENTS · 1 POINT EACH'),sp.talents.map(function(t){var on=(sel.tal||[]).includes(t.name),need=(t.req||[]).filter(n=>{var other=S.spells.find(x=>x.voc===B.cls&&x.name===n);return other&&!(B.spells[other.id]||{}).rank;});return h('div',{class:'lab-talent'+(on?' is-learned':'')},h('div',null,el('strong',null,t.name),el('small','fx-muted','Lv '+t.level+(need.length?' · Requires '+need.join(', '):'')),h('details',{class:'ux-talent-details'},h('summary',null,'Talent effect'),h('p',{class:'fx-small'},markup(talentText(t,t.desc||''))))),h('button',{type:'button',class:'fx-chip',disabled:!rank||(!on&&(t.level>B.level||remaining<=0||need.length>0)),onclick:()=>proposal(d=>{var v=d.spells[sp.id];v.tal=(v.tal||[]).filter(n=>n!==t.name);if(!on)v.tal.push(t.name);},(on?'Remove ':'Learn ')+t.name)},on?'−':'+'));})));
     skillHost.replaceChildren(el('p','lab-budget',R.spellUsed+' / '+R.spellBudget+' spell points · '+remaining+' left'),grid,detail,el('p','fx-small','Class abilities and talents from the game data. Conditional effects and healing may not be reflected in DPS.'));
   }
   function liveNearby(base){var ts=R.ts,left=treeLeft();if(!ts||ts.dead||left<=0)return [];var prev=new Map(),dist=new Map(),queue=[ts.start].concat(Array.from(ts.live));queue.forEach(id=>{prev.set(id,null);dist.set(id,0);});var out=[];
     for(var i=0;i<queue.length;i++){var n=ts.M.get(queue[i]);if(!n||dist.get(n.id)>=8)continue;(n.adj||[]).forEach(id=>{var v=ts.M.get(id);if(!v||v.kind==='start'||prev.has(id))return;prev.set(id,n.id);dist.set(id,dist.get(n.id)+1);queue.push(id);});}
     queue.forEach(id=>{var distance=dist.get(id),n=ts.M.get(id);if(!distance||distance>left||!(distance===1||n.kind==='big'))return;var path=[],x=id;while(prev.get(x)!=null){path.push(x);x=prev.get(x);}var d=advCopy(base);d.tree.alloc=Array.from(new Set(d.tree.alloc.concat(path.reverse())));var art=KS.nodes.find(a=>a.id===id);out.push({build:d,title:n.name||(art&&art.n)||(art&&art.a&&art.a.join(' / '))||'Passive #'+id,cost:path.length,kind:'passive',node:id});});return out.sort((a,b)=>a.cost-b.cost||a.node-b.node).slice(0,40);
   }
-  function scheduleTips(){if(!tipPanel)return;clearTimeout(liveState.timer);var run=++liveState.serial,snapshot=JSON.stringify(B),goal=goals[liveState.goal],base=advCopy(B),m=advMetrics(R);tipPanel.replaceChildren(h('div',{class:'live-tips-head'},el('span','inv-kicker','✦ SMART TIPS · '+goal.name.toUpperCase()),el('span','fx-small','Checking available skill and passive points…')));liveState.timer=setTimeout(async function(){try{var candidates=liveNearby(base),sp=advSpellChanges(base);sp.add.forEach(a=>{var d=advCopy(base);a.apply(d);if(advSpellValid(d))candidates.push({build:d,title:a.title,cost:1,kind:'skill'});});var ranked=[];for(var i=0;i<candidates.length;i++){if(run!==liveState.serial||JSON.stringify(B)!==snapshot)return;var c=candidates[i],r=advEvaluate(c.build);if(liveValid(r,c.build)){var score=advScore(r.m,m,goal),cost=c.kind==='skill'?Math.max(1,r.used-R.spellUsed):c.cost;if(score>.005)ranked.push({c:c,m:r.m,score:score/cost});}if(i%6===5)await new Promise(r=>setTimeout(r,0));}if(run!==liveState.serial||JSON.stringify(B)!==snapshot)return;ranked.sort((a,b)=>b.score-a.score);var top=['skill','passive'].map(kind=>ranked.find(x=>x.c.kind===kind)).filter(Boolean);tipPanel.replaceChildren(h('div',{class:'live-tips-head'},el('span','inv-kicker','✦ SMART TIPS · '+goal.name.toUpperCase()),el('span','fx-small',candidates.length+' local options checked · not a global optimum')),top.length?h('div',{class:'live-tip-grid'},top.map(x=>h('article',{class:'live-tip-card'},h('div',null,el('span','fx-small',x.c.kind==='skill'?'CLASS SKILL':'PASSIVE PATH · '+x.c.cost+' point(s)'),el('strong',null,x.c.title)),liveCompact(m,x.m,['dps','crit','pool','armor','sustain']),h('button',{type:'button',class:'fx-chip',onclick:function(){if(JSON.stringify(B)!==snapshot)return;B=advCopy(x.c.build);changed();}},'Apply suggestion')))):el('p','fx-small','No positive modeled local change fits your remaining points. Try a different goal or free points; use Build Advisor for broader searches.'));}catch(e){if(run===liveState.serial)tipPanel.replaceChildren(el('p','fx-small','Automatic tips unavailable. Try Build Advisor.'));console.error(e);}},180);}
+  function scheduleTips(){if(!tipPanel)return;clearTimeout(liveState.timer);var run=++liveState.serial,snapshot=JSON.stringify(B),goal=goals[liveState.goal],base=advCopy(B),m=advMetrics(R);tipPanel.replaceChildren(el('span','ux-eyebrow','SMART TIPS'),el('h3',null,goal.name),el('p','fx-small','Checking available points…'));liveState.timer=setTimeout(async function(){try{var candidates=liveNearby(base),sp=advSpellChanges(base);sp.add.forEach(a=>{var d=advCopy(base);a.apply(d);if(advSpellValid(d))candidates.push({build:d,title:a.title,cost:1,kind:'skill'});});var ranked=[];for(var i=0;i<candidates.length;i++){if(run!==liveState.serial||JSON.stringify(B)!==snapshot)return;var c=candidates[i],r=advEvaluate(c.build);if(liveValid(r,c.build)){var score=advScore(r.m,m,goal),cost=c.kind==='skill'?Math.max(1,r.used-R.spellUsed):c.cost;if(score>.005)ranked.push({c:c,m:r.m,score:score/cost});}if(i%6===5)await new Promise(r=>setTimeout(r,0));}if(run!==liveState.serial||JSON.stringify(B)!==snapshot)return;ranked.sort((a,b)=>b.score-a.score);var top=['skill','passive'].map(kind=>ranked.find(x=>x.c.kind===kind)).filter(Boolean);tipPanel.replaceChildren(el('span','ux-eyebrow','SMART TIPS'),el('h3',null,goal.name),top.length?h('div',{class:'ux-tip-list'},...top.map(x=>h('article',{class:'ux-tip'},el('span','fx-small',x.c.kind==='skill'?'CLASS SKILL':'PASSIVE · '+x.c.cost+' point(s)'),el('strong',null,x.c.title),el('span','adv-up',Object.keys(goal.w).filter(k=>x.m[k]-m[k]>.00005).slice(0,2).map(k=>(LIVE_NAMES[k]||advNames[k])+' '+liveDelta(k,x.m[k]-m[k])).join(' · ')||'Improves selected goal'),h('details',{class:'ux-disclosure'},h('summary',null,'See trade-offs'),liveCompact(m,x.m,['dps','crit','pool','armor','sustain'])),h('button',{type:'button',class:'fx-chip',onclick:function(){if(JSON.stringify(B)!==snapshot)return;B=advCopy(x.c.build);changed();}},'Apply suggestion')))):el('p','fx-small','No positive local change fits your remaining points.'),el('p','ux-footnote',candidates.length+' local options checked · not a global optimum'),uxButton('Open Build Advisor',()=>navigate('advisor',true),'fx-chip ux-full-link'));}catch(e){if(run===liveState.serial)tipPanel.replaceChildren(el('p','fx-small','Automatic tips unavailable. Try Build Advisor.'));console.error(e);}},180);}
 
   /* ---------- equipment ---------- */
   var inventorySlot = "armor";
@@ -1113,6 +1147,7 @@
           return h("tr", null, el("td", null, label(t.id, t.type, t.sum)), el("td", "fx-muted fx-small", Object.keys(t.from).length > 1 ? Object.keys(t.from).map(function (f) { return f + " " + fmtNum(t.from[f]); }).join(" \u00b7 ") : Object.keys(t.from)[0]));
         }), g[0] === "off" ? dots.map(function (d) { return h("tr", null, el("td", null, d), el("td", "fx-muted fx-small", "items or runes")); }) : null))));
     });
+    var bonusHeadings=Array.from(target.children).filter(n=>n.matches('h3.fx-h3'));bonusHeadings.forEach(n=>{var table=n.nextElementSibling;if(table&&table.classList.contains('bp-table-wrap')){var details=h('details',{class:'ux-stat-details'},h('summary',null,n.textContent));n.replaceWith(details);details.append(table);}});
     target.appendChild(el("p", "fx-muted fx-small", "Totals before any monster's resistances. Item statistics count the average of each item's roll. Spell buffs, keystone effects that depend on a situation and conditional upgrades are counted in DPS where the game data allows, and listed as text otherwise."));
   }
 
