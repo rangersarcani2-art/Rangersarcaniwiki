@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Dashboard | Rangers Arcani Wiki</title>
+    <title>Admin Control Center | Rangers Arcani Wiki</title>
 
     <style>
 
@@ -623,7 +623,10 @@
                     ◇ Wiki Quality Manager
                 </a>
 
-<button class="nav-item" disabled>
+<a class="nav-item" href="data-sync.html">◇ Game Data Comparison</a>
+                <a class="nav-item" href="community-review.html">✧ Community Review</a>
+                <a class="nav-item" href="companion.html">↗ Companion Tools</a>
+                <button class="nav-item" disabled>
     ◇ Media Library — Soon
 </button>
 
@@ -658,7 +661,7 @@
 
             <main class="content">
 
-                <h1>Admin Dashboard</h1>
+                <h1>Admin Control Center</h1>
 
                 <p class="subtitle">
 
@@ -754,7 +757,12 @@
                    aria-live="polite"></p>
 
 
-                <!-- QUEST MANAGEMENT -->
+                <section class="panel" id="evolution-dashboard">
+<h2>Library overview</h2><p class="message" id="evolution-status" role="status">Awaiting administrator verification…</p>
+<div class="actions"><button class="button" id="evolution-refresh" type="button">↻ REFRESH LIBRARIES</button><a class="button" href="quality-manager.html">QUALITY AUDIT</a><a class="button" href="data-sync.html">COMPARE PATCH DATA</a><a class="button" href="community-review.html">REVIEW COMMUNITY BUILDS</a></div>
+<div class="stats" id="evolution-counters"></div><details><summary>Recent library changes</summary><div id="evolution-recent"></div></details>
+</section>
+<!-- QUEST MANAGEMENT -->
 
                 <section class="panel"
                          id="questManagement">
@@ -863,7 +871,7 @@
 
                         <span>Wiki version</span>
 
-                        <span>0.4 — Quest Management</span>
+                        <span>3.0 — Companion Control Center</span>
 
                     </div>
 
@@ -1707,6 +1715,7 @@
 
     </script>
 
+<script type="module" src="admin-evolution.js?v=3.0"></script>
 </body>
 
 </html>
