@@ -1,0 +1,1686 @@
+{
+  "source": "Community Elementalist Tier List – Runic Invocation",
+  "source_url": "https://app.notion.com/p/28b6f6eeb47d800185d2e561667e5f99?pvs=21",
+  "coverage": {
+    "documented": 57,
+    "possible_ordered_combinations": 64
+  },
+  "limitations": "Descriptions and rankings from community guide. Legacy damage/hit fields were removed from source schema; test conditions and units unknown; not used in DPS. No animation bytes provided.",
+  "combinations": [
+    {
+      "charges": [
+        "fire",
+        "fire",
+        "fire"
+      ],
+      "combination": "🔥 🔥 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "S",
+      "description": "Huge meteorite with shock wave dealing damage in 5x5 area",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Rain",
+        "GFB"
+      ],
+      "pros": "+ Good Area + Great DMG",
+      "cons": "",
+      "preview_filename": "FogoFogoFogo.gif",
+      "legacy_damage_per_hit": 180.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "fire",
+        "fire",
+        "ice"
+      ],
+      "combination": "🔥 🔥 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "C",
+      "description": "Two icy meteorites with a small delay between dealing damage in area",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "3x3",
+        "Rain"
+      ],
+      "pros": "+ Good DMG",
+      "cons": "- Small AoE - Fast enemies can dodge - Need to wait for the delay to deal full DMG",
+      "preview_filename": "FogoFogoGelo.gif",
+      "legacy_damage_per_hit": 108.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "fire",
+        "fire",
+        "energy"
+      ],
+      "combination": "🔥 🔥 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "A",
+      "description": "Six small meteorites around the main target dealing damage in a single tile",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Strike (Single)",
+        "Rain"
+      ],
+      "pros": "+ Great DMG ",
+      "cons": "- You can miss if the enemie decides to move",
+      "preview_filename": "FogoFogoRaio.gif",
+      "legacy_damage_per_hit": 60.0,
+      "legacy_hit_count": 6.0
+    },
+    {
+      "charges": [
+        "fire",
+        "fire",
+        "earth"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "fire",
+        "ice",
+        "fire"
+      ],
+      "combination": "🔥 ❄️ 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "C",
+      "description": "Unleashes a cone-shaped burst of flames in front of the caster, dealing fire damage to all enemies in its path.",
+      "types": [
+        "💥Damage",
+        "🧱Wall"
+      ],
+      "categories": [
+        "Utility",
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Wave"
+      ],
+      "pros": "+ Good DMG",
+      "cons": "- Wall doesn’t deal DMG - Hard to keep enemies in the area to deal full DMG",
+      "preview_filename": "FogoGeloFogo.gif",
+      "legacy_damage_per_hit": 45.0,
+      "legacy_hit_count": 5.0
+    },
+    {
+      "charges": [
+        "fire",
+        "ice",
+        "ice"
+      ],
+      "combination": "🔥 ❄️ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Shoots an ice beam in front of you and summons a block of ice that explodes after a delay",
+      "types": [
+        "💥Damage",
+        "💣Bomb",
+        "🧱Wall"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Beam",
+        "1x1"
+      ],
+      "pros": "+ Great DMG + Awesome DMG if you hit both the beam and bomb",
+      "cons": "- It’s a beam - Can be tricky to deal full DMG with the wall/bomb.",
+      "preview_filename": "FogoGeloGelo.gif",
+      "legacy_damage_per_hit": 210.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "fire",
+        "ice",
+        "energy"
+      ],
+      "combination": "🔥 ❄️ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "F",
+      "description": "Summons an elemental to shoot a continuous laser beam in front of you",
+      "types": [
+        "💥Damage",
+        "🧱Wall"
+      ],
+      "categories": [
+        "Utility",
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Beam"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "FogoGeloRaio.gif",
+      "legacy_damage_per_hit": 45.0,
+      "legacy_hit_count": 7.0
+    },
+    {
+      "charges": [
+        "fire",
+        "ice",
+        "earth"
+      ],
+      "combination": "🔥 ❄️ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "B",
+      "description": "Throw 3 boulders in the direction you are facing to deal damage",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Wave"
+      ],
+      "pros": "+ Enemies can be hit by more than one boulder",
+      "cons": "- Needs proper positioning to deal DMG",
+      "preview_filename": "FogoGeloTerra.gif",
+      "legacy_damage_per_hit": 185.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "fire",
+        "energy",
+        "fire"
+      ],
+      "combination": "🔥 ⚡ 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "A",
+      "description": "Creates an orb every second, up to 10 orbs, releasing them with 2s delay to a selected target",
+      "types": [
+        "💥Damage",
+        "🌀Aura"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Strike (Single)"
+      ],
+      "pros": "+ Great Sustained DMG + Has no duration",
+      "cons": "- Can’t be stacked, only renewed",
+      "preview_filename": "FogoRaioFogo.gif",
+      "legacy_damage_per_hit": 30.0,
+      "legacy_hit_count": 10.0
+    },
+    {
+      "charges": [
+        "fire",
+        "energy",
+        "ice"
+      ],
+      "combination": "🔥 ⚡ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Creates an orb every two seconds, up to 5 orbs, releasing them all at once to a selected target when reaching the limit",
+      "types": [
+        "💥Damage",
+        "🌀Aura"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Strike (Single)"
+      ],
+      "pros": "+ Great DMG + Can be stacked",
+      "cons": "- Need to wait for the orbs to be released",
+      "preview_filename": "FogoRaioGelo.gif",
+      "legacy_damage_per_hit": 55.0,
+      "legacy_hit_count": 5.0
+    },
+    {
+      "charges": [
+        "fire",
+        "energy",
+        "energy"
+      ],
+      "combination": "🔥 ⚡ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "B",
+      "description": "Creates an orb every 3 seconds, up to 2 orbs, releases after 3 seconds bouncing to up to 3 targets",
+      "types": [
+        "💥Damage",
+        "🌀Aura"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Strike (Single)",
+        "Bounce"
+      ],
+      "pros": "+ Can be stacked + Good damage per orb",
+      "cons": "- Only 2 orbs per cast",
+      "preview_filename": "FogoRaioRaio.gif",
+      "legacy_damage_per_hit": 104.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "fire",
+        "energy",
+        "earth"
+      ],
+      "combination": "🔥 ⚡ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "A",
+      "description": "Creates an orb that orbits around the caster for 10 seconds, then releasing dealing AoE damage",
+      "types": [
+        "💥Damage",
+        "🌀Aura"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Strike (Single)",
+        "3x3"
+      ],
+      "pros": "+ Good DMG + Good AoE + Can create combos",
+      "cons": "- Orbs expire after while",
+      "preview_filename": "FogoRaioGelo.gif",
+      "legacy_damage_per_hit": 202.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "fire",
+        "earth",
+        "fire"
+      ],
+      "combination": "🔥 🌿 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "A",
+      "description": "Creates a trap under the caster that explodes after 5 seconds or when the enemy steps on it",
+      "types": [
+        "💥Damage",
+        "💣Bomb",
+        "⚙️Trap"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "3x3",
+        "Self"
+      ],
+      "pros": "+ Great DMG + Great Area",
+      "cons": "",
+      "preview_filename": "FogoTerraFogo.gif",
+      "legacy_damage_per_hit": 261.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "fire",
+        "earth",
+        "ice"
+      ],
+      "combination": "🔥 🌿 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "C",
+      "description": "Creates a trap that freezes the enemy that steps on it",
+      "types": [
+        "⚙️Trap",
+        "🧊CC"
+      ],
+      "categories": [
+        "Utility"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "+ Reliable CC",
+      "cons": "- Doesn’t deal damage - Other spells can AoE CC and deal damage (Ex: Elemental Nova)",
+      "preview_filename": "FogoTerraGelo.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "fire",
+        "earth",
+        "energy"
+      ],
+      "combination": "🔥 🌿 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "B",
+      "description": "Creates a trap that deals the damage to a single target and if the target dies, the trap is not destroyed",
+      "types": [
+        "💥Damage",
+        "⚙️Trap"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "+ Great DMG + Can create a loop if you kill the target",
+      "cons": "",
+      "preview_filename": "FogoTerraRaio.gif",
+      "legacy_damage_per_hit": 330.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "fire",
+        "earth",
+        "earth"
+      ],
+      "combination": "🔥 🌿 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "A",
+      "description": "Creates a bubble that heals the player who step on it",
+      "types": [
+        "💚Healing",
+        "⚙️Trap"
+      ],
+      "categories": [
+        "Support"
+      ],
+      "area_of_effect": [
+        "Strike (Single)"
+      ],
+      "pros": "+ Heals a huge amount of health",
+      "cons": "- After placed, need to wait for 1 second to be consumed",
+      "preview_filename": "FogoTerraTerra.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "ice",
+        "fire",
+        "fire"
+      ],
+      "combination": "❄️ 🔥 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "C",
+      "description": "Shoots three projectiles to a random positions around the target dealing 3x3 area damage",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Random",
+        "3x3"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "GeloFogoFogo.gif",
+      "legacy_damage_per_hit": 60.0,
+      "legacy_hit_count": 3.0
+    },
+    {
+      "charges": [
+        "ice",
+        "fire",
+        "ice"
+      ],
+      "combination": "❄️ 🔥 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Summons waves of freezing vines from you to attack around you",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "GFB"
+      ],
+      "pros": "+ Good DMG + Good AoE",
+      "cons": "- Enemies can dodge by  walking through (pretty hard)",
+      "preview_filename": "GeloFogoGelo.gif",
+      "legacy_damage_per_hit": 77.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "ice",
+        "fire",
+        "energy"
+      ],
+      "combination": "❄️ 🔥 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "A",
+      "description": "Shoots up to eight projectiles in straight lines (diagonals too) dealing damage to the first enemy on its path giving barrier.",
+      "types": [
+        "💥Damage",
+        "🛡️Barrier"
+      ],
+      "categories": [
+        "AoE",
+        "Support"
+      ],
+      "area_of_effect": [
+        "X-Shaped"
+      ],
+      "pros": "+ Great DMG + Good Barrier Refill",
+      "cons": "- Can only hit one enemy per direction",
+      "preview_filename": "GeloFogoRaio.gif",
+      "legacy_damage_per_hit": 253.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "ice",
+        "fire",
+        "earth"
+      ],
+      "combination": "❄️ 🔥 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "A",
+      "description": "Shoots a projectile to a selected destination dealing small damage to all enemies with a chance of immobilizing them",
+      "types": [
+        "💥Damage",
+        "🧊CC"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "Strike (Single)",
+        "GFB"
+      ],
+      "pros": "+ CC Target on multiple foes",
+      "cons": "- Low DMG",
+      "preview_filename": "GeloFogoTerra.gif",
+      "legacy_damage_per_hit": 80.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "ice",
+        "ice",
+        "fire"
+      ],
+      "combination": "❄️ ❄️ 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "S",
+      "description": "Shoots a projectile that bounces up to five times (can hit multiply times the same target) giving barrier each time it bounces",
+      "types": [
+        "💥Damage",
+        "🛡️Barrier"
+      ],
+      "categories": [
+        "Single Target",
+        "Support"
+      ],
+      "area_of_effect": [
+        "Bounce"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "GeloGeloFogo.gif",
+      "legacy_damage_per_hit": 100.0,
+      "legacy_hit_count": 5.0
+    },
+    {
+      "charges": [
+        "ice",
+        "ice",
+        "ice"
+      ],
+      "combination": "❄️ ❄️ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Casts a blizzard around you dealing damage for couple of seconds in a large area",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Rain",
+        "UE",
+        "Random"
+      ],
+      "pros": "+ Good DMG + Good AoE + Can hit more than once",
+      "cons": "- Can miss ",
+      "preview_filename": "GeloGeloGelo.gif",
+      "legacy_damage_per_hit": 111.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "ice",
+        "ice",
+        "energy"
+      ],
+      "combination": "❄️ ❄️ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "D",
+      "description": "Shoots three projectiles bouncing between enemies (dealing damage) and allies (giving higher crit chance and movement speed)",
+      "types": [
+        "💥Damage",
+        "🧩Buff"
+      ],
+      "categories": [
+        "Support",
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Bounce"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "GeloGeloRaio.gif",
+      "legacy_damage_per_hit": 107.0,
+      "legacy_hit_count": 4.0
+    },
+    {
+      "charges": [
+        "ice",
+        "ice",
+        "earth"
+      ],
+      "combination": "❄️ ❄️ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "C",
+      "description": "Creates an impassable and indestructible wall in front of you that slows down all enemies every two seconds with small chance to immobilize them",
+      "types": [
+        "🧱Wall",
+        "🧊CC"
+      ],
+      "categories": [
+        "Utility"
+      ],
+      "area_of_effect": [],
+      "pros": "+ Useful to kite enemies around the wall",
+      "cons": "- Gets outclassed by Barricade - Doesn’t deal DMG",
+      "preview_filename": "GeloGeloTerra.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "ice",
+        "energy",
+        "fire"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "ice",
+        "energy",
+        "ice"
+      ],
+      "combination": "❄️ ⚡ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "B",
+      "description": "Creates four impassable and indestructible icicles alternately in front of you that push back and freeze enemies, exploding after 4 seconds dealing damage in a large area",
+      "types": [
+        "💥Damage",
+        "💣Bomb",
+        "🧱Wall",
+        "🧊CC"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "Wave"
+      ],
+      "pros": "+ Great DMG per pillar + Good CC (pull + freeze) + Average AoE per pillar",
+      "cons": "- Need to wait to deal DMG - CC part of the spell is kinda hard to hit",
+      "preview_filename": "GeloRaioGelo.gif",
+      "legacy_damage_per_hit": 66.0,
+      "legacy_hit_count": 4.0
+    },
+    {
+      "charges": [
+        "ice",
+        "energy",
+        "energy"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "ice",
+        "energy",
+        "earth"
+      ],
+      "combination": "❄️ ⚡ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "C",
+      "description": "Creates spheres in a cone in front of you that explode after a short delay. The further the explosions, the bigger damage and delay",
+      "types": [
+        "💥Damage",
+        "💣Bomb"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Wave"
+      ],
+      "pros": "+ Good DMG + Good AOE",
+      "cons": "- Need to wait to actually deal dmg",
+      "preview_filename": "GeloRaioTerra.gif",
+      "legacy_damage_per_hit": 112.0,
+      "legacy_hit_count": 5.0
+    },
+    {
+      "charges": [
+        "ice",
+        "earth",
+        "fire"
+      ],
+      "combination": "❄️ 🌿 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "C",
+      "description": "You explode dealing damage to all enemies within range with a small delay",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "3x3"
+      ],
+      "pros": "+ Good DMG",
+      "cons": "- Small AoE- Gets outclassed by others fire combinations.",
+      "preview_filename": "GeloTerraFogo.gif",
+      "legacy_damage_per_hit": 184.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "ice",
+        "earth",
+        "ice"
+      ],
+      "combination": "❄️ 🌿 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Starts to rain ice from your position expading up to 4SQM.",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "GFB"
+      ],
+      "pros": "+ Great DMG + Good AoE",
+      "cons": "- Enemies can dodge when coming towards you",
+      "preview_filename": "GeloTerraGelo.gif",
+      "legacy_damage_per_hit": 170.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "ice",
+        "earth",
+        "energy"
+      ],
+      "combination": "❄️ 🌿 ⚡",
+      "documented": true,
+      "element": "⚡❄️ 🌿🔥 (Multi-Elemental)",
+      "rating": "S",
+      "description": "Launches a beam uniting the power of the four elements.",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Beam"
+      ],
+      "pros": "+ Awesome DMG + Multi-elemental",
+      "cons": "",
+      "preview_filename": "GeloTerraRaio.gif",
+      "legacy_damage_per_hit": 141.0,
+      "legacy_hit_count": 4.0
+    },
+    {
+      "charges": [
+        "ice",
+        "earth",
+        "earth"
+      ],
+      "combination": "❄️ 🌿 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "B",
+      "description": "Detonate the DoTs from the selected target",
+      "types": [
+        "💥Damage",
+        "🩸DoT"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Strike (Single)"
+      ],
+      "pros": "+ Can finish other players/enviroments DoTs",
+      "cons": "- Single Target",
+      "preview_filename": "GeloTerraTerra.gif",
+      "legacy_damage_per_hit": 9.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "energy",
+        "fire",
+        "fire"
+      ],
+      "combination": "⚡ 🔥 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "A",
+      "description": "Constantly attacks selected enemy with fire arrows.",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "Single Target"
+      ],
+      "area_of_effect": [
+        "Strike (Single)"
+      ],
+      "pros": "+Great Sustained DMG",
+      "cons": "- Outclassed by fire orb combination ",
+      "preview_filename": "RaioFogoFogo.gif",
+      "legacy_damage_per_hit": 37.0,
+      "legacy_hit_count": 8.0
+    },
+    {
+      "charges": [
+        "energy",
+        "fire",
+        "ice"
+      ],
+      "combination": "⚡ 🔥 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Cross-Shaped Ice Spikes",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Cross-Shaped"
+      ],
+      "pros": "+ Good DMG + Good AoE",
+      "cons": "- It’s cross shaped",
+      "preview_filename": "RaioFogoGelo.gif",
+      "legacy_damage_per_hit": 181.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "energy",
+        "fire",
+        "energy"
+      ],
+      "combination": "⚡ 🔥 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "A",
+      "description": "Summons electric vines to attack two times in an x formation.",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "X-Shaped"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "RaioFogoRaio.gif",
+      "legacy_damage_per_hit": 160.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "energy",
+        "fire",
+        "earth"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "ice",
+        "fire"
+      ],
+      "combination": "⚡ ❄️ 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "B",
+      "description": "Creates orbs in all four directions that move in a straight line and return to you dealing damage to all enemies on its path",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Cross-Shaped"
+      ],
+      "pros": "+ Good DMG",
+      "cons": "- Bad AoE - Enemies can dodge",
+      "preview_filename": "RaioGeloFogo.gif",
+      "legacy_damage_per_hit": 88.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "ice",
+        "ice"
+      ],
+      "combination": "⚡ ❄️ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Creates a shockwave dealing damage to all surrounding enemies pulling them back",
+      "types": [
+        "💥Damage",
+        "🧊CC"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "UE"
+      ],
+      "pros": "+ Good DMG + Good AoE",
+      "cons": "- Pull CC is kinda useless",
+      "preview_filename": "RaioGeloGelo.gif",
+      "legacy_damage_per_hit": 144.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "ice",
+        "energy"
+      ],
+      "combination": "⚡ ❄️ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "B",
+      "description": "Creates a slowly expanding wave around you slowing down all enemies and dealing some damage",
+      "types": [
+        "💥Damage",
+        "🧊CC"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "UE"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "RaioGeloRaio.gif",
+      "legacy_damage_per_hit": 139.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "ice",
+        "earth"
+      ],
+      "combination": "⚡ ❄️ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "B",
+      "description": "Shoots projectiles to random enemies that bounce up to three times applying DoTs.",
+      "types": [
+        "💥Damage",
+        "🩸DoT"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Bounce",
+        "Strike (Single)"
+      ],
+      "pros": "+ Moderate DMG ",
+      "cons": "- Max 4 monsters hit",
+      "preview_filename": "RaioGeloTerra.gif",
+      "legacy_damage_per_hit": 68.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "energy",
+        "fire"
+      ],
+      "combination": "⚡ ⚡ 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "C",
+      "description": "Shoots a projectile to the selected destination exploding and releasing up to three fireballs that move in random directions",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Random",
+        "Walking"
+      ],
+      "pros": "",
+      "cons": "- Need to be used in a closed space to achieve full potential",
+      "preview_filename": "RaioRaioFogo.gif",
+      "legacy_damage_per_hit": 23.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "energy",
+        "ice"
+      ],
+      "combination": "⚡ ⚡ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Cross-shaped ice rain",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Cross-Shaped"
+      ],
+      "pros": "+ Great DMG + Can hit more than once if ",
+      "cons": "- Enemies can dodge by walking in the right time",
+      "preview_filename": "RaioRaioGelo.gif",
+      "legacy_damage_per_hit": 158.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "energy",
+        "energy"
+      ],
+      "combination": "⚡ ⚡ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "A",
+      "description": "Thunderstorms that randomly strike around you",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Rain"
+      ],
+      "pros": "+ Great DMG + Can cover a great area",
+      "cons": "- RNG reliant to hit the enemies",
+      "preview_filename": "RaioRaioRaio.gif",
+      "legacy_damage_per_hit": 105.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "energy",
+        "earth"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "earth",
+        "fire"
+      ],
+      "combination": "⚡ 🌿 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "C",
+      "description": "Creates four glyphs around you that explode after five seconds dealing damage",
+      "types": [
+        "💥Damage",
+        "💣Bomb"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "GFB"
+      ],
+      "pros": "+ Good AoE + Great DMG if you hit more than one glyph",
+      "cons": "- Needs to be used in closed spaces to be effective",
+      "preview_filename": "RaioTerraFogo.gif",
+      "legacy_damage_per_hit": 146.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "earth",
+        "ice"
+      ],
+      "combination": "⚡ 🌿 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Attacks the target in front of you with ice strikes.",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Strike (Single)",
+        "3x3"
+      ],
+      "pros": "+ Great DMG + Reliable AoE around the main target",
+      "cons": "- Can miss if the enemy runs very fast ",
+      "preview_filename": "RaioTerraGelo.gif",
+      "legacy_damage_per_hit": 75.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "energy",
+        "earth",
+        "energy"
+      ],
+      "combination": "⚡ 🌿 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "D",
+      "description": "Creates three explosions around you with a small delay that paralyze all enemies within range and shoot up to six projectiles to enemies that are not within range",
+      "types": [
+        "💥Damage",
+        "🧊CC"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "Random"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "RaioTerraRaio.gif",
+      "legacy_damage_per_hit": 75.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "energy",
+        "earth",
+        "earth"
+      ],
+      "combination": "⚡ 🌿 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "S",
+      "description": "Summons rocks from the ground to attack enemies around you.",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "UE"
+      ],
+      "pros": "+ Great Damage + Good AoE",
+      "cons": "",
+      "preview_filename": "RaioTerraTerra.gif",
+      "legacy_damage_per_hit": 94.0,
+      "legacy_hit_count": 2.0
+    },
+    {
+      "charges": [
+        "earth",
+        "fire",
+        "fire"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "earth",
+        "fire",
+        "ice"
+      ],
+      "combination": "🌿 🔥 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "B",
+      "description": "Creates a walking ice disk in front of you that deals damage to everything it touches",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Beam",
+        "Walking"
+      ],
+      "pros": "+ Good DMG + Okay Hitbox for a beam",
+      "cons": "- Enemies need to run for the spell to be effective",
+      "preview_filename": "TerraFogoGelo.gif",
+      "legacy_damage_per_hit": 110.0,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "earth",
+        "fire",
+        "energy"
+      ],
+      "combination": "🌿 🔥 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "C",
+      "description": "Summons an electrical sphere at your location that attacks nearby enemies and has a chance to stun them.",
+      "types": [
+        "💥Damage",
+        "🧊CC"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "Cross-Shaped"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "TerraFogoRaio.gif",
+      "legacy_damage_per_hit": 75.0,
+      "legacy_hit_count": 3.0
+    },
+    {
+      "charges": [
+        "earth",
+        "fire",
+        "earth"
+      ],
+      "combination": "🌿 🔥 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "B",
+      "description": "Shoots a plant that follow the enemy dealing damage to all enemies on its path. When it reaches the enemy, explodes dealing damage to all enemies around (3x3)",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Strike (Single)",
+        "3x3"
+      ],
+      "pros": "+ Good DMG + Can hit multiple monsters on the path",
+      "cons": "",
+      "preview_filename": "TerraFogoTerra.gif",
+      "legacy_damage_per_hit": 198.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "earth",
+        "ice",
+        "fire"
+      ],
+      "documented": false,
+      "element": null,
+      "rating": null,
+      "description": null,
+      "types": [],
+      "categories": [],
+      "area_of_effect": [],
+      "pros": "",
+      "cons": "",
+      "legacy_damage_per_hit": null,
+      "legacy_hit_count": null
+    },
+    {
+      "charges": [
+        "earth",
+        "ice",
+        "ice"
+      ],
+      "combination": "🌿 ❄️ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "A",
+      "description": "Creates an icy explosion around the caster and then gives an aura that constantly deals damage to enemies next to you",
+      "types": [
+        "🌀Aura",
+        "💥Damage",
+        "🧩Buff"
+      ],
+      "categories": [
+        "AoE",
+        "Support"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "+ Good DMG + Buff phys resistance",
+      "cons": "- Removes other buffs (and even light spell effect)",
+      "preview_filename": "TerraGeloGelo.gif",
+      "legacy_damage_per_hit": 45.0,
+      "legacy_hit_count": 11.0
+    },
+    {
+      "charges": [
+        "earth",
+        "ice",
+        "energy"
+      ],
+      "combination": "🌿 ❄️ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "F",
+      "description": "Gives an aura that increases the movement speed, decreases the cooldown of all spells and 25% of maximum barrier",
+      "types": [
+        "🧩Buff",
+        "🛡️Barrier"
+      ],
+      "categories": [
+        "Support"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "",
+      "cons": "- Low values and duration",
+      "preview_filename": "TerraGeloRaio.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "earth",
+        "ice",
+        "earth"
+      ],
+      "combination": "🌿 ❄️ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "C",
+      "description": "Gives 50% of your barrier and increases the barrier regeneration by 4% for 30 seconds.",
+      "types": [
+        "🧩Buff",
+        "🛡️Barrier"
+      ],
+      "categories": [
+        "Support"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "+ Recovers a good amount of barrier",
+      "cons": "- Buff has low duration - There are other much better ways to recover the barrier",
+      "preview_filename": "TerraGeloTerra.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "earth",
+        "energy",
+        "fire"
+      ],
+      "combination": "🌿 ⚡ 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "F",
+      "description": "Creates impassable and indestructible walls around you that disappear after six seconds. It also gives you 35% of your barrier",
+      "types": [
+        "🧱Wall",
+        "🛡️Barrier"
+      ],
+      "categories": [
+        "Utility",
+        "Support"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "-",
+      "cons": "- Just use Barricade instead for walls and any other spell for barrier.",
+      "preview_filename": "TerraRaioFogo.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "earth",
+        "energy",
+        "ice"
+      ],
+      "combination": "🌿 ⚡ ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "S",
+      "description": "Increase your element resistances and damage dealt for 10 minutes",
+      "types": [
+        "🧩Buff"
+      ],
+      "categories": [
+        "Support"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "+ Buff useful stats + Value scales with points spent on Runic Invocation",
+      "cons": "",
+      "preview_filename": "TerraRaioGelo.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "earth",
+        "energy",
+        "energy"
+      ],
+      "combination": "🌿 ⚡ ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "D",
+      "description": "Creates a quickly spreading wave increasing movement speed of you and your allies. Explodes when finish spreading",
+      "types": [
+        "💥Damage",
+        "🧩Buff"
+      ],
+      "categories": [
+        "AoE",
+        "Support"
+      ],
+      "area_of_effect": [
+        "GFB"
+      ],
+      "pros": "",
+      "cons": "",
+      "preview_filename": "TerraRaioRaio.gif",
+      "legacy_damage_per_hit": 157.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "earth",
+        "energy",
+        "earth"
+      ],
+      "combination": "🌿 ⚡ 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "C",
+      "description": "Cleanse all damage over time effects and gives 50% of your barrier",
+      "types": [
+        "✨Cleanse",
+        "🛡️Barrier"
+      ],
+      "categories": [
+        "Support"
+      ],
+      "area_of_effect": [
+        "Self"
+      ],
+      "pros": "+ Recovers a good amount of barrier",
+      "cons": "- There are other, much better ways to recover the barrier",
+      "preview_filename": "TerraRaioTerra.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "earth",
+        "earth",
+        "fire"
+      ],
+      "combination": "🌿 🌿 🔥",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "rating": "D",
+      "description": "Marks all enemies within range, all your damage is increased to enemies with the mark",
+      "types": [
+        "💀Debuff"
+      ],
+      "categories": [
+        "Utility"
+      ],
+      "area_of_effect": [
+        "GFB"
+      ],
+      "pros": "+ Can be useful with a party",
+      "cons": "- Lasts 10 seconds - Doesn’t deal damage",
+      "preview_filename": "TerraTerraFogo.gif",
+      "legacy_damage_per_hit": 0.0,
+      "legacy_hit_count": 0.0
+    },
+    {
+      "charges": [
+        "earth",
+        "earth",
+        "ice"
+      ],
+      "combination": "🌿 🌿 ❄️",
+      "documented": true,
+      "element": "❄️ (Ice)",
+      "rating": "B",
+      "description": "Summons a wave of long-range frozen vines to attack in front of you",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Wave"
+      ],
+      "pros": "+ Good DMG (but not high for a wave spell)",
+      "cons": "- Needs proper positioning to hit",
+      "preview_filename": "TerraTerraGelo.gif",
+      "legacy_damage_per_hit": 193.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "earth",
+        "earth",
+        "energy"
+      ],
+      "combination": "🌿 🌿 ⚡",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "rating": "A",
+      "description": "Find all enemies within range and immobilize them for 2 seconds",
+      "types": [
+        "🧊CC",
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE",
+        "Utility"
+      ],
+      "area_of_effect": [
+        "GFB"
+      ],
+      "pros": "+ Good AoE CC + Good DMG for a CC spell",
+      "cons": "",
+      "preview_filename": "TerraTerraRaio.gif",
+      "legacy_damage_per_hit": 186.0,
+      "legacy_hit_count": 1.0
+    },
+    {
+      "charges": [
+        "earth",
+        "earth",
+        "earth"
+      ],
+      "combination": "🌿 🌿 🌿",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "rating": "B",
+      "description": "Deals damage in a donut shape",
+      "types": [
+        "💥Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Donut ;-;",
+        "Donut"
+      ],
+      "pros": "+ Moderate DMG + Good against ranged monsters",
+      "cons": "- Hard to Hit - Power Creeped by other spells",
+      "preview_filename": "TerraTerraTerra.gif",
+      "legacy_damage_per_hit": 179.0,
+      "legacy_hit_count": 1.0
+    }
+  ]
+}

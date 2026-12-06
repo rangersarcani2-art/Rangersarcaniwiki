@@ -23,7 +23,7 @@
   var RUNE_SLOTS = 10;     // two rune words of five runes; slot N opens at level 5 x N (Player::canRuneUse)
   var GRID = [["neck", "head", null], ["lhand", "armor", "rhand"], ["ring1", "legs", "ring2"], ["ammo", "feet", null]];
   var SLOT_LABEL = { neck: "Amulet", head: "Helmet", lhand: "Weapon", armor: "Armor", rhand: "Off-hand", ring1: "Ring", legs: "Legs", ring2: "Ring", feet: "Boots", ammo: "Ammunition" };
-  var TABS = [["advisor", "✦ Build Advisor"], ["gear", "Equipment"], ["development", "✦ Skill & Passive Lab"], ["spells", "Spells"], ["tree", "Keystones"], ["runes", "Runes"], ["stats", "All stats"]];
+  var TABS = [["advisor", "✦ Build Advisor"], ["gear", "Equipment"], ["development", "✦ Skill & Passive Lab"], ["rotation", "✦ Rotation Studio"], ["spells", "Spells"], ["tree", "Keystones"], ["runes", "Runes"], ["stats", "All stats"]];
   var ELEMENT_COLORS = { physical: "#c9c2b2", fire: "#ff8c2a", ice: "#88b0ef", energy: "#c06ae0", earth: "#7fbf3f", holy: "#f2d36b", death: "#9c86c9", bleed: "#d9534f", toxic: "#a6d13a", lifedrain: "#e0607e", manadrain: "#5f8fe0" };
 
   var D = null, KS = null, S = null, byId = null, known = null, runeById = null, jewelById = null, wordByName = null, setByItem = null;
@@ -432,7 +432,7 @@
 
   function renderBody() {
     if (ui.tab !== "tree" && ui.tab !== "development") { tree = null; skillHost=null; }
-    var fn = { advisor: renderAdvisor, gear: renderGear, development: renderDevelopment, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab];
+    var fn = { advisor: renderAdvisor, gear: renderGear, development: renderDevelopment, rotation: function(target){if(window.RARotationStudio)window.RARotationStudio.render(target,B,R.ctx,D);else target.appendChild(el("p","fx-small","Rotation Studio script missing."));}, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab];
     if ((ui.tab === "tree" || ui.tab === "development") && tree && body.contains(treeSide)) { tree.update(); renderTreeSide(); if(ui.tab==="development") renderLabSkills(); return; }
     body.replaceChildren();
     fn(body);
