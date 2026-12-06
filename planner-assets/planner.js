@@ -347,6 +347,7 @@
       }
       page();
       if (guideNotice) { setNotice(guideNotice); }
+      openCodexPreview();
     }).catch(function (error) {
       root.replaceChildren(h("p", { class: "empty-message", text: "The build planner could not be loaded. Refresh the page to try again." }));
       if (window.console) { console.error(error); }
@@ -711,13 +712,27 @@
     if(k==='ammo'&&!E.ammoNeed(sim,byId))warnings.push("No equipped weapon uses ammunition; this item will not contribute to damage.");
     return {draft:draft,actual:actual,note:warnings.join(" ")};
   }
-  function openPicker(k) {
+  // Optional deep link from Item Codex. Preview only; apply remains the normal picker action.
+  function openCodexPreview(){
+    var params=new URLSearchParams(location.search);if(!params.has('previewItem'))return;
+    var id=Number(params.get('previewItem')),it=byId.get(id),slot=params.get('slot'),q=QUALITY.indexOf(params.get('quality'));
+    try{var url=new URL(location.href);['previewItem','slot','quality'].forEach(k=>url.searchParams.delete(k));history.replaceState(null,'',url);}catch(e){}
+    navigate('gear',false);
+    if(!Number.isSafeInteger(id)||!it){setNotice('Item is not available in this planner dataset.',true);return;}
+    var slots=Object.keys(SLOT_LABEL).filter(k=>E.candidates(S,byId,k).some(x=>x.id===id));
+    if(it.slot==='two')slots=slots.filter(k=>k==='lhand');
+    if(!slots.length){setNotice('This item has no compatible equipment slot in your current build. Check ammunition and weapon type.',true);return;}
+    if(!slots.includes(slot))slot=slots[0];inventorySlot=slot;renderBody();
+    setNotice('Previewing '+it.name+' from Item Codex. Your equipment has not changed.');
+    openPicker(slot,{id:id,q:q>=0?q:0});
+  }
+  function openPicker(k,initial) {
     var oldDialog=document.getElementById("inv-picker");if(oldDialog)oldDialog.remove();
     var before=B.equip[k], current=before&&byId.get(before.id), base=advMetrics(R);
-    var st={query:"",own:true,level:true,tier:"",sort:"tier",q:before?before.q:4,id:current?current.id:null};
+    var st={query:initial?norm(byId.get(initial.id).name):"",own:!initial,level:!initial,tier:"",sort:"tier",q:initial?initial.q:before?before.q:4,id:initial?initial.id:current?current.id:null};
     var available=E.candidates(S,byId,k), dialog=h("dialog",{id:"inv-picker",class:"inv-dialog","aria-labelledby":"inv-picker-title"});
     var list=h("div",{class:"inv-list","aria-label":"Available items"}),preview=h("div",{class:"inv-preview","aria-live":"polite"}),num=el("span","fx-small",""),applyBtn=h("button",{type:"button",class:"fx-chip inv-equip",disabled:true},"Equip selected item");
-    var search=U.search("inv-search","Search "+SLOT_LABEL[k].toLowerCase()+"…","",function(v){st.query=norm(v.trim());fill();});
+    var search=U.search("inv-search","Search "+SLOT_LABEL[k].toLowerCase()+"…",st.query,function(v){st.query=norm(v.trim());fill();});
     function select(label,values,val,cb){return h("label",{class:"fx-field"},el("span","fx-field-label",label),h("select",{class:"fx-select",onchange:function(e){cb(e.target.value);}},values.map(function(v){return h("option",{value:String(v[0]),text:v[1],selected:String(v[0])===String(val)});})));}
     function check(label,key){return h("label",{class:"bp-check"},h("input",{type:"checkbox",checked:st[key],onchange:function(e){st[key]=e.target.checked;fill();}}),label);}
     function fill(){
@@ -737,6 +752,7 @@
       var ok=E.fitsVoc(it,B.cls)&&(+it.level||0)<=B.level;
       preview.appendChild(h("div",{class:"inv-preview-head",style:"--rarity:"+QCOL[st.q]},icon(it.id,64),h("div",null,el("span","inv-kicker",QUALITY[st.q]),el("h3",null,it.name),el("span","fx-small","Tier "+(it.tier||0)+" · Level "+(it.level||0)))));
       preview.appendChild(el("div","fx-small",it.voc&&it.voc.length?it.voc.map(className).join(", "):"All classes"));
+      preview.appendChild(h("a",{class:"fx-chip",href:"items.html?id="+encodeURIComponent(it.id)+"&quality="+encodeURIComponent(QUALITY[st.q])+"&view=sources",target:"_blank",rel:"noopener"},"Find item sources ↗"));
       preview.appendChild(h("ul",{class:"fx-list inv-preview-attrs"},itemLines(it,st.q).map(function(t){return el("li",null,t);}))); 
       if(!ok){preview.appendChild(el("p","inv-warning","Your class or level does not meet the requirements. Preview only."));return;}
       try{var trial=inventoryTrial(k,it.id,st.q), result=advEvaluate(trial.draft).m;
