@@ -1,6 +1,7 @@
+import {mountAcquisition} from './acquisition.js?v=1.0';
 import {sprite} from './planner-assets/wiki-item-sprite.js';
 import {$,el,link,all,getItem,stat,pretty,rarities,colors} from './item-common.js';
-let items=[],variants=[],page=0,chests=null,request=0;const limit=24;
+let items=[],variants=[],page=0,request=0;const limit=24;
 const color=r=>colors[rarities.indexOf(r)]||'#b6e5ff';
 function artwork(item,quality,large=false){
  const frame=el('div',null,'item-artwork'+(large?' detail-artwork':''));
@@ -21,15 +22,22 @@ const present=(...vals)=>vals.find(known);
 function codexSection(title){const s=el('section',null,'codex-section');s.append(el('h2',title,'codex-section-title'));return s;}
 function codexRow(parent,label,val,icon='◇',cls=''){if(!known(val))return;const row=el('div',null,'codex-stat '+cls),symbol=el('span',icon,'codex-symbol');symbol.setAttribute('aria-hidden','true');row.append(symbol,el('span',label,'codex-label'),el('strong',fmt(val),'codex-value'));parent.append(row);}
 const unit=(v,s)=>known(v)?`${v}${s}`:null;
-function codexCard(x,selected){
+function codexCard(x,selected,initialView){
  const panel=el('article',null,'item-codex'),head=el('div',null,'codex-header'),art=artwork(x,null,true),n=el('div',null,'codex-name');
  const id=el('small',`ITEM #${x.item_id}`,'codex-id'),title=el('h1',x.name),category=el('p',x.category||'','codex-category'),level=el('p',null,'codex-level'),rarityLabel=el('p',null,'rarity-label');
  n.append(id,title,category,level,rarityLabel);head.append(art,n);panel.append(head);
  const tabs=el('div',null,'codex-tabs qualities');tabs.setAttribute('aria-label','Item quality');panel.append(tabs);
- const content=el('div',null,'codex-content');panel.append(content);
+ const content=el('div',null,'codex-content');
+ const acquisition=el('section');acquisition.hidden=true;let currentQuality=null;
+ const sourceUI=mountAcquisition(acquisition,x,()=>currentQuality);
+ const switcher=el('div',null,'acq-main-tabs');switcher.setAttribute('aria-label','Item view');
+ const statsBtn=el('button','Item stats'),sourceBtn=el('button','Where to get it');
+ function switchView(showSources){panel.classList.toggle('acq-active',showSources);statsBtn.setAttribute('aria-pressed',String(!showSources));sourceBtn.setAttribute('aria-pressed',String(showSources));content.hidden=showSources;acquisition.hidden=!showSources;if(showSources)sourceUI.open();}
+ statsBtn.type=sourceBtn.type='button';statsBtn.onclick=()=>switchView(false);sourceBtn.onclick=()=>switchView(true);statsBtn.setAttribute('aria-pressed','true');sourceBtn.setAttribute('aria-pressed','false');switcher.append(statsBtn,sourceBtn);panel.append(switcher,content,acquisition);
  const fields=['damage_min','damage_max','rarity','tier','weight','required_level','vocations','category','upgrade_level','range','attack_speed_seconds','attack_speed','damage_type','sphere_regeneration_seconds','sphere_regeneration','maximum_spheres','max_spheres','double_hit_rating','double_hit_percent','physical_damage_bonus_percent','magic_damage_bonus_percent','familiar_damage_percent','socketed_jewels_efficiency_percent','crafted_by','statistics_display','stat_total_current','stat_total_max','smelting_second_material_chance_percent','smelting_first_material_displayed_amount','npc_value','source','source_time_seconds','sprite','image_data','item_id','name','status','image_url','updated_at'];
  const used=new Set(fields);
  function show(r){
+  currentQuality=r;sourceUI.qualityChanged();
   const d=x.details||{},v=x.variants.find(y=>y.rarity===r)||{},data={...d,...Object.fromEntries(Object.entries(v).filter(([,val])=>known(val)))};
   panel.style.setProperty('--codex-accent',r?color(r):'#7892a6');setArtworkQuality(art,r);rarityLabel.textContent=r||'Quality not recorded';rarityLabel.style.color=r?color(r):'#a8b8c4';
   title.textContent=x.name+(known(data.upgrade_level)&&Number(data.upgrade_level)>0&&!/\+\d+\s*$/.test(x.name)?` +${data.upgrade_level}`:'');
@@ -62,7 +70,8 @@ function codexCard(x,selected){
  }
  for(const r of rarities.filter(r=>x.variants.some(y=>y.rarity===r))){const b=el('button',r);b.type='button';b.style.color=color(r);b.onclick=()=>show(r);tabs.append(b);}tabs.hidden=!tabs.children.length;
  show(selected&&x.variants.some(v=>v.rarity===selected)?selected:tabs.firstChild?.textContent);
+ if(initialView==='sources')switchView(true);
  return panel;
 }
-async function open(id,selected){const token=++request;if(!$('detail').open)$('detail').showModal();const body=$('detailBody');body.replaceChildren(el('p','Loading…'));try{const x=await getItem(id,true);if(token!==request)return;body.replaceChildren(codexCard(x,selected));const section=el('section',null,'panel codex-sources');section.append(el('h2','Treasure sources'));body.append(section);try{if(!chests){const res=await fetch('assets/chests.json');if(!res.ok)throw Error('Unavailable');chests=await res.json();}if(token!==request)return;const matches=chests.filter(c=>c.rewards.some(r=>r.itemIds.includes(id)));if(!matches.length)section.append(el('p','No matching chest recorded.'));for(const c of matches){const row=el('div',null,'listrow');row.append(el('strong',c.title));for(const r of c.rewards.filter(r=>r.itemIds.includes(id)))row.append(el('p',`${r.amount} × ${r.name}${r.quality?' · '+r.quality:''}${r.itemIds.length>1?' · Reward pool':''}`));row.append(link('View treasure',`chests.html?id=${c.id}`));if(c.mapAvailable)row.append(link('World Map',`world-map.html?chest=${c.id}`));section.append(row);}}catch{section.append(el('p','Treasure data unavailable.'));}}catch(e){if(token===request)body.replaceChildren(el('p',e.message,'error'));}}
-$('close').onclick=()=>$('detail').close();$('detail').addEventListener('close',()=>request++);for(const id of ['search','category','vocation','quality','level'])$(id).addEventListener('input',()=>{page=0;draw()});$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};try{[items,variants]=await Promise.all([all('items','*',true),all('item_variants','item_id,rarity')]);items.sort((a,b)=>a.name.localeCompare(b.name));opts('category',[...new Set(items.map(x=>x.category).filter(Boolean))].sort());opts('vocation',[...new Set(items.flatMap(x=>x.vocations))].sort());opts('quality',rarities);draw();const id=Number(new URLSearchParams(location.search).get('id'));if(id>0)open(id);}catch(e){$('status').textContent=e.message;$('status').className='error';}
+async function open(id,selected,initialView){const token=++request;if(!$('detail').open)$('detail').showModal();const body=$('detailBody');body.replaceChildren(el('p','Loading…'));try{const x=await getItem(id,true);if(token!==request)return;body.replaceChildren(codexCard(x,selected,initialView));}catch(e){if(token===request)body.replaceChildren(el('p',e.message||'Item unavailable','error'));}}
+$('close').onclick=()=>$('detail').close();$('detail').addEventListener('close',()=>request++);for(const id of ['search','category','vocation','quality','level'])$(id).addEventListener('input',()=>{page=0;draw()});$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};try{[items,variants]=await Promise.all([all('items','*',true),all('item_variants','item_id,rarity')]);items.sort((a,b)=>a.name.localeCompare(b.name));opts('category',[...new Set(items.map(x=>x.category).filter(Boolean))].sort());opts('vocation',[...new Set(items.flatMap(x=>x.vocations))].sort());opts('quality',rarities);draw();const id=Number(new URLSearchParams(location.search).get('id'));if(id>0)open(id,new URLSearchParams(location.search).get('quality'),new URLSearchParams(location.search).get('view'));}catch(e){$('status').textContent=e.message;$('status').className='error';}
