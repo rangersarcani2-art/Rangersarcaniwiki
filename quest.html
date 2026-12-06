@@ -530,7 +530,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 <link rel="stylesheet" href="monsters.css">
 <link rel="stylesheet" href="library-links.css">
 <link rel="stylesheet" href="wiki-experience.css?v=2.0" data-ra-experience>
-<script defer src="global-search.js?v=2.1"></script>
+<script defer src="global-search.js?v=2.1-journal"></script>
 </head>
 
 <body>
@@ -648,6 +648,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 
     <script type="module">
 
+        import {journalControls} from './journal-controls.js?v=1.0';
         import {url,restoreFilters,filterBar,shareButton,toolbar,action,mapLink,guideActions,monsterQuestPanel} from './connected-wiki.js?v=1.0';
         import { supabase } from "./supabase.js";
         import {showQuestRewards,showEncounters} from "./library-links.js";
@@ -1237,6 +1238,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
                     npcSection.hidden = false;
                 }
                 renderSteps(steps);
+                $('meta').after(journalControls({kind:'quest',id:quest.id,title:quest.title},{quest:true}));
 
 
                 /* REWARDS */

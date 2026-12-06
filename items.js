@@ -1,3 +1,4 @@
+import {journalControls} from './journal-controls.js?v=1.0';
 import {url,restoreFilters,filterBar,shareButton,toolbar,action,mapLink,guideActions,monsterQuestPanel} from './connected-wiki.js?v=1.0';
 import {mountAcquisition} from './acquisition.js?v=1.0';
 import {sprite} from './planner-assets/wiki-item-sprite.js';
@@ -38,7 +39,7 @@ function codexCard(x,selected,initialView){
  const fields=['damage_min','damage_max','rarity','tier','weight','required_level','vocations','category','upgrade_level','range','attack_speed_seconds','attack_speed','damage_type','sphere_regeneration_seconds','sphere_regeneration','maximum_spheres','max_spheres','double_hit_rating','double_hit_percent','physical_damage_bonus_percent','magic_damage_bonus_percent','familiar_damage_percent','socketed_jewels_efficiency_percent','crafted_by','statistics_display','stat_total_current','stat_total_max','smelting_second_material_chance_percent','smelting_first_material_displayed_amount','npc_value','source','source_time_seconds','sprite','image_data','item_id','name','status','image_url','updated_at'];
  const used=new Set(fields);
  function show(r){
-  currentQuality=r;sourceUI.qualityChanged();
+  currentQuality=r;sourceUI.qualityChanged();panel.querySelector('.aj-controls')?.dispatchEvent(new Event('aj-refresh'));
   const d=x.details||{},v=x.variants.find(y=>y.rarity===r)||{},data={...d,...Object.fromEntries(Object.entries(v).filter(([,val])=>known(val)))};
   panel.style.setProperty('--codex-accent',r?color(r):'#7892a6');setArtworkQuality(art,r);rarityLabel.textContent=r||'Quality not recorded';rarityLabel.style.color=r?color(r):'#a8b8c4';
   title.textContent=x.name+(known(data.upgrade_level)&&Number(data.upgrade_level)>0&&!/\+\d+\s*$/.test(x.name)?` +${data.upgrade_level}`:'');
@@ -73,6 +74,7 @@ function codexCard(x,selected,initialView){
  show(selected&&x.variants.some(v=>v.rarity===selected)?selected:tabs.firstChild?.textContent);
  if(initialView==='sources')switchView(true);
  toolbar(panel,[shareButton(()=>url("items.html",{id:x.item_id,quality:currentQuality,view:acquisition.hidden?null:"sources"}),"Share item & quality")]);
+ head.after(journalControls(()=>({kind:'item',id:x.item_id,title:x.name,quality:currentQuality})));
  return panel;
 }
 async function open(id,selected,initialView){const token=++request;if(!$('detail').open)$('detail').showModal();const body=$('detailBody');body.replaceChildren(el('p','Loading…'));try{const x=await getItem(id,true);if(token!==request)return;body.replaceChildren(codexCard(x,selected,initialView));}catch(e){if(token===request)body.replaceChildren(el('p',e.message||'Item unavailable','error'));}}
