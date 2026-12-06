@@ -534,16 +534,24 @@
   }
 
   /* ---------- equipment ---------- */
+  var inventorySlot = "armor";
+  var inventorySymbols = {neck:"◇",head:"♜",lhand:"⚔",armor:"▣",rhand:"⛨",ring1:"○",ring2:"○",legs:"▥",feet:"⌑",ammo:"➶"};
   function renderGear(target) {
-    var grid = h("div", { class: "bp-doll" });
-    var placed = false;
-    // the item list or jewel editor opens under the row of the slot it is for
-    GRID.forEach(function (row) {
-      row.forEach(function (k) { grid.appendChild(k ? slotCard(k) : h("div", { class: "bp-slot is-blank", "aria-hidden": "true" })); });
-      if (ui.panel && !placed && row.indexOf(ui.panelAt) >= 0) { grid.appendChild(ui.panel()); placed = true; }
+    var count = Object.keys(SLOT_LABEL).filter(function(k){return B.equip[k] && byId.has(B.equip[k].id);}).length;
+    var board = h("div", {class:"inv-board"});
+    var portrait = PORTRAITS[START_OF[B.cls]];
+    board.appendChild(h("div", {class:"inv-portrait"}, portrait ? h("img", {src:portrait.src,alt:"",onerror:function(e){e.target.hidden=true;}}) : null,
+      h("div", {class:"inv-character"}, el("span","inv-kicker",START_OF[B.cls]||""),el("strong",null,className(B.cls)),el("span","fx-small","Level "+B.level))));
+    Object.keys(SLOT_LABEL).forEach(function(k){
+      var e=B.equip[k], it=e&&byId.get(e.id), name=it?it.name:"Empty slot";
+      var button=h("button",{type:"button",class:"inv-slot inv-"+k+(inventorySlot===k?" is-selected":""),style:"--rarity:"+(it?QCOL[e.q]:"#486279"),title:SLOT_LABEL[k]+": "+name+" — choose item", "aria-label":"Choose "+SLOT_LABEL[k]+(k==='ring1'?' 1':k==='ring2'?' 2':'')+": "+name,onclick:function(){inventorySlot=k;renderBody();openPicker(k);}},
+        el("span","inv-slot-label",SLOT_LABEL[k]+(k==='ring1'?' I':k==='ring2'?' II':'')),h("span",{class:"inv-slot-icon"},it?icon(it.id,48):el("span","inv-empty-icon",inventorySymbols[k])),el("span","inv-slot-name",it?it.name:"+ Choose"));
+      board.appendChild(button);
     });
-    target.appendChild(grid);
-    if (ui.panel && !placed) { target.appendChild(ui.panel()); }
+    var details=h("section",{class:"inv-details"},h("div",{class:"inv-detail-top"},el("span","inv-kicker","SELECTED SLOT"),el("span","fx-small","Quality · sockets · jewels")),
+      h("div",{class:"inv-select-row"},h("label",{class:"fx-field"},el("span","fx-field-label","Inspect slot"),h("select",{class:"fx-select", "aria-label":"Inspect equipment slot",onchange:function(e){inventorySlot=e.target.value;ui.panel=null;renderBody();}},Object.keys(SLOT_LABEL).map(function(k){return h("option",{value:k,selected:k===inventorySlot,text:SLOT_LABEL[k]+(k==='ring1'?' I':k==='ring2'?' II':'')});})))),slotCard(inventorySlot));
+    target.appendChild(h("div",{class:"inv-layout"},h("section",{class:"inv-main"},h("div",{class:"inv-heading"},h("div",null,el("span","inv-kicker","CHARACTER EQUIPMENT"),el("h2",null,"Inventory")),el("span","inv-count",count+" / 10 equipped")),board,el("p","fx-small","Click a slot to browse compatible items. Inspect a slot to edit its quality and jewels.")),details));
+    if(ui.panel){target.appendChild(ui.panel());}
     var sets = activeSets();
     if (sets.length) {
       target.appendChild(h("h3", { class: "fx-h3", text: "Sets" }));
@@ -559,7 +567,7 @@
     var card = h("div", { class: "bp-slot" + (it ? "" : " is-empty") });
     card.appendChild(el("span", "fx-field-label", SLOT_LABEL[k]));
     if (k === "ammo" && !E.ammoNeed(S, byId) && !it) {
-      card.appendChild(el("p", "fx-muted fx-small", "Only for bows and crossbows."));
+      card.appendChild(el("p", "fx-muted fx-small", "Only for weapons using ammunition."));
       return card;
     }
     if (!it) {
@@ -609,66 +617,74 @@
   }
   function jewelShort(j) { var d = jewelById.get(j.id); return d ? d.name.replace(/ jewel$/i, "") + " " + roman(d.tier) : "Jewel"; }
 
-  function openPicker(k) {
-    var st = { q: "", own: true, lvl: true };
-    ui.panelAt = k;
-    ui.panel = function () {
-      var list = h("div", { class: "bp-pick-list", role: "listbox", "aria-label": "Items for " + SLOT_LABEL[k] });
-      var fill = function () {
-        sync();
-        var c = E.candidates(S, byId, k).filter(function (it) {
-          if (st.own && !E.fitsVoc(it, B.cls)) { return false; }
-          if (st.lvl && (+it.level || 0) > B.level) { return false; }
-          if (st.q && norm(it.name).indexOf(st.q) < 0) { return false; }
-          return true;
-        }).sort(function (a, c2) { return (+c2.tier || 0) - (+a.tier || 0) || (+c2.level || 0) - (+a.level || 0) || a.name.localeCompare(c2.name); });
-        list.replaceChildren();
-        if (!c.length) { list.appendChild(el("p", "fx-muted", "No item fits. Clear the search or the filters.")); }
-        c.slice(0, 150).forEach(function (it) {
-          list.appendChild(h("button", { type: "button", role: "option", class: "fx-row has-icon", onclick: function () { pick(k, it.id); } }, icon(it.id, 32),
-            h("span", { class: "fx-row-text" },
-              el("span", "fx-row-name", it.name),
-              el("span", "fx-row-meta", ["Tier " + (it.tier || 0), it.level ? "level " + it.level : null, it.voc && it.voc.length ? it.voc.map(className).join(", ") : "all classes"].filter(Boolean).join(" · ")))));
-        });
-        if (c.length > 150) { list.appendChild(el("p", "fx-muted fx-small", (c.length - 150) + " more: narrow the search.")); }
-      };
-      var q = U.search("bp-pick-q", "Search items", "", function (v) { st.q = norm(v.trim()); fill(); });
-      var own = h("input", { type: "checkbox", id: "bp-pick-own", checked: st.own });
-      own.addEventListener("change", function () { st.own = own.checked; fill(); });
-      var lv = h("input", { type: "checkbox", id: "bp-pick-lvl", checked: st.lvl });
-      lv.addEventListener("change", function () { st.lvl = lv.checked; fill(); });
-      fill();
-      setTimeout(function () { q.focus(); }, 0);
-      return h("div", { class: "fx-card bp-panel" },
-        h("button", { type: "button", class: "fx-close", "aria-label": "Close", onclick: function () { ui.panel = null; renderBody(); } }, "×"),
-        h("h3", { class: "fx-h3", text: "Choose: " + SLOT_LABEL[k] }),
-        h("div", { class: "fx-toolbar" }, q,
-          h("label", { class: "bp-check" }, own, " Usable by " + className(B.cls)),
-          h("label", { class: "bp-check" }, lv, " Up to level " + B.level)),
-        list);
-    };
-    renderBody();
-    var p = body.querySelector(".bp-panel");
-    if (p) { show(p); }
-  }
-
-  function pick(k, id) {
+  // Prepare a complete trial using the very same hand rules as the live planner.
+  function inventoryTrial(k,id,q) {
     sync();
-    var prev = B.equip[k];
-    var note = E.equipItem(S, byId, k, id);
-    // the engine applies the two-hand and quiver rules; take its slots back
-    Object.keys(SLOT_LABEL).forEach(function (s) {
-      if (!S.equip[s]) { delete B.equip[s]; return; }
-      if (s === k) {
-        var q = prev ? prev.q : 4;
-        B.equip[s] = equipEntry(s, id, q);
-      } else if (!B.equip[s] || B.equip[s].id !== S.equip[s].id) {
-        B.equip[s] = equipEntry(s, S.equip[s].id, 4);
-      }
+    var sim={equip:advCopy(S.equip)}, draft=advCopy(B), previous=B.equip[k];
+    var note=E.equipItem(sim,byId,k,id);
+    // Two-handed items selected from the off-hand are moved to the weapon slot.
+    var actual=sim.equip[k]&&sim.equip[k].id===id?k:(sim.equip.lhand&&sim.equip.lhand.id===id?"lhand":k);
+    Object.keys(SLOT_LABEL).forEach(function(slot){
+      var e=sim.equip[slot], old=draft.equip[slot];
+      if(!e){delete draft.equip[slot];return;}
+      if(slot===actual){
+        if(old&&old.id===id){old.q=q;var rg=socketRange(byId.get(id),q,slot);old.sockets=Math.max(rg[0],Math.min(rg[1],old.sockets));}
+        else draft.equip[slot]=equipEntry(slot,id,q);
+      }else if(!old||old.id!==e.id){draft.equip[slot]=equipEntry(slot,e.id,4);}
     });
-    ui.panel = null;
-    setNotice(note || null);
-    changed();
+    var warnings=[];if(note)warnings.push(note);
+    if(actual!==k)warnings.push("This item will occupy the weapon slot.");
+    Object.keys(B.equip).forEach(function(slot){var old=B.equip[slot],next=draft.equip[slot];if(old&&(old.jewels||[]).some(Boolean)&&(!next||next.id!==old.id))warnings.push(SLOT_LABEL[slot]+": old jewels will be removed.");else if(old&&next&&old.id===next.id&&(old.jewels||[]).slice(next.sockets).some(Boolean))warnings.push(SLOT_LABEL[slot]+": jewels beyond the new socket count will be inactive.");});
+    if(k==='ammo'&&!E.ammoNeed(sim,byId))warnings.push("No equipped weapon uses ammunition; this item will not contribute to damage.");
+    return {draft:draft,actual:actual,note:warnings.join(" ")};
+  }
+  function openPicker(k) {
+    var oldDialog=document.getElementById("inv-picker");if(oldDialog)oldDialog.remove();
+    var before=B.equip[k], current=before&&byId.get(before.id), base=advMetrics(R);
+    var st={query:"",own:true,level:true,tier:"",sort:"tier",q:before?before.q:4,id:current?current.id:null};
+    var available=E.candidates(S,byId,k), dialog=h("dialog",{id:"inv-picker",class:"inv-dialog","aria-labelledby":"inv-picker-title"});
+    var list=h("div",{class:"inv-list","aria-label":"Available items"}),preview=h("div",{class:"inv-preview","aria-live":"polite"}),num=el("span","fx-small",""),applyBtn=h("button",{type:"button",class:"fx-chip inv-equip",disabled:true},"Equip selected item");
+    var search=U.search("inv-search","Search "+SLOT_LABEL[k].toLowerCase()+"…","",function(v){st.query=norm(v.trim());fill();});
+    function select(label,values,val,cb){return h("label",{class:"fx-field"},el("span","fx-field-label",label),h("select",{class:"fx-select",onchange:function(e){cb(e.target.value);}},values.map(function(v){return h("option",{value:String(v[0]),text:v[1],selected:String(v[0])===String(val)});})));}
+    function check(label,key){return h("label",{class:"bp-check"},h("input",{type:"checkbox",checked:st[key],onchange:function(e){st[key]=e.target.checked;fill();}}),label);}
+    function fill(){
+      var candidates=available.filter(function(it){return (!st.own||E.fitsVoc(it,B.cls))&&(!st.level||(+it.level||0)<=B.level)&&(!st.tier||+it.tier===+st.tier)&&(!st.query||norm(it.name).includes(st.query));});
+      candidates.sort(function(a,b){return st.sort==="name"?a.name.localeCompare(b.name):st.sort==="level"?(+b.level||0)-(+a.level||0)||a.name.localeCompare(b.name):(+b.tier||0)-(+a.tier||0)||(+b.level||0)-(+a.level||0)||a.name.localeCompare(b.name);});
+      num.textContent=candidates.length+" items";
+      list.replaceChildren();if(!candidates.length)list.appendChild(el("p","fx-muted","No matching items. Change the filters."));
+      candidates.forEach(function(it){var ok=E.fitsVoc(it,B.cls)&&(+it.level||0)<=B.level;
+        list.appendChild(h("button",{type:"button",class:"inv-item"+(it.id===st.id?" is-picked":""),"aria-pressed":it.id===st.id?"true":"false",onclick:function(){st.id=it.id;Array.from(list.children).forEach(function(row){var picked=row.dataset.item===String(st.id);row.classList.toggle("is-picked",picked);row.setAttribute("aria-pressed",String(picked));});renderPreview();},"data-item":it.id},icon(it.id,36),h("span",{class:"inv-item-text"},el("strong",null,it.name),el("span","fx-small","Tier "+(it.tier||0)+" · Level "+(it.level||0)+(ok?"":" · Requirements not met"))),it.id===(before&&before.id)?el("span","inv-current","Equipped"):null));
+      });
+      if(st.id!==null&&!candidates.some(function(it){return it.id===st.id;}))st.id=null;
+      renderPreview();
+    }
+    function renderPreview(){
+      var it=st.id!==null&&byId.get(st.id);preview.replaceChildren();applyBtn.disabled=true;
+      if(!it){preview.appendChild(el("p","fx-muted","Select an item to inspect its attributes and compare the build."));return;}
+      var ok=E.fitsVoc(it,B.cls)&&(+it.level||0)<=B.level;
+      preview.appendChild(h("div",{class:"inv-preview-head",style:"--rarity:"+QCOL[st.q]},icon(it.id,64),h("div",null,el("span","inv-kicker",QUALITY[st.q]),el("h3",null,it.name),el("span","fx-small","Tier "+(it.tier||0)+" · Level "+(it.level||0)))));
+      preview.appendChild(el("div","fx-small",it.voc&&it.voc.length?it.voc.map(className).join(", "):"All classes"));
+      preview.appendChild(h("ul",{class:"fx-list inv-preview-attrs"},itemLines(it,st.q).map(function(t){return el("li",null,t);}))); 
+      if(!ok){preview.appendChild(el("p","inv-warning","Your class or level does not meet the requirements. Preview only."));return;}
+      try{var trial=inventoryTrial(k,it.id,st.q), result=advEvaluate(trial.draft).m;
+        preview.appendChild(el("h4","inv-compare-title","Build impact"));
+        preview.appendChild(el("span","fx-small",current?"Compared with "+current.name:"Compared with empty slot"));
+        var rows=[["dps","Estimated DPS"],["spell","Spell DPS"],["crit","Crit chance"],["multi","Crit multiplier"],["double","Double hit"],["pool","Health + barrier"],["armor","Armor"],["sustain","Net mana/s"]];
+        preview.appendChild(h("div",{class:"inv-compare"},rows.map(function(r){var d=result[r[0]]-base[r[0]],v=Math.abs(d)<0.00001?0:d;return h("div",{class:"inv-compare-row"},el("span",null,r[1]),el("span","inv-compare-value",advFormat(r[0],base[r[0]])+" → "+advFormat(r[0],result[r[0]])),el("strong",v>0?"adv-up":v<0?"adv-down":"fx-muted",(v>0?"+":"")+advFormat(r[0],v)));})));
+        if(trial.note)preview.appendChild(el("p","inv-warning",trial.note));
+        applyBtn.disabled=false;
+      }catch(err){preview.appendChild(el("p","inv-warning","Unable to calculate this comparison."));console.error(err);}
+    }
+    applyBtn.addEventListener("click",function(){if(applyBtn.disabled||st.id===null)return;var t=inventoryTrial(k,st.id,st.q);B=t.draft;inventorySlot=t.actual;ui.panel=null;dialog.close();setNotice(t.note||("Equipped "+byId.get(st.id).name+"."));changed();});
+    dialog.addEventListener("close",function(){dialog.remove();var btn=body.querySelector(".inv-"+inventorySlot);if(btn)btn.focus({preventScroll:true});});
+    dialog.addEventListener("click",function(e){if(e.target===dialog){var r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+    var tiers=Array.from(new Set(available.map(function(i){return +i.tier||0;}))).sort(function(a,b){return b-a;});
+    dialog.appendChild(h("div",{class:"inv-dialog-top"},h("div",null,el("span","inv-kicker","EQUIPMENT LIBRARY"),h("h2",{id:"inv-picker-title",text:"Choose "+SLOT_LABEL[k]})),h("button",{type:"button",class:"fx-chip", "aria-label":"Close item picker",onclick:function(){dialog.close();}},"×")));
+    dialog.appendChild(h("div",{class:"inv-filters"},search,select("Tier",[["","All tiers"]].concat(tiers.map(function(t){return [t,"Tier "+t];})),st.tier,function(v){st.tier=v;fill();}),select("Sort",[["tier","Highest tier"],["level","Highest level"],["name","Name A–Z"]],st.sort,function(v){st.sort=v;fill();}),select("Quality",QUALITY.map(function(q,i){return [i,q];}),st.q,function(v){st.q=+v;renderPreview();})));
+    dialog.appendChild(h("div",{class:"inv-filter-checks"},check("My class","own"),check("My level","level"),num));
+    dialog.appendChild(h("div",{class:"inv-dialog-body"},list,preview));
+    dialog.appendChild(h("div",{class:"inv-dialog-foot"},el("span","fx-small","Preview does not change your build until you equip. Estimates exclude some conditional effects."),h("button",{type:"button",class:"fx-chip",onclick:function(){dialog.close();}},"Cancel"),applyBtn));
+    document.body.appendChild(dialog);fill();dialog.showModal();search.focus();
   }
 
   /* ---------- jewel editor ---------- */
