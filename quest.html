@@ -530,7 +530,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 <link rel="stylesheet" href="monsters.css">
 <link rel="stylesheet" href="library-links.css">
 <link rel="stylesheet" href="wiki-experience.css?v=2.0" data-ra-experience>
-<script defer src="global-search.js?v=2.0"></script>
+<script defer src="global-search.js?v=2.1"></script>
 </head>
 
 <body>
@@ -648,6 +648,7 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 
     <script type="module">
 
+        import {url,restoreFilters,filterBar,shareButton,toolbar,action,mapLink,guideActions,monsterQuestPanel} from './connected-wiki.js?v=1.0';
         import { supabase } from "./supabase.js";
         import {showQuestRewards,showEncounters} from "./library-links.js";
 
@@ -1251,6 +1252,8 @@ a.chain-node:hover { border-color:#c3e8ff; background:#1b3c53; }
 
                 $("loading").hidden = true;
 
+                guideActions($('meta').parentElement,'quest',quest.id,{hasStart:!!quest.npc_route_code,hasRoute:!!$('walkthrough').querySelector('.route-card')});
+                $('meta').after($('meta').parentElement.querySelector(':scope > .ra-connect-bar'));
                 $("questPanel").hidden = false;
                 void showQuestRewards($("questItemRewards"),quest.id);
                 void showEncounters($("questEncounters"),quest.id);

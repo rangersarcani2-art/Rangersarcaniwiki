@@ -329,7 +329,7 @@
 
     </style>
     <link rel="stylesheet" href="wiki-experience.css?v=2.0" data-ra-experience>
-    <script defer src="global-search.js?v=2.0"></script>
+    <script defer src="global-search.js?v=2.1"></script>
 </head>
 
 <body>
@@ -417,6 +417,7 @@
 
     <script type="module">
 
+        import {url,restoreFilters,filterBar,shareButton,toolbar,action,mapLink,guideActions,monsterQuestPanel} from './connected-wiki.js?v=1.0';
         import { supabase } from "./supabase.js";
 
         const $ = id => document.getElementById(id);
@@ -512,6 +513,7 @@
                         category_id,
                         required_level,
                         location,
+                        quest_giver,
                         thumbnail,
                         updated_at
                     `)
@@ -656,6 +658,7 @@
                     quest.title,
                     quest.description,
                     quest.location,
+                    quest.quest_giver,
                     quest.required_level,
                     categoryName(quest.category_id)
                 ].join(" ").toLowerCase();
@@ -814,6 +817,14 @@
                 ]);
 
                 ready = true;
+                const params=new URLSearchParams(location.search);
+                const requested=params.get('category');
+                if(requested==='uncategorized'||categories.some(c=>c.id===requested))activeCategory=requested;
+                $('currentCategory').textContent=activeCategory==='all'?'All Quests':activeCategory==='uncategorized'?'Uncategorized':categoryName(activeCategory);
+                restoreFilters({searchInput:'q'});
+                const host=$('searchInput').parentElement;
+                filterBar(host,{searchInput:'q'},{extra:()=>({category:activeCategory==='all'?null:activeCategory}),reset:()=>{activeCategory='all';$('currentCategory').textContent='All Quests';$('searchInput').value='';renderCategories();renderQuests()}});
+                $('resultCount').closest('.results').before(host.querySelector(':scope > .ra-connect-bar'));
 
                 renderCategories();
                 renderQuests();
