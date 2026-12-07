@@ -150,5 +150,5 @@ export function calculateBuild(D,KS,input,E){
   byId=E.indexItems(S.items);known=E.knownNames(S);
   runeById=new Map(D.runes.map(r=>[r.id,r]));jewelById=new Map(D.jewels.map(j=>[j.id,j]));wordByName=new Map(D.runewords.map(w=>[w.name,w]));setByItem=new Map();D.sets.forEach(s=>s.items.forEach(id=>setByItem.set(id,s)));
   B=clean(input);if(!B)throw Error('Unsupported saved build.');
-  const result=compute();return {build:B,ctx:result.ctx,spellUsed:result.spellUsed,spellBudget:result.spellBudget,tree:result.ts,engine:E,state:S,items:byId};
+  const result=compute();return {build:B,ctx:result.ctx,spellUsed:result.spellUsed,spellBudget:result.spellBudget,tree:result.ts,engine:E,state:S,items:byId,extras:result.x.parts,sets:activeSets(),words:runeWords(),data:D};
 }
