@@ -26,3 +26,45 @@ export async function connect(s,uid,remote,mode,expectedLocalHash){return locked
 export async function syncNow(s){return locked(async()=>{const m=meta();if(!m?.enabled)return 'paused';if(m.conflict)return 'conflict';if(await owner(s)!==m.owner)return 'account-mismatch';const snap=validate(snapshot()),hash=await digest(snap);if(hash===m.hash)return 'clean';if(!meta()?.enabled||meta()?.owner!==m.owner)return 'paused';const r=await writeCloud(s,m.owner,m.revision,snap);const after=meta();if(after?.owner!==m.owner||!after.enabled||after.revision!==m.revision)return 'changed';if(r.status==='conflict'){setMeta({...after,conflict:true});return 'conflict';}if(r.status==='retry')return 'retry';setMeta({...after,revision:r.revision,hash,conflict:false});return 'saved';});}
 export async function clearCloud(s,uid,remote){return locked(async()=>{const m=meta();if(m&&m.owner!==uid)throw Error('Disconnect the other workspace first.');const r=await writeCloud(s,uid,remote.revision,empty());if(r.status!=='saved')throw Error(r.status==='retry'?'Please retry in a few seconds.':'Cloud changed. Check the latest version.');if(m?.owner===uid)setMeta({...m,revision:r.revision,hash:await digest(empty()),enabled:false,conflict:false});return r;});}
 let started=false;export function startAuto(){if(started||!meta()?.enabled)return;started=true;let busy=false,last=0;client().then(s=>s.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')pause();})).catch(()=>{});async function tick(){if(busy||document.hidden||!meta()?.enabled||Date.now()-last<25000)return;busy=true;last=Date.now();try{const s=await client();const result=await syncNow(s);window.dispatchEvent(new CustomEvent('ra-player-sync-status',{detail:result}));}catch(e){window.dispatchEvent(new CustomEvent('ra-player-sync-status',{detail:'offline-or-error'}));}finally{busy=false;}}setInterval(tick,30000);window.addEventListener('focus',tick);window.addEventListener('online',tick);document.addEventListener('visibilitychange',tick);tick();}
+
+/* Phase VI: explicit, record-by-record reconciliation. No implicit deletions. */
+const canonical=x=>JSON.stringify(sorted(x));
+const equal=(a,b)=>canonical(a)===canonical(b);
+export function differences(local,cloud){
+ local=validate(local,Infinity);cloud=validate(cloud,Infinity);
+ const keys=[...new Set([...Object.keys(local.records),...Object.keys(cloud.records)])].sort();
+ return keys.filter(k=>!equal(local.records[k],cloud.records[k])).map(key=>({key,local:local.records[key],cloud:cloud.records[key],canUnion:CHECK.test(key)&&Array.isArray(local.records[key])&&Array.isArray(cloud.records[key])}));
+}
+export function mergeSnapshots(local,cloud,choices){
+ local=validate(local,Infinity);cloud=validate(cloud,Infinity);
+ const diff=differences(local,cloud), result={...local.records};
+ for(const row of diff){
+  const choice=Object.hasOwn(choices,row.key)?choices[row.key]:null;
+  if(!['local','cloud','union'].includes(choice)||choice==='union'&&!row.canUnion)throw Error('Choose a version for every difference.');
+  const value=choice==='local'?row.local:choice==='cloud'?row.cloud:[...new Set([...row.local,...row.cloud])];
+  if(value===undefined)delete result[row.key];else result[row.key]=value;
+ }
+ return validate({version:1,records:result});
+}
+export async function mergeCloud(s,uid,remote,reviewedLocal,choices){return locked(async()=>{
+ const m=meta();if(m&&m.owner!==uid)throw Error('This browser contains another account’s workspace.');
+ if(await owner(s)!==uid)throw Error('Account changed.');
+ const expected=canonical(validate(reviewedLocal,Infinity));
+ if(canonical(snapshot())!==expected)throw Error('Local progress changed. Review both versions again.');
+ const latest=await readCloud(s,uid);
+ if(latest.revision!==remote.revision||!equal(latest.payload,remote.payload))throw Error('Cloud progress changed. Review both versions again.');
+ const merged=mergeSnapshots(reviewedLocal,latest.payload,choices), hash=await digest(merged);
+ if(await owner(s)!==uid||canonical(snapshot())!==expected)throw Error('Account or local progress changed. Review both versions again.');
+ if(meta()?.owner&&meta().owner!==uid)throw Error('Workspace changed.');
+ const result=await writeCloud(s,uid,latest.revision,merged);
+ if(result.status!=='saved')throw Error(result.status==='retry'?'Cloud write limit. Try again in a few seconds.':'Cloud changed. Review both versions again.');
+ // The server save has succeeded. Never overwrite newer browser work after the network round trip.
+ const safePause=()=>{if(meta()?.owner===uid)pause();};
+ try{
+  if(await owner(s)!==uid||canonical(snapshot())!==expected||(meta()?.owner&&meta().owner!==uid)){
+   safePause();return 'saved-local-changed';
+  }
+  // Mark paused first so failed local application cannot trigger an old autosave.
+  safePause();apply(merged);setMeta({owner:uid,revision:result.revision,hash,enabled:true,conflict:false});return 'merged';
+ }catch(e){safePause();return 'saved-local-changed';}
+});}
