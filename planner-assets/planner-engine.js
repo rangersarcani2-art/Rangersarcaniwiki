@@ -1017,6 +1017,18 @@ function combatEstimate(S,ctx,raw,{neutral=false}={}){
   if(!Number.isFinite(result.pdps)||result.pdps<0)return fail('Planner model did not return valid damage.');
   return {status:'modeled',dps:result.pdps,basicDps:result.pBasic,spellDps:result.pSpell,perSpell:result.perSpell,killTime:result.pdps>0?raw.hp/result.pdps:null,assumed,types:[...used],race:target.race||null,health:raw.hp,limitations:['Single target, Planner modeled rates and conditional effects','No monster healing, incoming DPS, travel, respawn or unmodeled mechanics']};
 }
+/* v4.3: one normalized spell reference impact, NOT a complete Invocation cast. */
+function invocationReferenceImpact(S,ctx,raw,element,{neutral=false}={}){
+ const type=combatType(element),fail=reason=>({status:'unknown',reason,missing:[]});
+ if(!['fire','ice','energy','earth'].includes(type))return fail('Unsupported reference element.');
+ if(!ctx?.weapon||!['wand','orb'].includes(ctx.weapon.it?.wtype))return fail('A compatible wand or orb is required for this reference model.');
+ const sc=Object.assign(Object.create(null),ctx.sc);if(ctx.sc.__unk instanceof Set)sc.__unk=new Set(ctx.sc.__unk);
+ const copy={...ctx,sc};
+ const hit=spMkHit(copy,copy.G,null,type,spHitFor(copy,S.formulas,1,false),'spell');
+ if(!Number.isFinite(hit.dmg)||hit.dmg<=0)return fail('No positive weapon-based spell reference.');
+ const result=combatEstimate(S,{...copy,basicHitsOut:[],rate:0,rateFight:0,spells:[{sp:{id:'invocation-reference'},rate:1,hitsOut:[{...hit,eff:1,tgt:1}]}],extras:[]},raw,{neutral});
+ return result.status==='modeled'?{status:'modeled',impact:result.dps,assumed:result.assumed}:result;
+}
 function monsterEdited(m){if(!m.orig)return false;const cur={level:m.level,hp:m.hp,exp:m.exp,res:m.res,atk:m.atk,heal:m.heal};
   const norm=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);return norm(cur)!==norm(m.orig)}
 
@@ -1441,5 +1453,5 @@ function migrateV1(v1,v1small,seed,oldfp){v1=clone(v1);
   return{state:n,rep}}
 
 
-;return {QN,STATS,SLOTS,RES_ELEMENTS,freshState,normalizeState,blankState,indexItems,candidates,equipItem,equipped,totals,itemAt,attrKey,prettyAttr,knownNames,playerContext,treeState,treeTotals,ksStartKey,ksPrimary,spellBudget,spellCost,spellRank,spellPlan,spEnvOf,ammoNeed,handInfo,monsterStats,combatEstimate,combatResistance,fitsVoc,clone,exampleLoadout,ksBudget};
+;return {QN,STATS,SLOTS,RES_ELEMENTS,freshState,normalizeState,blankState,indexItems,candidates,equipItem,equipped,totals,itemAt,attrKey,prettyAttr,knownNames,playerContext,treeState,treeTotals,ksStartKey,ksPrimary,spellBudget,spellCost,spellRank,spellPlan,spEnvOf,ammoNeed,handInfo,monsterStats,combatEstimate,combatResistance,invocationReferenceImpact,fitsVoc,clone,exampleLoadout,ksBudget};
 })();
