@@ -1,11 +1,13 @@
 {
-  "source": "Community Elementalist Tier List – Runic Invocation",
+  "source": "Game definitions: spells_items.lua",
   "source_url": "https://app.notion.com/p/28b6f6eeb47d800185d2e561667e5f99?pvs=21",
+  "community_source": "Community Elementalist Tier List – Runic Invocation",
   "coverage": {
-    "documented": 57,
-    "possible_ordered_combinations": 64
+    "documented": 64,
+    "possible_ordered_combinations": 64,
+    "community_rated": 57
   },
-  "limitations": "Descriptions and rankings from community guide. Legacy damage/hit fields were removed from source schema; test conditions and units unknown; not used in DPS. No animation bytes provided.",
+  "limitations": "Source formulas and extraMultiplier products are reference coefficients, not final damage or DPS. Effect category tags are inferred from English descriptions. Community tiers are historical. Animation files not supplied.",
   "combinations": [
     {
       "charges": [
@@ -14,23 +16,53 @@
         "fire"
       ],
       "combination": "🔥 🔥 🔥",
+      "name": "Fire Fire Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "S",
-      "description": "Huge meteorite with shock wave dealing damage in 5x5 area",
+      "description_template": "Shoots a large meteor that deals delayed area fire damage for %s in the selected location.",
+      "description_original": "Shoots a large meteor that deals delayed area [c=#DB7116]fire damage[/c] for %s in the selected location.",
+      "description": "Shoots a large meteor that deals delayed area fire damage for 1.6× reference damage in the selected location.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Rain",
-        "GFB"
+        "Selected location",
+        "Meteor"
       ],
-      "pros": "+ Good Area + Great DMG",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.0
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1325,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoFogoFogo.gif",
+      "community_description": "Huge meteorite with shock wave dealing damage in 5x5 area",
+      "community_pros": "+ Good Area + Great DMG",
+      "community_cons": "",
       "legacy_damage_per_hit": 180.0,
       "legacy_hit_count": 1.0
     },
@@ -41,23 +73,53 @@
         "ice"
       ],
       "combination": "🔥 🔥 ❄️",
+      "name": "Fire Fire Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "C",
-      "description": "Two icy meteorites with a small delay between dealing damage in area",
+      "description_template": "Shoots two meteors that deal delayed area ice damage for %s in the selected location.",
+      "description_original": "Shoots two meteors that deal delayed area [c=#32AACD]ice damage[/c] for %s in the selected location.",
+      "description": "Shoots two meteors that deal delayed area ice damage for 1.6× reference damage in the selected location.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "3x3",
-        "Rain"
+        "Selected location",
+        "Meteor"
       ],
-      "pros": "+ Good DMG",
-      "cons": "- Small AoE - Fast enemies can dodge - Need to wait for the delay to deal full DMG",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.0
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1333,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoFogoGelo.gif",
+      "community_description": "Two icy meteorites with a small delay between dealing damage in area",
+      "community_pros": "+ Good DMG",
+      "community_cons": "- Small AoE - Fast enemies can dodge - Need to wait for the delay to deal full DMG",
       "legacy_damage_per_hit": 108.0,
       "legacy_hit_count": 2.0
     },
@@ -68,23 +130,63 @@
         "energy"
       ],
       "combination": "🔥 🔥 ⚡",
+      "name": "Fire Fire Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "A",
-      "description": "Six small meteorites around the main target dealing damage in a single tile",
+      "description_template": "Shoots %s small meteors that deal delayed energy damage for %s in the selected location.",
+      "description_original": "Shoots %s small meteors that deal delayed [c=#B572E3]energy damage[/c] for %s in the selected location.",
+      "description": "Shoots 6 small meteors that deal delayed energy damage for 1.6× reference damage in the selected location.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "Single Target"
       ],
       "area_of_effect": [
-        "Strike (Single)",
-        "Rain"
+        "Selected location",
+        "Meteor"
       ],
-      "pros": "+ Great DMG ",
-      "cons": "- You can miss if the enemie decides to move",
+      "formula": [
+        [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        1.0
+      ],
+      "applyMultipliers": [
+        2
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        2
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1317,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoFogoRaio.gif",
+      "community_description": "Six small meteorites around the main target dealing damage in a single tile",
+      "community_pros": "+ Great DMG ",
+      "community_cons": "- You can miss if the enemie decides to move",
       "legacy_damage_per_hit": 60.0,
       "legacy_hit_count": 6.0
     },
@@ -94,15 +196,64 @@
         "fire",
         "earth"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "🔥 🔥 🌿",
+      "name": "Fire Fire Earth",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
-      "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "description_template": "Shoots %s small meteors that deal delayed area earth damage for %s in random locations around the target.",
+      "description_original": "Shoots %s small meteors that deal delayed area [c=#63A50C]earth damage[/c] for %s in random locations around the target.",
+      "description": "Shoots 4 small meteors that deal delayed area earth damage for 1.6× reference damage in random locations around the target.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Random locations",
+        "Meteor"
+      ],
+      "formula": [
+        [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        1.0
+      ],
+      "applyMultipliers": [
+        2
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        2
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1309,
+      "source_parameter_mismatch": false,
+      "preview_filename": "FogoFogoTerra.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -113,24 +264,62 @@
         "fire"
       ],
       "combination": "🔥 ❄️ 🔥",
+      "name": "Fire Ice Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "C",
-      "description": "Unleashes a cone-shaped burst of flames in front of the caster, dealing fire damage to all enemies in its path.",
+      "description_template": "Creates fire elemental in front of you that shoots fire in a cone shape dealing fire damage for %s every second for %s seconds.",
+      "description_original": "Creates fire elemental in front of you that shoots fire in a cone shape dealing [c=#DB7116]fire damage[/c] for %s every second for %s seconds.",
+      "description": "Creates fire elemental in front of you that shoots fire in a cone shape dealing fire damage for 0.48× reference damage every second for 5 seconds.",
       "types": [
-        "💥Damage",
-        "🧱Wall"
+        "Damage"
       ],
       "categories": [
-        "Utility",
         "AoE"
       ],
       "area_of_effect": [
-        "Wave"
+        "Cone"
       ],
-      "pros": "+ Good DMG",
-      "cons": "- Wall doesn’t deal DMG - Hard to keep enemies in the area to deal full DMG",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ],
+      "extraMultiplier": [
+        0.3,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1357,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoGeloFogo.gif",
+      "community_description": "Unleashes a cone-shaped burst of flames in front of the caster, dealing fire damage to all enemies in its path.",
+      "community_pros": "+ Good DMG",
+      "community_cons": "- Wall doesn’t deal DMG - Hard to keep enemies in the area to deal full DMG",
       "legacy_damage_per_hit": 45.0,
       "legacy_hit_count": 5.0
     },
@@ -141,25 +330,64 @@
         "ice"
       ],
       "combination": "🔥 ❄️ ❄️",
+      "name": "Fire Ice Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Shoots an ice beam in front of you and summons a block of ice that explodes after a delay",
+      "description_template": "Creates an impassable and indestructible barrier in front of you that deals one-time area ice damage for %s in a straight line.\n\nBarrier disappears after %s seconds.",
+      "description_original": "Creates an impassable and indestructible barrier in front of you that deals one-time area [c=#32AACD]ice damage[/c] for %s in a straight line.\n\nBarrier disappears after %s seconds.",
+      "description": "Creates an impassable and indestructible barrier in front of you that deals one-time area ice damage for 2.32× reference damage in a straight line.\n\nBarrier disappears after 6 seconds.",
       "types": [
-        "💥Damage",
-        "💣Bomb",
-        "🧱Wall"
+        "Damage",
+        "Wall"
       ],
       "categories": [
+        "Utility",
         "AoE"
       ],
       "area_of_effect": [
-        "Beam",
-        "1x1"
+        "Line"
       ],
-      "pros": "+ Great DMG + Awesome DMG if you hit both the beam and bomb",
-      "cons": "- It’s a beam - Can be tricky to deal full DMG with the wall/bomb.",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      ],
+      "extraMultiplier": [
+        1.45,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1365,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoGeloGelo.gif",
+      "community_description": "Shoots an ice beam in front of you and summons a block of ice that explodes after a delay",
+      "community_pros": "+ Great DMG + Awesome DMG if you hit both the beam and bomb",
+      "community_cons": "- It’s a beam - Can be tricky to deal full DMG with the wall/bomb.",
       "legacy_damage_per_hit": 210.0,
       "legacy_hit_count": 2.0
     },
@@ -170,24 +398,62 @@
         "energy"
       ],
       "combination": "🔥 ❄️ ⚡",
+      "name": "Fire Ice Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "F",
-      "description": "Summons an elemental to shoot a continuous laser beam in front of you",
+      "description_template": "Creates energy elemental in front of you that shoots a laser in a straight line dealing energy damage for %s every second for %s seconds.",
+      "description_original": "Creates energy elemental in front of you that shoots a laser in a straight line dealing [c=#B572E3]energy damage[/c] for %s every second for %s seconds.",
+      "description": "Creates energy elemental in front of you that shoots a laser in a straight line dealing energy damage for 0.48× reference damage every second for 7 seconds.",
       "types": [
-        "💥Damage",
-        "🧱Wall"
+        "Damage"
       ],
       "categories": [
-        "Utility",
         "AoE"
       ],
       "area_of_effect": [
-        "Beam"
+        "Line"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "extraMultiplier": [
+        0.3,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1349,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoGeloRaio.gif",
+      "community_description": "Summons an elemental to shoot a continuous laser beam in front of you",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 45.0,
       "legacy_hit_count": 7.0
     },
@@ -198,22 +464,52 @@
         "earth"
       ],
       "combination": "🔥 ❄️ 🌿",
+      "name": "Fire Ice Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "B",
-      "description": "Throw 3 boulders in the direction you are facing to deal damage",
+      "description_template": "Deals area earth damage for %s in front of you in a cone shape.",
+      "description_original": "Deals area [c=#63A50C]earth damage[/c] for %s in front of you in a cone shape.",
+      "description": "Deals area earth damage for 2× reference damage in front of you in a cone shape.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Wave"
+        "Cone"
       ],
-      "pros": "+ Enemies can be hit by more than one boulder",
-      "cons": "- Needs proper positioning to deal DMG",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.25
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1341,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoGeloTerra.gif",
+      "community_description": "Throw 3 boulders in the direction you are facing to deal damage",
+      "community_pros": "+ Enemies can be hit by more than one boulder",
+      "community_cons": "- Needs proper positioning to deal DMG",
       "legacy_damage_per_hit": 185.0,
       "legacy_hit_count": 1.0
     },
@@ -224,23 +520,60 @@
         "fire"
       ],
       "combination": "🔥 ⚡ 🔥",
+      "name": "Fire Energy Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "A",
-      "description": "Creates an orb every second, up to 10 orbs, releasing them with 2s delay to a selected target",
+      "description_template": "Creates an orb every second, up to %s orbs, releasing them with a 2 second delay to a selected target and dealing fire damage for %s.",
+      "description_original": "Creates an orb every second, up to %s orbs, releasing them with a 2 second delay to a selected target and dealing [c=#DB7116]fire damage[/c] for %s.",
+      "description": "Creates an orb every second, up to 10 orbs, releasing them with a 2 second delay to a selected target and dealing fire damage for 0.32× reference damage.",
       "types": [
-        "💥Damage",
-        "🌀Aura"
+        "Damage"
       ],
       "categories": [
         "Single Target"
       ],
-      "area_of_effect": [
-        "Strike (Single)"
+      "area_of_effect": [],
+      "formula": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+ Great Sustained DMG + Has no duration",
-      "cons": "- Can’t be stacked, only renewed",
+      "extraMultiplier": [
+        null,
+        0.2
+      ],
+      "applyMultipliers": [
+        2
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        2
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1293,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoRaioFogo.gif",
+      "community_description": "Creates an orb every second, up to 10 orbs, releasing them with 2s delay to a selected target",
+      "community_pros": "+ Great Sustained DMG + Has no duration",
+      "community_cons": "- Can’t be stacked, only renewed",
       "legacy_damage_per_hit": 30.0,
       "legacy_hit_count": 10.0
     },
@@ -251,23 +584,68 @@
         "ice"
       ],
       "combination": "🔥 ⚡ ❄️",
+      "name": "Fire Energy Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Creates an orb every two seconds, up to 5 orbs, releasing them all at once to a selected target when reaching the limit",
+      "description_template": "Creates an orb every %s seconds, up to %s orbs, releasing them all at once to a selected target when reaching the limit dealing ice damage for %s for each sphere.",
+      "description_original": "Creates an orb every %s seconds, up to %s orbs, releasing them all at once to a selected target when reaching the limit dealing [c=#32AACD]ice damage[/c] for %s for each sphere.",
+      "description": "Creates an orb every 2 seconds, up to 5 orbs, releasing them all at once to a selected target when reaching the limit dealing ice damage for 0.4× reference damage for each sphere.",
       "types": [
-        "💥Damage",
-        "🌀Aura"
+        "Damage"
       ],
       "categories": [
         "Single Target"
       ],
-      "area_of_effect": [
-        "Strike (Single)"
+      "area_of_effect": [],
+      "formula": [
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+ Great DMG + Can be stacked",
-      "cons": "- Need to wait for the orbs to be released",
+      "extraMultiplier": [
+        null,
+        null,
+        0.25
+      ],
+      "applyMultipliers": [
+        3
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        3
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1301,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoRaioGelo.gif",
+      "community_description": "Creates an orb every two seconds, up to 5 orbs, releasing them all at once to a selected target when reaching the limit",
+      "community_pros": "+ Great DMG + Can be stacked",
+      "community_cons": "- Need to wait for the orbs to be released",
       "legacy_damage_per_hit": 55.0,
       "legacy_hit_count": 5.0
     },
@@ -278,24 +656,86 @@
         "energy"
       ],
       "combination": "🔥 ⚡ ⚡",
+      "name": "Fire Energy Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "B",
-      "description": "Creates an orb every 3 seconds, up to 2 orbs, releases after 3 seconds bouncing to up to 3 targets",
+      "description_template": "Creates an orb every %s seconds, up to %s orbs that releases after %s seconds dealing energy damage for %s and bouncing to up to %s targets.",
+      "description_original": "Creates an orb every %s seconds, up to %s orbs that releases after %s seconds dealing [c=#B572E3]energy damage[/c] for %s and bouncing to up to %s targets.",
+      "description": "Creates an orb every 3 seconds, up to 2 orbs that releases after 3 seconds dealing energy damage for 1.12× reference damage and bouncing to up to 3 targets.",
       "types": [
-        "💥Damage",
-        "🌀Aura"
+        "Damage"
       ],
       "categories": [
-        "Single Target"
+        "AoE"
       ],
       "area_of_effect": [
-        "Strike (Single)",
         "Bounce"
       ],
-      "pros": "+ Can be stacked + Good damage per orb",
-      "cons": "- Only 2 orbs per cast",
+      "formula": [
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        null,
+        null,
+        0.7,
+        null
+      ],
+      "applyMultipliers": [
+        4
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        4
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1285,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoRaioRaio.gif",
+      "community_description": "Creates an orb every 3 seconds, up to 2 orbs, releases after 3 seconds bouncing to up to 3 targets",
+      "community_pros": "+ Can be stacked + Good damage per orb",
+      "community_cons": "- Only 2 orbs per cast",
       "legacy_damage_per_hit": 104.0,
       "legacy_hit_count": 1.0
     },
@@ -306,24 +746,63 @@
         "earth"
       ],
       "combination": "🔥 ⚡ 🌿",
+      "name": "Fire Energy Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "A",
-      "description": "Creates an orb that orbits around the caster for 10 seconds, then releasing dealing AoE damage",
+      "description_template": "Creates an orb that orbits around you for %s seconds, then releasing dealing area earth damage for %s to the selected target.\n\nCan be stacked up to three times.",
+      "description_original": "Creates an orb that orbits around you for %s seconds, then releasing dealing area [c=#63A50C]earth damage[/c] for %s to the selected target.\n\nCan be stacked up to three times.",
+      "description": "Creates an orb that orbits around you for 10 seconds, then releasing dealing area earth damage for 2.08× reference damage to the selected target.\n\nCan be stacked up to three times.",
       "types": [
-        "💥Damage",
-        "🌀Aura"
+        "Damage"
       ],
       "categories": [
-        "AoE"
+        "AoE",
+        "Single Target"
       ],
       "area_of_effect": [
-        "Strike (Single)",
-        "3x3"
+        "Around caster"
       ],
-      "pros": "+ Good DMG + Good AoE + Can create combos",
-      "cons": "- Orbs expire after while",
-      "preview_filename": "FogoRaioGelo.gif",
+      "formula": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        1.3
+      ],
+      "applyMultipliers": [
+        2
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        2
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1277,
+      "source_parameter_mismatch": false,
+      "preview_filename": "FogoRaioTerra.gif",
+      "community_description": "Creates an orb that orbits around the caster for 10 seconds, then releasing dealing AoE damage",
+      "community_pros": "+ Good DMG + Good AoE + Can create combos",
+      "community_cons": "- Orbs expire after while",
       "legacy_damage_per_hit": 202.0,
       "legacy_hit_count": 1.0
     },
@@ -334,25 +813,64 @@
         "fire"
       ],
       "combination": "🔥 🌿 🔥",
+      "name": "Fire Earth Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "A",
-      "description": "Creates a trap under the caster that explodes after 5 seconds or when the enemy steps on it",
+      "description_template": "Creates a trap that, when an enemy steps on it, deals area fire damage for %s.\n\nThe trap explodes after %s seconds if no one activates it.",
+      "description_original": "Creates a trap that, when an enemy steps on it, deals area [c=#DB7116]fire damage[/c] for %s.\n\nThe trap explodes after %s seconds if no one activates it.",
+      "description": "Creates a trap that, when an enemy steps on it, deals area fire damage for 2.32× reference damage.\n\nThe trap explodes after 5 seconds if no one activates it.",
       "types": [
-        "💥Damage",
-        "💣Bomb",
-        "⚙️Trap"
+        "Damage",
+        "Trap"
       ],
       "categories": [
+        "Utility",
         "AoE"
       ],
       "area_of_effect": [
-        "3x3",
-        "Self"
+        "Trap"
       ],
-      "pros": "+ Great DMG + Great Area",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ],
+      "extraMultiplier": [
+        1.45,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1261,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoTerraFogo.gif",
+      "community_description": "Creates a trap under the caster that explodes after 5 seconds or when the enemy steps on it",
+      "community_pros": "+ Great DMG + Great Area",
+      "community_cons": "",
       "legacy_damage_per_hit": 261.0,
       "legacy_hit_count": 1.0
     },
@@ -363,23 +881,54 @@
         "ice"
       ],
       "combination": "🔥 🌿 ❄️",
+      "name": "Fire Earth Ice",
       "documented": true,
-      "element": "❄️ (Ice)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "C",
-      "description": "Creates a trap that freezes the enemy that steps on it",
+      "description_template": "Creates a trap that, when an enemy steps on it, freezes them for %s seconds.\n\nThe trap disappears after %s seconds if no one activates it.",
+      "description_original": "Creates a trap that, when an enemy steps on it, freezes them for %s seconds.\n\nThe trap disappears after %s seconds if no one activates it.",
+      "description": "Creates a trap that, when an enemy steps on it, freezes them for 4 seconds.\n\nThe trap disappears after 8 seconds if no one activates it.",
       "types": [
-        "⚙️Trap",
-        "🧊CC"
+        "CC",
+        "Trap"
       ],
       "categories": [
         "Utility"
       ],
       "area_of_effect": [
-        "Self"
+        "Trap"
       ],
-      "pros": "+ Reliable CC",
-      "cons": "- Doesn’t deal damage - Other spells can AoE CC and deal damage (Ex: Elemental Nova)",
+      "formula": [
+        [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      ],
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1269,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoTerraGelo.gif",
+      "community_description": "Creates a trap that freezes the enemy that steps on it",
+      "community_pros": "+ Reliable CC",
+      "community_cons": "- Doesn’t deal damage - Other spells can AoE CC and deal damage (Ex: Elemental Nova)",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -390,23 +939,54 @@
         "energy"
       ],
       "combination": "🔥 🌿 ⚡",
+      "name": "Fire Earth Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "B",
-      "description": "Creates a trap that deals the damage to a single target and if the target dies, the trap is not destroyed",
+      "description_template": "Creates a trap that deals energy damage for %s to a single enemy that steps on it.\n\nThe trap is not destroyed if the enemy dies.",
+      "description_original": "Creates a trap that deals [c=#B572E3]energy damage[/c] for %s to a single enemy that steps on it.\n\nThe trap is not destroyed if the enemy dies.",
+      "description": "Creates a trap that deals energy damage for 3.52× reference damage to a single enemy that steps on it.\n\nThe trap is not destroyed if the enemy dies.",
       "types": [
-        "💥Damage",
-        "⚙️Trap"
+        "Damage",
+        "Trap"
       ],
       "categories": [
+        "Utility",
         "Single Target"
       ],
       "area_of_effect": [
-        "Self"
+        "Trap"
       ],
-      "pros": "+ Great DMG + Can create a loop if you kill the target",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        2.2
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1253,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoTerraRaio.gif",
+      "community_description": "Creates a trap that deals the damage to a single target and if the target dies, the trap is not destroyed",
+      "community_pros": "+ Great DMG + Can create a loop if you kill the target",
+      "community_cons": "",
       "legacy_damage_per_hit": 330.0,
       "legacy_hit_count": 1.0
     },
@@ -417,23 +997,55 @@
         "earth"
       ],
       "combination": "🔥 🌿 🌿",
+      "name": "Fire Earth Earth",
       "documented": true,
-      "element": "🌿 (Earth)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "A",
-      "description": "Creates a bubble that heals the player who step on it",
+      "description_template": "Creates a healing bubble in front of you that fully restores the health points of you or your party members and restores %s of maximum barrier points.\n\nHealing bubble lasts for %s seconds.",
+      "description_original": "Creates a healing bubble in front of you that fully restores the health points of you or your party members and restores %s of maximum barrier points.\n\nHealing bubble lasts for %s seconds.",
+      "description": "Creates a healing bubble in front of you that fully restores the health points of you or your party members and restores 100% of maximum barrier points.\n\nHealing bubble lasts for 5 seconds.",
       "types": [
-        "💚Healing",
-        "⚙️Trap"
+        "Barrier",
+        "Healing"
       ],
       "categories": [
         "Support"
       ],
-      "area_of_effect": [
-        "Strike (Single)"
+      "area_of_effect": [],
+      "formula": [
+        [
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
       ],
-      "pros": "+ Heals a huge amount of health",
-      "cons": "- After placed, need to wait for 1 second to be consumed",
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1245,
+      "source_parameter_mismatch": false,
       "preview_filename": "FogoTerraTerra.gif",
+      "community_description": "Creates a bubble that heals the player who step on it",
+      "community_pros": "+ Heals a huge amount of health",
+      "community_cons": "- After placed, need to wait for 1 second to be consumed",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -444,23 +1056,52 @@
         "fire"
       ],
       "combination": "❄️ 🔥 🔥",
+      "name": "Ice Fire Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "C",
-      "description": "Shoots three projectiles to a random positions around the target dealing 3x3 area damage",
+      "description_template": "Shoots three projectiles to a random positions around the target dealing area fire damage for %s.",
+      "description_original": "Shoots three projectiles to a random positions around the target dealing area [c=#DB7116]fire damage[/c] for %s.",
+      "description": "Shoots three projectiles to a random positions around the target dealing area fire damage for 0.64× reference damage.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Random",
-        "3x3"
+        "Random locations"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.4
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1453,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloFogoFogo.gif",
+      "community_description": "Shoots three projectiles to a random positions around the target dealing 3x3 area damage",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 60.0,
       "legacy_hit_count": 3.0
     },
@@ -471,22 +1112,53 @@
         "ice"
       ],
       "combination": "❄️ 🔥 ❄️",
+      "name": "Ice Fire Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Summons waves of freezing vines from you to attack around you",
+      "description_template": "Deals spiral area ice damage for %s around you.",
+      "description_original": "Deals spiral area [c=#32AACD]ice damage[/c] for %s around you.",
+      "description": "Deals spiral area ice damage for 0.8× reference damage around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "GFB"
+        "Spiral",
+        "Around caster"
       ],
-      "pros": "+ Good DMG + Good AoE",
-      "cons": "- Enemies can dodge by  walking through (pretty hard)",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.5
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1461,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloFogoGelo.gif",
+      "community_description": "Summons waves of freezing vines from you to attack around you",
+      "community_pros": "+ Good DMG + Good AoE",
+      "community_cons": "- Enemies can dodge by  walking through (pretty hard)",
       "legacy_damage_per_hit": 77.0,
       "legacy_hit_count": 2.0
     },
@@ -497,24 +1169,52 @@
         "energy"
       ],
       "combination": "❄️ 🔥 ⚡",
+      "name": "Ice Fire Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "A",
-      "description": "Shoots up to eight projectiles in straight lines (diagonals too) dealing damage to the first enemy on its path giving barrier.",
+      "description_template": "Deals area energy damage for %s in an \"*\" shape around you.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] for %s in an \"*\" shape around you.",
+      "description": "Deals area energy damage for 2.72× reference damage in an \"*\" shape around you.",
       "types": [
-        "💥Damage",
-        "🛡️Barrier"
+        "Damage"
       ],
       "categories": [
-        "AoE",
-        "Support"
+        "AoE"
       ],
       "area_of_effect": [
-        "X-Shaped"
+        "Around caster"
       ],
-      "pros": "+ Great DMG + Good Barrier Refill",
-      "cons": "- Can only hit one enemy per direction",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.7
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1445,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloFogoRaio.gif",
+      "community_description": "Shoots up to eight projectiles in straight lines (diagonals too) dealing damage to the first enemy on its path giving barrier.",
+      "community_pros": "+ Great DMG + Good Barrier Refill",
+      "community_cons": "- Can only hit one enemy per direction",
       "legacy_damage_per_hit": 253.0,
       "legacy_hit_count": 1.0
     },
@@ -525,25 +1225,64 @@
         "earth"
       ],
       "combination": "❄️ 🔥 🌿",
+      "name": "Ice Fire Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "A",
-      "description": "Shoots a projectile to a selected destination dealing small damage to all enemies with a chance of immobilizing them",
+      "description_template": "Shoots a projectile to a selected location dealing area earth damage for %s immobilizing all enemies for %s seconds.",
+      "description_original": "Shoots a projectile to a selected location dealing area [c=#63A50C]earth damage[/c] for %s immobilizing all enemies for %s seconds.",
+      "description": "Shoots a projectile to a selected location dealing area earth damage for 0.8× reference damage immobilizing all enemies for 2 seconds.",
       "types": [
-        "💥Damage",
-        "🧊CC"
+        "Damage",
+        "CC"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "Utility",
+        "AoE"
       ],
       "area_of_effect": [
-        "Strike (Single)",
-        "GFB"
+        "Selected location"
       ],
-      "pros": "+ CC Target on multiple foes",
-      "cons": "- Low DMG",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "extraMultiplier": [
+        0.5,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1437,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloFogoTerra.gif",
+      "community_description": "Shoots a projectile to a selected destination dealing small damage to all enemies with a chance of immobilizing them",
+      "community_pros": "+ CC Target on multiple foes",
+      "community_cons": "- Low DMG",
       "legacy_damage_per_hit": 80.0,
       "legacy_hit_count": 2.0
     },
@@ -554,24 +1293,67 @@
         "fire"
       ],
       "combination": "❄️ ❄️ 🔥",
+      "name": "Ice Ice Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "S",
-      "description": "Shoots a projectile that bounces up to five times (can hit multiply times the same target) giving barrier each time it bounces",
+      "description_template": "Shoots a projectile that bounces up to four times (can hit multiply times the same target) dealing fire damage for %s and restoring %s of maximum barrier points each time it bounces.",
+      "description_original": "Shoots a projectile that bounces up to four times (can hit multiply times the same target) dealing [c=#DB7116]fire damage[/c] for %s and restoring %s of maximum barrier points each time it bounces.",
+      "description": "Shoots a projectile that bounces up to four times (can hit multiply times the same target) dealing fire damage for 1.04× reference damage and restoring 15% of maximum barrier points each time it bounces.",
       "types": [
-        "💥Damage",
-        "🛡️Barrier"
+        "Damage",
+        "Barrier"
       ],
       "categories": [
-        "Single Target",
-        "Support"
+        "Support",
+        "AoE"
       ],
       "area_of_effect": [
         "Bounce"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      ],
+      "extraMultiplier": [
+        0.65,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [
+        "",
+        "%"
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1485,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloGeloFogo.gif",
+      "community_description": "Shoots a projectile that bounces up to five times (can hit multiply times the same target) giving barrier each time it bounces",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 100.0,
       "legacy_hit_count": 5.0
     },
@@ -582,24 +1364,53 @@
         "ice"
       ],
       "combination": "❄️ ❄️ ❄️",
+      "name": "Ice Ice Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Casts a blizzard around you dealing damage for couple of seconds in a large area",
+      "description_template": "Deals area ice damage for %s in random locations around you.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s in random locations around you.",
+      "description": "Deals area ice damage for 1.2× reference damage in random locations around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Rain",
-        "UE",
-        "Random"
+        "Random locations",
+        "Around caster"
       ],
-      "pros": "+ Good DMG + Good AoE + Can hit more than once",
-      "cons": "- Can miss ",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.75
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1493,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloGeloGelo.gif",
+      "community_description": "Casts a blizzard around you dealing damage for couple of seconds in a large area",
+      "community_pros": "+ Good DMG + Good AoE + Can hit more than once",
+      "community_cons": "- Can miss ",
       "legacy_damage_per_hit": 111.0,
       "legacy_hit_count": null
     },
@@ -610,24 +1421,85 @@
         "energy"
       ],
       "combination": "❄️ ❄️ ⚡",
+      "name": "Ice Ice Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "D",
-      "description": "Shoots three projectiles bouncing between enemies (dealing damage) and allies (giving higher crit chance and movement speed)",
+      "description_template": "Shoots three projectiles bouncing between enemies (dealing energy damage for %s) and party members (increasing critical hit chance by %s and movement speed by %s for %s seconds).",
+      "description_original": "Shoots three projectiles bouncing between enemies (dealing [c=#B572E3]energy damage[/c] for %s) and party members (increasing critical hit chance by %s and movement speed by %s for %s seconds).",
+      "description": "Shoots three projectiles bouncing between enemies (dealing energy damage for 1.12× reference damage) and party members (increasing critical hit chance by 5% and movement speed by 80 for 5 seconds).",
       "types": [
-        "💥Damage",
-        "🧩Buff"
+        "Damage",
+        "Buff"
       ],
       "categories": [
         "Support",
-        "Single Target"
+        "AoE"
       ],
       "area_of_effect": [
         "Bounce"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        [
+          80,
+          80,
+          80,
+          80,
+          80
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      ],
+      "extraMultiplier": [
+        0.7,
+        null,
+        null,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [
+        "",
+        "%",
+        "",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1477,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloGeloRaio.gif",
+      "community_description": "Shoots three projectiles bouncing between enemies (dealing damage) and allies (giving higher crit chance and movement speed)",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 107.0,
       "legacy_hit_count": 4.0
     },
@@ -638,21 +1510,71 @@
         "earth"
       ],
       "combination": "❄️ ❄️ 🌿",
+      "name": "Ice Ice Earth",
       "documented": true,
-      "element": "🌿 (Earth)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "C",
-      "description": "Creates an impassable and indestructible wall in front of you that slows down all enemies every two seconds with small chance to immobilize them",
+      "description_template": "Creates an impassable and indestructible wall that slows down all enemies by %s for %s seconds every two seconds with %s chance to immobilize them for %s seconds.",
+      "description_original": "Creates an impassable and indestructible wall that slows down all enemies by %s for %s seconds every two seconds with %s chance to immobilize them for %s seconds.",
+      "description": "Creates an impassable and indestructible wall that slows down all enemies by 20% for 6 seconds every two seconds with 25% chance to immobilize them for 2 seconds.",
       "types": [
-        "🧱Wall",
-        "🧊CC"
+        "CC",
+        "Wall"
       ],
       "categories": [
         "Utility"
       ],
       "area_of_effect": [],
-      "pros": "+ Useful to kite enemies around the wall",
-      "cons": "- Gets outclassed by Barricade - Doesn’t deal DMG",
+      "formula": [
+        [
+          20,
+          20,
+          20,
+          20,
+          20
+        ],
+        [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        [
+          25,
+          25,
+          25,
+          25,
+          25
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%",
+        "",
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1469,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloGeloTerra.gif",
+      "community_description": "Creates an impassable and indestructible wall in front of you that slows down all enemies every two seconds with small chance to immobilize them",
+      "community_pros": "+ Useful to kite enemies around the wall",
+      "community_cons": "- Gets outclassed by Barricade - Doesn’t deal DMG",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -662,15 +1584,63 @@
         "energy",
         "fire"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "❄️ ⚡ 🔥",
+      "name": "Ice Energy Fire",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
-      "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "description_template": "Shoots a projectile in a straight line with 2 seconds delay dealing fire damage for %s.",
+      "description_original": "Shoots a projectile in a straight line with 2 seconds delay dealing [c=#DB7116]fire damage[/c] for %s.",
+      "description": "Shoots a projectile in a straight line with 2 seconds delay dealing fire damage for 1.76× reference damage.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Line"
+      ],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "extraMultiplier": [
+        1.1,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1421,
+      "source_parameter_mismatch": true,
+      "preview_filename": "GeloRaioFogo.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -681,26 +1651,71 @@
         "ice"
       ],
       "combination": "❄️ ⚡ ❄️",
+      "name": "Ice Energy Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "B",
-      "description": "Creates four impassable and indestructible icicles alternately in front of you that push back and freeze enemies, exploding after 4 seconds dealing damage in a large area",
+      "description_template": "Creates four impassable and indestructible icicles alternately in front of you that push back and freeze enemies for %s seconds, exploding after %s seconds dealing area ice damage for %s.",
+      "description_original": "Creates four impassable and indestructible icicles alternately in front of you that push back and freeze enemies for %s seconds, exploding after %s seconds dealing area [c=#32AACD]ice damage[/c] for %s.",
+      "description": "Creates four impassable and indestructible icicles alternately in front of you that push back and freeze enemies for 2 seconds, exploding after 4 seconds dealing area ice damage for 0.64× reference damage.",
       "types": [
-        "💥Damage",
-        "💣Bomb",
-        "🧱Wall",
-        "🧊CC"
+        "Damage",
+        "CC",
+        "Wall"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "Utility",
+        "AoE"
       ],
-      "area_of_effect": [
-        "Wave"
+      "area_of_effect": [],
+      "formula": [
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+ Great DMG per pillar + Good CC (pull + freeze) + Average AoE per pillar",
-      "cons": "- Need to wait to deal DMG - CC part of the spell is kinda hard to hit",
+      "extraMultiplier": [
+        null,
+        null,
+        0.4
+      ],
+      "applyMultipliers": [
+        3
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        3
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1429,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloRaioGelo.gif",
+      "community_description": "Creates four impassable and indestructible icicles alternately in front of you that push back and freeze enemies, exploding after 4 seconds dealing damage in a large area",
+      "community_pros": "+ Great DMG per pillar + Good CC (pull + freeze) + Average AoE per pillar",
+      "community_cons": "- Need to wait to deal DMG - CC part of the spell is kinda hard to hit",
       "legacy_damage_per_hit": 66.0,
       "legacy_hit_count": 4.0
     },
@@ -710,15 +1725,53 @@
         "energy",
         "energy"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "❄️ ⚡ ⚡",
+      "name": "Ice Energy Energy",
+      "documented": true,
+      "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
-      "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "description_template": "Shoots a projectile in a straight line with 2 seconds delay dealing energy damage for %s.",
+      "description_original": "Shoots a projectile in a straight line with 2 seconds delay dealing [c=#B572E3]energy damage[/c] for %s.",
+      "description": "Shoots a projectile in a straight line with 2 seconds delay dealing energy damage for 3.2× reference damage.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Line"
+      ],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        2.0
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1413,
+      "source_parameter_mismatch": false,
+      "preview_filename": "GeloRaioRaio.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -729,23 +1782,70 @@
         "earth"
       ],
       "combination": "❄️ ⚡ 🌿",
+      "name": "Ice Energy Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "C",
-      "description": "Creates spheres in a cone in front of you that explode after a short delay. The further the explosions, the bigger damage and delay",
+      "description_template": "Creates %s wisps in a cone in front of you that explode after %s seconds, dealing area earth damage for %s.\n\nThe further the explosions, the bigger the area and delay.",
+      "description_original": "Creates %s wisps in a cone in front of you that explode after %s seconds, dealing area [c=#63A50C]earth damage[/c] for %s.\n\nThe further the explosions, the bigger the area and delay.",
+      "description": "Creates 5 wisps in a cone in front of you that explode after 4 seconds, dealing area earth damage for 1.12× reference damage.\n\nThe further the explosions, the bigger the area and delay.",
       "types": [
-        "💥Damage",
-        "💣Bomb"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Wave"
+        "Cone"
       ],
-      "pros": "+ Good DMG + Good AOE",
-      "cons": "- Need to wait to actually deal dmg",
+      "formula": [
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        null,
+        0.7
+      ],
+      "applyMultipliers": [
+        3
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        3
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1405,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloRaioTerra.gif",
+      "community_description": "Creates spheres in a cone in front of you that explode after a short delay. The further the explosions, the bigger damage and delay",
+      "community_pros": "+ Good DMG + Good AOE",
+      "community_cons": "- Need to wait to actually deal dmg",
       "legacy_damage_per_hit": 112.0,
       "legacy_hit_count": 5.0
     },
@@ -756,22 +1856,60 @@
         "fire"
       ],
       "combination": "❄️ 🌿 🔥",
+      "name": "Ice Earth Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "C",
-      "description": "You explode dealing damage to all enemies within range with a small delay",
+      "description_template": "You explode dealing area fire damage for %s with %s seconds delay.",
+      "description_original": "You explode dealing area [c=#DB7116]fire damage[/c] for %s with %s seconds delay.",
+      "description": "You explode dealing area fire damage for 1.76× reference damage with 2 seconds delay.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
-      "area_of_effect": [
-        "3x3"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
       ],
-      "pros": "+ Good DMG",
-      "cons": "- Small AoE- Gets outclassed by others fire combinations.",
+      "extraMultiplier": [
+        1.1,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1389,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloTerraFogo.gif",
+      "community_description": "You explode dealing damage to all enemies within range with a small delay",
+      "community_pros": "+ Good DMG",
+      "community_cons": "- Small AoE- Gets outclassed by others fire combinations.",
       "legacy_damage_per_hit": 184.0,
       "legacy_hit_count": 1.0
     },
@@ -782,22 +1920,52 @@
         "ice"
       ],
       "combination": "❄️ 🌿 ❄️",
+      "name": "Ice Earth Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Starts to rain ice from your position expading up to 4SQM.",
+      "description_template": "Deals area ice damage for %s around you.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s around you.",
+      "description": "Deals area ice damage for 1.76× reference damage around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "GFB"
+        "Around caster"
       ],
-      "pros": "+ Great DMG + Good AoE",
-      "cons": "- Enemies can dodge when coming towards you",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.1
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1397,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloTerraGelo.gif",
+      "community_description": "Starts to rain ice from your position expading up to 4SQM.",
+      "community_pros": "+ Great DMG + Good AoE",
+      "community_cons": "- Enemies can dodge when coming towards you",
       "legacy_damage_per_hit": 170.0,
       "legacy_hit_count": null
     },
@@ -808,22 +1976,55 @@
         "energy"
       ],
       "combination": "❄️ 🌿 ⚡",
+      "name": "Ice Earth Energy",
       "documented": true,
-      "element": "⚡❄️ 🌿🔥 (Multi-Elemental)",
+      "element": "⚡❄️🌿🔥 (Multi-Elemental)",
+      "damage_types": [
+        "fire",
+        "ice",
+        "energy",
+        "earth"
+      ],
       "rating": "S",
-      "description": "Launches a beam uniting the power of the four elements.",
+      "description_template": "Deals fire damage, ice damage, energy damage and earth damage for %s in a straight line.",
+      "description_original": "Deals [c=#DB7116]fire damage[/c], [c=#32AACD]ice damage[/c], [c=#B572E3]energy damage[/c] and [c=#63A50C]earth damage[/c] for %s in a straight line.",
+      "description": "Deals fire damage, ice damage, energy damage and earth damage for 1.6× reference damage in a straight line.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Beam"
+        "Line"
       ],
-      "pros": "+ Awesome DMG + Multi-elemental",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.0
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1381,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloTerraRaio.gif",
+      "community_description": "Launches a beam uniting the power of the four elements.",
+      "community_pros": "+ Awesome DMG + Multi-elemental",
+      "community_cons": "",
       "legacy_damage_per_hit": 141.0,
       "legacy_hit_count": 4.0
     },
@@ -834,23 +2035,49 @@
         "earth"
       ],
       "combination": "❄️ 🌿 🌿",
+      "name": "Ice Earth Earth",
       "documented": true,
-      "element": "🌿 (Earth)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "B",
-      "description": "Detonate the DoTs from the selected target",
+      "description_template": "Detonates all damage over time effects on the selected target increasing their damage by %s.",
+      "description_original": "Detonates all damage over time effects on the selected target increasing their damage by %s.",
+      "description": "Detonates all damage over time effects on the selected target increasing their damage by 4%.",
       "types": [
-        "💥Damage",
-        "🩸DoT"
+        "Buff",
+        "DoT",
+        "Detonation"
       ],
       "categories": [
-        "Single Target"
+        "Support",
+        "Utility"
       ],
-      "area_of_effect": [
-        "Strike (Single)"
+      "area_of_effect": [],
+      "formula": [
+        [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
       ],
-      "pros": "+ Can finish other players/enviroments DoTs",
-      "cons": "- Single Target",
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%"
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1373,
+      "source_parameter_mismatch": false,
       "preview_filename": "GeloTerraTerra.gif",
+      "community_description": "Detonate the DoTs from the selected target",
+      "community_pros": "+ Can finish other players/enviroments DoTs",
+      "community_cons": "- Single Target",
       "legacy_damage_per_hit": 9.0,
       "legacy_hit_count": 1.0
     },
@@ -861,22 +2088,50 @@
         "fire"
       ],
       "combination": "⚡ 🔥 🔥",
+      "name": "Energy Fire Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "A",
-      "description": "Constantly attacks selected enemy with fire arrows.",
+      "description_template": "Deals fire damage four times for %s to the selected target.",
+      "description_original": "Deals [c=#DB7116]fire damage[/c] four times for %s to the selected target.",
+      "description": "Deals fire damage four times for 0.72× reference damage to the selected target.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "Single Target"
       ],
-      "area_of_effect": [
-        "Strike (Single)"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+Great Sustained DMG",
-      "cons": "- Outclassed by fire orb combination ",
+      "extraMultiplier": [
+        0.45
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1197,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioFogoFogo.gif",
+      "community_description": "Constantly attacks selected enemy with fire arrows.",
+      "community_pros": "+Great Sustained DMG",
+      "community_cons": "- Outclassed by fire orb combination ",
       "legacy_damage_per_hit": 37.0,
       "legacy_hit_count": 8.0
     },
@@ -887,22 +2142,52 @@
         "ice"
       ],
       "combination": "⚡ 🔥 ❄️",
+      "name": "Energy Fire Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Cross-Shaped Ice Spikes",
+      "description_template": "Deals area ice damage for %s in an \"+\" shape around you.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s in an \"+\" shape around you.",
+      "description": "Deals area ice damage for 1.84× reference damage in an \"+\" shape around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Cross-Shaped"
+        "Around caster"
       ],
-      "pros": "+ Good DMG + Good AoE",
-      "cons": "- It’s cross shaped",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.15
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1205,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioFogoGelo.gif",
+      "community_description": "Cross-Shaped Ice Spikes",
+      "community_pros": "+ Good DMG + Good AoE",
+      "community_cons": "- It’s cross shaped",
       "legacy_damage_per_hit": 181.0,
       "legacy_hit_count": 1.0
     },
@@ -913,22 +2198,52 @@
         "energy"
       ],
       "combination": "⚡ 🔥 ⚡",
+      "name": "Energy Fire Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "A",
-      "description": "Summons electric vines to attack two times in an x formation.",
+      "description_template": "Deals area energy damage for %s in an \"X\" shape around you.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] for %s in an \"X\" shape around you.",
+      "description": "Deals area energy damage for 2.08× reference damage in an \"X\" shape around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "X-Shaped"
+        "Around caster"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.3
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1189,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioFogoRaio.gif",
+      "community_description": "Summons electric vines to attack two times in an x formation.",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 160.0,
       "legacy_hit_count": 2.0
     },
@@ -938,15 +2253,54 @@
         "fire",
         "earth"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "⚡ 🔥 🌿",
+      "name": "Energy Fire Earth",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
-      "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "description_template": "Deals delayed earth damage for %s in random locations around you.",
+      "description_original": "Deals delayed [c=#63A50C]earth damage[/c] for %s in random locations around you.",
+      "description": "Deals delayed earth damage for 2.4× reference damage in random locations around you.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Random locations",
+        "Around caster"
+      ],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.5
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1181,
+      "source_parameter_mismatch": false,
+      "preview_filename": "RaioFogoTerra.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -957,22 +2311,52 @@
         "fire"
       ],
       "combination": "⚡ ❄️ 🔥",
+      "name": "Energy Ice Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "B",
-      "description": "Creates orbs in all four directions that move in a straight line and return to you dealing damage to all enemies on its path",
+      "description_template": "Creates orbs in all four directions that move in a straight line and returning to you dealing fire damage for %s to all enemies on its path.",
+      "description_original": "Creates orbs in all four directions that move in a straight line and returning to you dealing [c=#DB7116]fire damage[/c] for %s to all enemies on its path.",
+      "description": "Creates orbs in all four directions that move in a straight line and returning to you dealing fire damage for 1.12× reference damage to all enemies on its path.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Cross-Shaped"
+        "Line"
       ],
-      "pros": "+ Good DMG",
-      "cons": "- Bad AoE - Enemies can dodge",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.7
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1229,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioGeloFogo.gif",
+      "community_description": "Creates orbs in all four directions that move in a straight line and return to you dealing damage to all enemies on its path",
+      "community_pros": "+ Good DMG",
+      "community_cons": "- Bad AoE - Enemies can dodge",
       "legacy_damage_per_hit": 88.0,
       "legacy_hit_count": null
     },
@@ -983,24 +2367,54 @@
         "ice"
       ],
       "combination": "⚡ ❄️ ❄️",
+      "name": "Energy Ice Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Creates a shockwave dealing damage to all surrounding enemies pulling them back",
+      "description_template": "Creates an expanding wave around you pulling all enemies and dealing ice damage for %s.",
+      "description_original": "Creates an expanding wave around you pulling all enemies and dealing [c=#32AACD]ice damage[/c] for %s.",
+      "description": "Creates an expanding wave around you pulling all enemies and dealing ice damage for 1.6× reference damage.",
       "types": [
-        "💥Damage",
-        "🧊CC"
+        "Damage",
+        "CC"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "Utility",
+        "AoE"
       ],
       "area_of_effect": [
-        "UE"
+        "Around caster"
       ],
-      "pros": "+ Good DMG + Good AoE",
-      "cons": "- Pull CC is kinda useless",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.0
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1237,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioGeloGelo.gif",
+      "community_description": "Creates a shockwave dealing damage to all surrounding enemies pulling them back",
+      "community_pros": "+ Good DMG + Good AoE",
+      "community_cons": "- Pull CC is kinda useless",
       "legacy_damage_per_hit": 144.0,
       "legacy_hit_count": null
     },
@@ -1011,24 +2425,76 @@
         "energy"
       ],
       "combination": "⚡ ❄️ ⚡",
+      "name": "Energy Ice Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "B",
-      "description": "Creates a slowly expanding wave around you slowing down all enemies and dealing some damage",
+      "description_template": "Creates a slowly expanding wave around you slowing down all enemies by %s for %s seconds and dealing energy damage for %s.",
+      "description_original": "Creates a slowly expanding wave around you slowing down all enemies by %s for %s seconds and dealing [c=#B572E3]energy damage[/c] for %s.",
+      "description": "Creates a slowly expanding wave around you slowing down all enemies by 25% for 4 seconds and dealing energy damage for 1.6× reference damage.",
       "types": [
-        "💥Damage",
-        "🧊CC"
+        "Damage",
+        "CC"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "Utility",
+        "AoE"
       ],
       "area_of_effect": [
-        "UE"
+        "Around caster"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          25,
+          25,
+          25,
+          25,
+          25
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        null,
+        1.0
+      ],
+      "applyMultipliers": [
+        3
+      ],
+      "symbol": [
+        "%",
+        "",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        3
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1221,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioGeloRaio.gif",
+      "community_description": "Creates a slowly expanding wave around you slowing down all enemies and dealing some damage",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 139.0,
       "legacy_hit_count": null
     },
@@ -1039,24 +2505,81 @@
         "earth"
       ],
       "combination": "⚡ ❄️ 🌿",
+      "name": "Energy Ice Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "B",
-      "description": "Shoots projectiles to random enemies that bounce up to three times applying DoTs.",
+      "description_template": "Shoots up to three projectiles to a random enemies dealing earth damage for %s that bounces up to three times applying damage over time that deals earth damage for %s every %s seconds for %s seconds.",
+      "description_original": "Shoots up to three projectiles to a random enemies dealing [c=#63A50C]earth damage[/c] for %s that bounces up to three times applying damage over time that deals [c=#63A50C]earth damage[/c] for %s every %s seconds for %s seconds.",
+      "description": "Shoots up to three projectiles to a random enemies dealing earth damage for 0.8× reference damage that bounces up to three times applying damage over time that deals earth damage for 0.1× reference damage every 2 seconds for 8 seconds.",
       "types": [
-        "💥Damage",
-        "🩸DoT"
+        "Damage",
+        "DoT"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Bounce",
-        "Strike (Single)"
+        "Bounce"
       ],
-      "pros": "+ Moderate DMG ",
-      "cons": "- Max 4 monsters hit",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      ],
+      "extraMultiplier": [
+        0.5,
+        null,
+        null,
+        null
+      ],
+      "applyMultipliers": [
+        1,
+        2
+      ],
+      "symbol": [],
+      "flags": "{FLAGS_COMBAT_HEALTH_IS_WAND, FLAGS_COMBAT_HEALTH_IS_CONDITION}",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1,
+        2
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1213,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioGeloTerra.gif",
+      "community_description": "Shoots projectiles to random enemies that bounce up to three times applying DoTs.",
+      "community_pros": "+ Moderate DMG ",
+      "community_cons": "- Max 4 monsters hit",
       "legacy_damage_per_hit": 68.0,
       "legacy_hit_count": null
     },
@@ -1067,23 +2590,50 @@
         "fire"
       ],
       "combination": "⚡ ⚡ 🔥",
+      "name": "Energy Energy Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "C",
-      "description": "Shoots a projectile to the selected destination exploding and releasing up to three fireballs that move in random directions",
+      "description_template": "Shoots a projectile to the selected or random enemy within range exploding and releasing up to three energy balls that move in random directions dealing fire damage for %s.",
+      "description_original": "Shoots a projectile to the selected or random enemy within range exploding and releasing up to three energy balls that move in random directions dealing [c=#DB7116]fire damage[/c] for %s.",
+      "description": "Shoots a projectile to the selected or random enemy within range exploding and releasing up to three energy balls that move in random directions dealing fire damage for 0.24× reference damage.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
-        "AoE"
+        "Single Target"
       ],
-      "area_of_effect": [
-        "Random",
-        "Walking"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "",
-      "cons": "- Need to be used in a closed space to achieve full potential",
+      "extraMultiplier": [
+        0.15
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1165,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioRaioFogo.gif",
+      "community_description": "Shoots a projectile to the selected destination exploding and releasing up to three fireballs that move in random directions",
+      "community_pros": "",
+      "community_cons": "- Need to be used in a closed space to achieve full potential",
       "legacy_damage_per_hit": 23.0,
       "legacy_hit_count": null
     },
@@ -1094,22 +2644,51 @@
         "ice"
       ],
       "combination": "⚡ ⚡ ❄️",
+      "name": "Energy Energy Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Cross-shaped ice rain",
+      "description_template": "Deals area ice damage for %s around the selected target.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s around the selected target.",
+      "description": "Deals area ice damage for 1.84× reference damage around the selected target.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
-        "AoE"
+        "AoE",
+        "Single Target"
       ],
-      "area_of_effect": [
-        "Cross-Shaped"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+ Great DMG + Can hit more than once if ",
-      "cons": "- Enemies can dodge by walking in the right time",
+      "extraMultiplier": [
+        1.15
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1173,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioRaioGelo.gif",
+      "community_description": "Cross-shaped ice rain",
+      "community_pros": "+ Great DMG + Can hit more than once if ",
+      "community_cons": "- Enemies can dodge by walking in the right time",
       "legacy_damage_per_hit": 158.0,
       "legacy_hit_count": null
     },
@@ -1120,22 +2699,53 @@
         "energy"
       ],
       "combination": "⚡ ⚡ ⚡",
+      "name": "Energy Energy Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "A",
-      "description": "Thunderstorms that randomly strike around you",
+      "description_template": "Deals area energy damage for %s in random locations around you.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] for %s in random locations around you.",
+      "description": "Deals area energy damage for 1.36× reference damage in random locations around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Rain"
+        "Random locations",
+        "Around caster"
       ],
-      "pros": "+ Great DMG + Can cover a great area",
-      "cons": "- RNG reliant to hit the enemies",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.85
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1157,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioRaioRaio.gif",
+      "community_description": "Thunderstorms that randomly strike around you",
+      "community_pros": "+ Great DMG + Can cover a great area",
+      "community_cons": "- RNG reliant to hit the enemies",
       "legacy_damage_per_hit": 105.0,
       "legacy_hit_count": null
     },
@@ -1145,15 +2755,51 @@
         "energy",
         "earth"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "⚡ ⚡ 🌿",
+      "name": "Energy Energy Earth",
+      "documented": true,
+      "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
+      "description_template": "Creates a sphere in front of you that slowly moves forward dealing earth damage to all enemies on its path for %s.",
+      "description_original": "Creates a sphere in front of you that slowly moves forward dealing [c=#63A50C]earth damage[/c] to all enemies on its path for %s.",
+      "description": "Creates a sphere in front of you that slowly moves forward dealing earth damage to all enemies on its path for 0.96× reference damage.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
       "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.6
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1149,
+      "source_parameter_mismatch": false,
+      "preview_filename": "RaioRaioTerra.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -1164,23 +2810,73 @@
         "fire"
       ],
       "combination": "⚡ 🌿 🔥",
+      "name": "Energy Earth Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "C",
-      "description": "Creates four glyphs around you that explode after five seconds dealing damage",
+      "description_template": "Creates up to %s mines in random locations around you that explode after %s seconds, dealing area fire damage for %s.",
+      "description_original": "Creates up to %s mines in random locations around you that explode after %s seconds, dealing area [c=#DB7116]fire damage[/c] for %s.",
+      "description": "Creates up to 4 mines in random locations around you that explode after 5 seconds, dealing area fire damage for 2.8× reference damage.",
       "types": [
-        "💥Damage",
-        "💣Bomb"
+        "Damage",
+        "Trap"
       ],
       "categories": [
+        "Utility",
         "AoE"
       ],
       "area_of_effect": [
-        "GFB"
+        "Random locations",
+        "Around caster"
       ],
-      "pros": "+ Good AoE + Great DMG if you hit more than one glyph",
-      "cons": "- Needs to be used in closed spaces to be effective",
+      "formula": [
+        [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        null,
+        null,
+        1.75
+      ],
+      "applyMultipliers": [
+        3
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        3
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1133,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioTerraFogo.gif",
+      "community_description": "Creates four glyphs around you that explode after five seconds dealing damage",
+      "community_pros": "+ Good AoE + Great DMG if you hit more than one glyph",
+      "community_cons": "- Needs to be used in closed spaces to be effective",
       "legacy_damage_per_hit": 146.0,
       "legacy_hit_count": null
     },
@@ -1191,23 +2887,51 @@
         "ice"
       ],
       "combination": "⚡ 🌿 ❄️",
+      "name": "Energy Earth Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Attacks the target in front of you with ice strikes.",
+      "description_template": "Deals area ice damage twice for %s around the selected target.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] twice for %s around the selected target.",
+      "description": "Deals area ice damage twice for 1.52× reference damage around the selected target.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
-        "AoE"
+        "AoE",
+        "Single Target"
       ],
-      "area_of_effect": [
-        "Strike (Single)",
-        "3x3"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+ Great DMG + Reliable AoE around the main target",
-      "cons": "- Can miss if the enemy runs very fast ",
+      "extraMultiplier": [
+        0.95
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1141,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioTerraGelo.gif",
+      "community_description": "Attacks the target in front of you with ice strikes.",
+      "community_pros": "+ Great DMG + Reliable AoE around the main target",
+      "community_cons": "- Can miss if the enemy runs very fast ",
       "legacy_damage_per_hit": 75.0,
       "legacy_hit_count": 2.0
     },
@@ -1218,24 +2942,62 @@
         "energy"
       ],
       "combination": "⚡ 🌿 ⚡",
+      "name": "Energy Earth Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "D",
-      "description": "Creates three explosions around you with a small delay that paralyze all enemies within range and shoot up to six projectiles to enemies that are not within range",
+      "description_template": "Deals area energy damage for %s in three random locations around you and shoots up to two projectiles from each location at random enemies within range, dealing energy damage for %s.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] for %s in three random locations around you and shoots up to two projectiles from each location at random enemies within range, dealing [c=#B572E3]energy damage[/c] for %s.",
+      "description": "Deals area energy damage for 0.88× reference damage in three random locations around you and shoots up to two projectiles from each location at random enemies within range, dealing energy damage for 0.88× reference damage.",
       "types": [
-        "💥Damage",
-        "🧊CC"
+        "Damage"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "AoE"
       ],
       "area_of_effect": [
-        "Random"
+        "Random locations",
+        "Around caster"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.55,
+        0.55
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1,
+        2
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1125,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioTerraRaio.gif",
+      "community_description": "Creates three explosions around you with a small delay that paralyze all enemies within range and shoot up to six projectiles to enemies that are not within range",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 75.0,
       "legacy_hit_count": null
     },
@@ -1246,22 +3008,52 @@
         "earth"
       ],
       "combination": "⚡ 🌿 🌿",
+      "name": "Energy Earth Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "S",
-      "description": "Summons rocks from the ground to attack enemies around you.",
+      "description_template": "Deals area earth damage for %s around you.",
+      "description_original": "Deals area [c=#63A50C]earth damage[/c] for %s around you.",
+      "description": "Deals area earth damage for 1.28× reference damage around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "UE"
+        "Around caster"
       ],
-      "pros": "+ Great Damage + Good AoE",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.8
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1117,
+      "source_parameter_mismatch": false,
       "preview_filename": "RaioTerraTerra.gif",
+      "community_description": "Summons rocks from the ground to attack enemies around you.",
+      "community_pros": "+ Great Damage + Good AoE",
+      "community_cons": "",
       "legacy_damage_per_hit": 94.0,
       "legacy_hit_count": 2.0
     },
@@ -1271,15 +3063,56 @@
         "fire",
         "fire"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "🌿 🔥 🔥",
+      "name": "Earth Fire Fire",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
-      "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "description_template": "Deals area fire damage for %s in random locations around you.",
+      "description_original": "Deals area [c=#DB7116]fire damage[/c] for %s in random locations around you.",
+      "description": "Deals area fire damage for 1.6× reference damage in random locations around you.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Random locations",
+        "Around caster"
+      ],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.0,
+        null,
+        null
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1069,
+      "source_parameter_mismatch": false,
+      "preview_filename": "TerraFogoFogo.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -1290,23 +3123,54 @@
         "ice"
       ],
       "combination": "🌿 🔥 ❄️",
+      "name": "Earth Fire Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "B",
-      "description": "Creates a walking ice disk in front of you that deals damage to everything it touches",
+      "description_template": "Deals area ice damage for %s in front of you in a line three tiles wide.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s in front of you in a line three tiles wide.",
+      "description": "Deals area ice damage for 1.152× reference damage in front of you in a line three tiles wide.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Beam",
-        "Walking"
+        "Line"
       ],
-      "pros": "+ Good DMG + Okay Hitbox for a beam",
-      "cons": "- Enemies need to run for the spell to be effective",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        0.72,
+        null,
+        null
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1077,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraFogoGelo.gif",
+      "community_description": "Creates a walking ice disk in front of you that deals damage to everything it touches",
+      "community_pros": "+ Good DMG + Okay Hitbox for a beam",
+      "community_cons": "- Enemies need to run for the spell to be effective",
       "legacy_damage_per_hit": 110.0,
       "legacy_hit_count": null
     },
@@ -1317,24 +3181,76 @@
         "energy"
       ],
       "combination": "🌿 🔥 ⚡",
+      "name": "Earth Fire Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "C",
-      "description": "Summons an electrical sphere at your location that attacks nearby enemies and has a chance to stun them.",
+      "description_template": "Deals area energy damage three times for %s around you.\n\nWhile the spell is active, you are immobilized, but all your resistances are increased by %s.\n\nThe third attack stuns all enemies within range for %s seconds.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] three times for %s around you.\n\nWhile the spell is active, you are immobilized, but all your resistances are increased by %s.\n\nThe third attack stuns all enemies within range for %s seconds.",
+      "description": "Deals area energy damage three times for 0.8× reference damage around you.\n\nWhile the spell is active, you are immobilized, but all your resistances are increased by 50%.\n\nThe third attack stuns all enemies within range for 2 seconds.",
       "types": [
-        "💥Damage",
-        "🧊CC"
+        "Damage",
+        "CC"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "Utility",
+        "AoE"
       ],
       "area_of_effect": [
-        "Cross-Shaped"
+        "Around caster"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          50,
+          50,
+          50,
+          50,
+          50
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "extraMultiplier": [
+        0.5,
+        null,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [
+        "",
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1061,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraFogoRaio.gif",
+      "community_description": "Summons an electrical sphere at your location that attacks nearby enemies and has a chance to stun them.",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 75.0,
       "legacy_hit_count": 3.0
     },
@@ -1345,23 +3261,59 @@
         "earth"
       ],
       "combination": "🌿 🔥 🌿",
+      "name": "Earth Fire Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "B",
-      "description": "Shoots a plant that follow the enemy dealing damage to all enemies on its path. When it reaches the enemy, explodes dealing damage to all enemies around (3x3)",
+      "description_template": "Shoots a plant that follow the enemy dealing earth damage to all enemies on its path for %s.\n\nWhen it reaches the enemy, explodes dealing area earth damage for %s.",
+      "description_original": "Shoots a plant that follow the enemy dealing [c=#63A50C]earth damage[/c] to all enemies on its path for %s.\n\nWhen it reaches the enemy, explodes dealing area [c=#63A50C]earth damage[/c] for %s.",
+      "description": "Shoots a plant that follow the enemy dealing earth damage to all enemies on its path for 2.08× reference damage.\n\nWhen it reaches the enemy, explodes dealing area earth damage for 2.08× reference damage.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
-      "area_of_effect": [
-        "Strike (Single)",
-        "3x3"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
       ],
-      "pros": "+ Good DMG + Can hit multiple monsters on the path",
-      "cons": "",
+      "extraMultiplier": [
+        1.3,
+        1.3
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1,
+        2
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1053,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraFogoTerra.gif",
+      "community_description": "Shoots a plant that follow the enemy dealing damage to all enemies on its path. When it reaches the enemy, explodes dealing damage to all enemies around (3x3)",
+      "community_pros": "+ Good DMG + Can hit multiple monsters on the path",
+      "community_cons": "",
       "legacy_damage_per_hit": 198.0,
       "legacy_hit_count": 1.0
     },
@@ -1371,15 +3323,55 @@
         "ice",
         "fire"
       ],
-      "documented": false,
-      "element": null,
+      "combination": "🌿 ❄️ 🔥",
+      "name": "Earth Ice Fire",
+      "documented": true,
+      "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": null,
-      "description": null,
-      "types": [],
-      "categories": [],
-      "area_of_effect": [],
-      "pros": "",
-      "cons": "",
+      "description_template": "Deals area fire damage for %s in front of you in a line three tiles wide.",
+      "description_original": "Deals area [c=#DB7116]fire damage[/c] for %s in front of you in a line three tiles wide.",
+      "description": "Deals area fire damage for 2.08× reference damage in front of you in a line three tiles wide.",
+      "types": [
+        "Damage"
+      ],
+      "categories": [
+        "AoE"
+      ],
+      "area_of_effect": [
+        "Line"
+      ],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.3,
+        null,
+        null
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1101,
+      "source_parameter_mismatch": false,
+      "preview_filename": "TerraGeloFogo.gif",
+      "community_description": null,
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": null,
       "legacy_hit_count": null
     },
@@ -1390,25 +3382,72 @@
         "ice"
       ],
       "combination": "🌿 ❄️ ❄️",
+      "name": "Earth Ice Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "A",
-      "description": "Creates an icy explosion around the caster and then gives an aura that constantly deals damage to enemies next to you",
+      "description_template": "Deals area ice damage for %s around you, then deals area ice damage for %s around you every second for %s seconds.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s around you, then deals area [c=#32AACD]ice damage[/c] for %s around you every second for %s seconds.",
+      "description": "Deals area ice damage for 1.28× reference damage around you, then deals area ice damage for 0.64× reference damage around you every second for 10 seconds.",
       "types": [
-        "🌀Aura",
-        "💥Damage",
-        "🧩Buff"
+        "Damage"
       ],
       "categories": [
-        "AoE",
-        "Support"
+        "AoE"
       ],
       "area_of_effect": [
-        "Self"
+        "Around caster"
       ],
-      "pros": "+ Good DMG + Buff phys resistance",
-      "cons": "- Removes other buffs (and even light spell effect)",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      ],
+      "extraMultiplier": [
+        0.8,
+        0.4,
+        null
+      ],
+      "applyMultipliers": [
+        1,
+        2
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1,
+        2
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1109,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraGeloGelo.gif",
+      "community_description": "Creates an icy explosion around the caster and then gives an aura that constantly deals damage to enemies next to you",
+      "community_pros": "+ Good DMG + Buff phys resistance",
+      "community_cons": "- Removes other buffs (and even light spell effect)",
       "legacy_damage_per_hit": 45.0,
       "legacy_hit_count": 11.0
     },
@@ -1419,23 +3458,71 @@
         "energy"
       ],
       "combination": "🌿 ❄️ ⚡",
+      "name": "Earth Ice Energy",
       "documented": true,
-      "element": "⚡ (Energy)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "F",
-      "description": "Gives an aura that increases the movement speed, decreases the cooldown of all spells and 25% of maximum barrier",
+      "description_template": "Restores %s of maximum barrier points, increases movement speed by %s, and decreases cooldown of all spells by %s for %s seconds.",
+      "description_original": "Restores %s of maximum barrier points, increases movement speed by %s, and decreases cooldown of all spells by %s for %s seconds.",
+      "description": "Restores 20% of maximum barrier points, increases movement speed by 40, and decreases cooldown of all spells by 10% for 8 seconds.",
       "types": [
-        "🧩Buff",
-        "🛡️Barrier"
+        "Barrier",
+        "Buff"
       ],
       "categories": [
         "Support"
       ],
-      "area_of_effect": [
-        "Self"
+      "area_of_effect": [],
+      "formula": [
+        [
+          20,
+          25,
+          30,
+          35,
+          40
+        ],
+        [
+          40,
+          60,
+          80,
+          100,
+          120
+        ],
+        [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        [
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
       ],
-      "pros": "",
-      "cons": "- Low values and duration",
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%",
+        "",
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1093,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraGeloRaio.gif",
+      "community_description": "Gives an aura that increases the movement speed, decreases the cooldown of all spells and 25% of maximum barrier",
+      "community_pros": "",
+      "community_cons": "- Low values and duration",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -1446,23 +3533,63 @@
         "earth"
       ],
       "combination": "🌿 ❄️ 🌿",
+      "name": "Earth Ice Earth",
       "documented": true,
-      "element": "🌿 (Earth)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "C",
-      "description": "Gives 50% of your barrier and increases the barrier regeneration by 4% for 30 seconds.",
+      "description_template": "Restores %s of maximum barrier points and increases barrier points regeneration by %s for %s seconds.",
+      "description_original": "Restores %s of maximum barrier points and increases barrier points regeneration by %s for %s seconds.",
+      "description": "Restores 40% of maximum barrier points and increases barrier points regeneration by 2% for 30 seconds.",
       "types": [
-        "🧩Buff",
-        "🛡️Barrier"
+        "Barrier",
+        "Buff"
       ],
       "categories": [
         "Support"
       ],
-      "area_of_effect": [
-        "Self"
+      "area_of_effect": [],
+      "formula": [
+        [
+          40,
+          45,
+          50,
+          55,
+          60
+        ],
+        [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        [
+          30,
+          30,
+          30,
+          30,
+          30
+        ]
       ],
-      "pros": "+ Recovers a good amount of barrier",
-      "cons": "- Buff has low duration - There are other much better ways to recover the barrier",
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%",
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1085,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraGeloTerra.gif",
+      "community_description": "Gives 50% of your barrier and increases the barrier regeneration by 4% for 30 seconds.",
+      "community_pros": "+ Recovers a good amount of barrier",
+      "community_cons": "- Buff has low duration - There are other much better ways to recover the barrier",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -1473,24 +3600,58 @@
         "fire"
       ],
       "combination": "🌿 ⚡ 🔥",
+      "name": "Earth Energy Fire",
       "documented": true,
-      "element": "🔥 (Fire)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "F",
-      "description": "Creates impassable and indestructible walls around you that disappear after six seconds. It also gives you 35% of your barrier",
+      "description_template": "Creates impassable barricades for enemies around you that disappear after %s seconds.\n\nRestores %s of maximum barrier points.",
+      "description_original": "Creates impassable barricades for enemies around you that disappear after %s seconds.\n\nRestores %s of maximum barrier points.",
+      "description": "Creates impassable barricades for enemies around you that disappear after 10 seconds.\n\nRestores 25% of maximum barrier points.",
       "types": [
-        "🧱Wall",
-        "🛡️Barrier"
+        "Barrier",
+        "Wall"
       ],
       "categories": [
-        "Utility",
-        "Support"
+        "Support",
+        "Utility"
       ],
       "area_of_effect": [
-        "Self"
+        "Around caster"
       ],
-      "pros": "-",
-      "cons": "- Just use Barricade instead for walls and any other spell for barrier.",
+      "formula": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        [
+          25,
+          30,
+          35,
+          40,
+          45
+        ]
+      ],
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "",
+        "%"
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1037,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraRaioFogo.gif",
+      "community_description": "Creates impassable and indestructible walls around you that disappear after six seconds. It also gives you 35% of your barrier",
+      "community_pros": "-",
+      "community_cons": "- Just use Barricade instead for walls and any other spell for barrier.",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -1501,22 +3662,62 @@
         "ice"
       ],
       "combination": "🌿 ⚡ ❄️",
+      "name": "Earth Energy Ice",
       "documented": true,
-      "element": "❄️ (Ice)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "S",
-      "description": "Increase your element resistances and damage dealt for 10 minutes",
+      "description_template": "Damage resistance increased by %s and fire, ice, energy, and earth damage increased by %s.\n\nThe effect lasts %s minutes.",
+      "description_original": "Damage resistance increased by %s and [c=#DB7116]fire[/c], [c=#32AACD]ice[/c], [c=#B572E3]energy[/c], and [c=#63A50C]earth[/c] damage increased by %s.\n\nThe effect lasts %s minutes.",
+      "description": "Damage resistance increased by 4% and fire, ice, energy, and earth damage increased by 4%.\n\nThe effect lasts 60 minutes.",
       "types": [
-        "🧩Buff"
+        "Buff"
       ],
       "categories": [
         "Support"
       ],
-      "area_of_effect": [
-        "Self"
+      "area_of_effect": [],
+      "formula": [
+        [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          60,
+          60,
+          60,
+          60,
+          60
+        ]
       ],
-      "pros": "+ Buff useful stats + Value scales with points spent on Runic Invocation",
-      "cons": "",
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%",
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1045,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraRaioGelo.gif",
+      "community_description": "Increase your element resistances and damage dealt for 10 minutes",
+      "community_pros": "+ Buff useful stats + Value scales with points spent on Runic Invocation",
+      "community_cons": "",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -1527,24 +3728,76 @@
         "energy"
       ],
       "combination": "🌿 ⚡ ⚡",
+      "name": "Earth Energy Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "D",
-      "description": "Creates a quickly spreading wave increasing movement speed of you and your allies. Explodes when finish spreading",
+      "description_template": "Deals area energy damage for %s around you.\n\nIncreases movement speed by %s for %s seconds for you and your party members within range.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] for %s around you.\n\nIncreases movement speed by %s for %s seconds for you and your party members within range.",
+      "description": "Deals area energy damage for 1.6× reference damage around you.\n\nIncreases movement speed by 25% for 12 seconds for you and your party members within range.",
       "types": [
-        "💥Damage",
-        "🧩Buff"
+        "Damage",
+        "Buff"
       ],
       "categories": [
-        "AoE",
-        "Support"
+        "Support",
+        "AoE"
       ],
       "area_of_effect": [
-        "GFB"
+        "Around caster"
       ],
-      "pros": "",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          25,
+          25,
+          25,
+          25,
+          25
+        ],
+        [
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      ],
+      "extraMultiplier": [
+        1.0,
+        null,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [
+        "",
+        "%",
+        ""
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 1029,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraRaioRaio.gif",
+      "community_description": "Creates a quickly spreading wave increasing movement speed of you and your allies. Explodes when finish spreading",
+      "community_pros": "",
+      "community_cons": "",
       "legacy_damage_per_hit": 157.0,
       "legacy_hit_count": 1.0
     },
@@ -1555,23 +3808,48 @@
         "earth"
       ],
       "combination": "🌿 ⚡ 🌿",
+      "name": "Earth Energy Earth",
       "documented": true,
-      "element": "🌿 (Earth)",
+      "element": "Non-damage effect",
+      "damage_types": [],
       "rating": "C",
-      "description": "Cleanse all damage over time effects and gives 50% of your barrier",
+      "description_template": "Removes all damage over time effects and restores %s of maximum barrier points.",
+      "description_original": "Removes all damage over time effects and restores %s of maximum barrier points.",
+      "description": "Removes all damage over time effects and restores 40% of maximum barrier points.",
       "types": [
-        "✨Cleanse",
-        "🛡️Barrier"
+        "Barrier",
+        "DoT",
+        "Cleanse"
       ],
       "categories": [
         "Support"
       ],
-      "area_of_effect": [
-        "Self"
+      "area_of_effect": [],
+      "formula": [
+        [
+          40,
+          50,
+          60,
+          70,
+          80
+        ]
       ],
-      "pros": "+ Recovers a good amount of barrier",
-      "cons": "- There are other, much better ways to recover the barrier",
+      "extraMultiplier": [],
+      "applyMultipliers": [],
+      "symbol": [
+        "%"
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_NONE",
+      "combatType": "COMBAT_NONE",
+      "damage_indices": [],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 1021,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraRaioTerra.gif",
+      "community_description": "Cleanse all damage over time effects and gives 50% of your barrier",
+      "community_pros": "+ Recovers a good amount of barrier",
+      "community_cons": "- There are other, much better ways to recover the barrier",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -1582,22 +3860,72 @@
         "fire"
       ],
       "combination": "🌿 🌿 🔥",
+      "name": "Earth Earth Fire",
       "documented": true,
       "element": "🔥 (Fire)",
+      "damage_types": [
+        "fire"
+      ],
       "rating": "D",
-      "description": "Marks all enemies within range, all your damage is increased to enemies with the mark",
+      "description_template": "Deals area fire damage for %s and marks all enemies within range for %s seconds. Your damage is increased by %s against marked enemies.",
+      "description_original": "Deals area [c=#DB7116]fire damage[/c] for %s and marks all enemies within range for %s seconds. Your damage is increased by %s against marked enemies.",
+      "description": "Deals area fire damage for 0.8× reference damage and marks all enemies within range for 10 seconds. Your damage is increased by 10% against marked enemies.",
       "types": [
-        "💀Debuff"
+        "Damage"
       ],
       "categories": [
-        "Utility"
+        "AoE"
       ],
-      "area_of_effect": [
-        "GFB"
+      "area_of_effect": [],
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        [
+          10,
+          12,
+          14,
+          16,
+          18
+        ]
       ],
-      "pros": "+ Can be useful with a party",
-      "cons": "- Lasts 10 seconds - Doesn’t deal damage",
+      "extraMultiplier": [
+        0.5,
+        null,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [
+        "",
+        "",
+        "%"
+      ],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_FIREDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 436,
+      "color": "#FF8C00",
+      "source_line": 1005,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraTerraFogo.gif",
+      "community_description": "Marks all enemies within range, all your damage is increased to enemies with the mark",
+      "community_pros": "+ Can be useful with a party",
+      "community_cons": "- Lasts 10 seconds - Doesn’t deal damage",
       "legacy_damage_per_hit": 0.0,
       "legacy_hit_count": 0.0
     },
@@ -1608,22 +3936,52 @@
         "ice"
       ],
       "combination": "🌿 🌿 ❄️",
+      "name": "Earth Earth Ice",
       "documented": true,
       "element": "❄️ (Ice)",
+      "damage_types": [
+        "ice"
+      ],
       "rating": "B",
-      "description": "Summons a wave of long-range frozen vines to attack in front of you",
+      "description_template": "Deals area ice damage for %s in front of you in a cone shape.",
+      "description_original": "Deals area [c=#32AACD]ice damage[/c] for %s in front of you in a cone shape.",
+      "description": "Deals area ice damage for 1.84× reference damage in front of you in a cone shape.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Wave"
+        "Cone"
       ],
-      "pros": "+ Good DMG (but not high for a wave spell)",
-      "cons": "- Needs proper positioning to hit",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.15
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ICEDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 416,
+      "color": "#88B0EF",
+      "source_line": 1013,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraTerraGelo.gif",
+      "community_description": "Summons a wave of long-range frozen vines to attack in front of you",
+      "community_pros": "+ Good DMG (but not high for a wave spell)",
+      "community_cons": "- Needs proper positioning to hit",
       "legacy_damage_per_hit": 193.0,
       "legacy_hit_count": 1.0
     },
@@ -1634,24 +3992,64 @@
         "energy"
       ],
       "combination": "🌿 🌿 ⚡",
+      "name": "Earth Earth Energy",
       "documented": true,
       "element": "⚡ (Energy)",
+      "damage_types": [
+        "energy"
+      ],
       "rating": "A",
-      "description": "Find all enemies within range and immobilize them for 2 seconds",
+      "description_template": "Deals area energy damage for %s around you, immobilizing enemies for %s seconds.",
+      "description_original": "Deals area [c=#B572E3]energy damage[/c] for %s around you, immobilizing enemies for %s seconds.",
+      "description": "Deals area energy damage for 1.76× reference damage around you, immobilizing enemies for 1.5 seconds.",
       "types": [
-        "🧊CC",
-        "💥Damage"
+        "Damage",
+        "CC"
       ],
       "categories": [
-        "AoE",
-        "Utility"
+        "Utility",
+        "AoE"
       ],
       "area_of_effect": [
-        "GFB"
+        "Around caster"
       ],
-      "pros": "+ Good AoE CC + Good DMG for a CC spell",
-      "cons": "",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        [
+          1.5,
+          2,
+          2.5,
+          3,
+          3.5
+        ]
+      ],
+      "extraMultiplier": [
+        1.1,
+        null
+      ],
+      "applyMultipliers": [
+        1
+      ],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_ENERGYDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 678,
+      "color": "#A332A0",
+      "source_line": 997,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraTerraRaio.gif",
+      "community_description": "Find all enemies within range and immobilize them for 2 seconds",
+      "community_pros": "+ Good AoE CC + Good DMG for a CC spell",
+      "community_cons": "",
       "legacy_damage_per_hit": 186.0,
       "legacy_hit_count": 1.0
     },
@@ -1662,23 +4060,53 @@
         "earth"
       ],
       "combination": "🌿 🌿 🌿",
+      "name": "Earth Earth Earth",
       "documented": true,
       "element": "🌿 (Earth)",
+      "damage_types": [
+        "earth"
+      ],
       "rating": "B",
-      "description": "Deals damage in a donut shape",
+      "description_template": "Deals area earth damage for %s in a circular shape around you.",
+      "description_original": "Deals area [c=#63A50C]earth damage[/c] for %s in a circular shape around you.",
+      "description": "Deals area earth damage for 1.76× reference damage in a circular shape around you.",
       "types": [
-        "💥Damage"
+        "Damage"
       ],
       "categories": [
         "AoE"
       ],
       "area_of_effect": [
-        "Donut ;-;",
-        "Donut"
+        "Circle",
+        "Around caster"
       ],
-      "pros": "+ Moderate DMG + Good against ranged monsters",
-      "cons": "- Hard to Hit - Power Creeped by other spells",
+      "formula": [
+        [
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ]
+      ],
+      "extraMultiplier": [
+        1.1
+      ],
+      "applyMultipliers": [],
+      "symbol": [],
+      "flags": "FLAGS_COMBAT_HEALTH_IS_WAND",
+      "combatType": "COMBAT_EARTHDAMAGE",
+      "damage_indices": [
+        1
+      ],
+      "icon": 478,
+      "color": "#6AA84F",
+      "source_line": 989,
+      "source_parameter_mismatch": false,
       "preview_filename": "TerraTerraTerra.gif",
+      "community_description": "Deals damage in a donut shape",
+      "community_pros": "+ Moderate DMG + Good against ranged monsters",
+      "community_cons": "- Hard to Hit - Power Creeped by other spells",
       "legacy_damage_per_hit": 179.0,
       "legacy_hit_count": 1.0
     }
