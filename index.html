@@ -1,12 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=frontpage.html">
-    <title>Rangers Arcani Wiki</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Rangers Arcani Wiki</title>
+  <script>
+    (() => {
+      const q = new URLSearchParams(location.search);
+      const h = new URLSearchParams(location.hash.slice(1));
+      const auth = ['code','error','error_code','access_token','refresh_token','token_hash','type','recovery'].some(k => q.has(k) || h.has(k));
+      const target = new URL(auth ? 'player-account.html' : 'frontpage.html', location.href);
+      if (auth) { target.search = location.search; target.hash = location.hash; }
+      location.replace(target.href);
+    })();
+  </script>
 </head>
 <body>
-    <a href="frontpage.html">Enter Rangers Arcani Wiki</a>
+  <a href="frontpage.html">Enter Rangers Arcani Wiki</a>
+  <a href="player-account.html">My Adventurer</a>
 </body>
 </html>

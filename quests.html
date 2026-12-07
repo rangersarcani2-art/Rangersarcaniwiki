@@ -39,7 +39,7 @@
                     rgba(5,13,24,.87),
                     rgba(5,13,24,.96)
                 ),
-                url("assets/background.png") center / cover;
+                url("assets/background.webp") center / cover;
             z-index: -1;
         }
 
@@ -329,7 +329,7 @@
 
     </style>
     <link rel="stylesheet" href="wiki-experience.css?v=2.0" data-ra-experience>
-    <script defer src="global-search.js?v=2.1"></script>
+    <script defer src="global-search.js?v=5.1"></script>
 </head>
 
 <body>
@@ -461,7 +461,7 @@
 
             } catch {}
 
-            return "assets/background.png";
+            return "assets/background.webp";
 
         }
 
@@ -710,10 +710,10 @@
                 image.addEventListener("error", () => {
 
                     if (!image.src.endsWith(
-                        "/assets/background.png"
+                        "/assets/background.webp"
                     )) {
 
-                        image.src = "assets/background.png";
+                        image.src = "assets/background.webp";
 
                     }
 

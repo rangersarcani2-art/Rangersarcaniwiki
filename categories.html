@@ -47,7 +47,7 @@ body {
             rgba(5,13,24,.87),
             rgba(5,13,24,.96)
         ),
-        url("assets/background.png") center / cover;
+        url("assets/background.webp") center / cover;
     z-index: -1;
 }
 
@@ -818,7 +818,7 @@ function renderCategories() {
 
         image.src =
             safeImage(category.image_url) ||
-            "assets/background.png";
+            "assets/background.webp";
 
         image.alt = category.name;
         image.loading = "lazy";
@@ -826,10 +826,10 @@ function renderCategories() {
         image.addEventListener("error", () => {
 
             if (!image.src.endsWith(
-                "/assets/background.png"
+                "/assets/background.webp"
             )) {
 
-                image.src = "assets/background.png";
+                image.src = "assets/background.webp";
 
             }
 
