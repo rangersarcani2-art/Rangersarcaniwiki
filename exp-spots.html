@@ -7,7 +7,7 @@
 import {url,restoreFilters,filterBar,shareButton,toolbar,action,mapLink,guideActions,monsterQuestPanel} from './connected-wiki.js?v=1.0';
 
 import {supabase} from './supabase.js';
-import {mountBuildRanking} from './hunting-active-build.js?v=4.5';
+import {mountBuildRanking} from './hunting-active-build.js?v=5.0';
 const buildRankHost=document.createElement('section');document.querySelector('.filters').before(buildRankHost);mountBuildRanking(buildRankHost,supabase);
 const $=id=>document.getElementById(id);let spots=[];let loaded=false;const fmt=v=>Number(v??0).toLocaleString('en-US');
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
