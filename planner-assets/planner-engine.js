@@ -1200,10 +1200,12 @@ function spDamage(plans,ctx,G,env,S){const F=S.formulas,T=env.T;const xt=ctx.sc.
     const firstMult=(p.parts.find(x=>x.on&&x.mult>0)||{}).mult||0;
     p.parts.filter(x=>x.on&&x.mult>0).forEach(x=>{const el=x.el||ctx.el;const kind=x.dot&&p.sp.cond?'dot':'spell';
       const h0=spMkHit(ctx,G,p,el,(kind==='dot'?spDotFor(ctx,F,x.mult,X.maxDmg):spHitFor(ctx,F,x.mult,X.maxDmg))*dmgM,kind);
-      let n=tg.split?Math.min(x.hits,tg.split):x.hits,eff=tg.split?Math.min(x.eff,tg.split):x.eff;
-      if(x.dot){let ev=x.dot.every;if(sc.every)ev=Math.max(0.1,ev-sc.every);const d={...x.dot,every:ev,dur:x.dot.dur+(kind==='dot'?xt*x.dot.every:0)};const ratio=x.dot.every>0&&x.dot.dur>0?x.hits/(x.dot.dur/x.dot.every):1;const ticks=spDotTicks(d,rate,env,X.summons)*(x.dot.every/ev);n=ticks*X.summons*ratio;eff=n;}
+      let n=tg.split?Math.min(x.hits,tg.split):x.hits,eff=tg.split?Math.min(x.eff,tg.split):x.eff,rotationDot=null;
+      if(x.dot){let ev=x.dot.every;if(sc.every)ev=Math.max(0.1,ev-sc.every);const d={...x.dot,every:ev,dur:x.dot.dur+(kind==='dot'?xt*x.dot.every:0)};const ratio=x.dot.every>0&&x.dot.dur>0?x.hits/(x.dot.dur/x.dot.every):1;const ticks=spDotTicks(d,rate,env,X.summons)*(x.dot.every/ev);n=ticks*X.summons*ratio;eff=n;
+        /* v4.5: timing only for documented, single, non-stacking base conditions. */
+        if(kind==='dot'&&X.summons===1&&d.stacks===1&&!d.ns&&x.auto&&Math.abs(ratio-1)<1e-8&&Number.isInteger(d.dur/ev)&&d.dur/ev>0)rotationDot={every:ev,ticks:d.dur/ev};}
       else if(X.summons>1){n*=X.summons;eff*=X.summons}
-      p.hitsOut.push({...h0,hits:n,eff,tgt:tg.factor,ign:spIgn(p,el),noRes:!!(NR.base&&kind==='dot'),dot:!!x.dot,base:true})});
+      p.hitsOut.push({...h0,hits:n,eff,tgt:tg.factor,ign:spIgn(p,el),noRes:!!(NR.base&&kind==='dot'),dot:!!x.dot,base:true,rotationDot})});
     /* extra parts from upgrades */
     X.parts.forEach(({e,src})=>{const mods=X.partMods.filter(m=>m.tag&&(m.tag===e.tag||m.tag===src||(m.tag==='*dot'&&e.every)));
       let mult=e.rel!=null?V_(e.rel,r)*firstMult:(e.mult!=null?V_(e.mult,r):0);if(e.bowLess&&env.wtype==='bow')mult-=V_(e.bowLess,r);
@@ -1235,7 +1237,7 @@ function spDamage(plans,ctx,G,env,S){const F=S.formulas,T=env.T;const xt=ctx.sc.
     const crit=(ctx.critChance||0)/100;let ch=e.chance==='crit'?Math.min(1,crit):(e.chance!=null?V_(e.chance,p.r)/100:1);let f=V_(e.f,p.r);
     p.globals.forEach(({e:m})=>{if(m.k==='copyF'&&(m.tag===src||m.tag===e.tag))f=V_(m.f,p.r)});
     if(!(ch*f>0))return;
-    const add=(q.dpc||0)*f*ch;if(!(add>0))return;q.hitsOut.forEach(h=>p.hitsOut.push({...spScaleHit(h,f*ch),copy:e.of}));p.dpc+=add})});
+    const add=(q.dpc||0)*f*ch;if(!(add>0))return;q.hitsOut.forEach(h=>p.hitsOut.push({...spScaleHit(h,f*ch),copy:e.of,rotationDot:null}));p.dpc+=add})});
   return plans}
 function spIgn(p,el,extra){let keep=1-(extra||0);const drop=(SP_NORES[p.sp.name]||{}).dropIgn;p.X.ign.forEach(g=>{if(drop&&g.src===drop)return;if(!g.els||g.els.includes(el))keep*=1-g.v});return 1-keep}
 
