@@ -985,6 +985,38 @@ function monsterStats(S,m,ctx){const sc=ctx.sc,F=S.formulas,o=S.opts||{};
   const ttd=dps>0?ctx.pool/dps:Infinity;
   const ratio=!Number.isFinite(ttk)?0:(ttk===0?Infinity:ttd/ttk);
   return{res,pen,race,raceDmg,pdps,pBasic,pSpell,perSpell,heal,net,ttk,dps,burst,burstPct:ctx.pool>0?burst/ctx.pool*100:Infinity,mana,ttd,ratio,xpm:Number.isFinite(ttk)&&ttk>0?(+m.exp||0)/ttk*60:0,per,unknown}}
+/* Shared Bestiary target adapter — same Planner damage pipeline, no state writes.
+   Missing resistance policy is explicit; incomplete data never becomes a DPS result. */
+const combatAliases={frost:'ice',lightning:'energy',terra:'earth',bleeding:'bleed'};
+function combatType(x){const k=String(x??'').trim().toLowerCase();return combatAliases[k]||k;}
+function combatResistance(raw,type,neutral=false){const key=combatType(type),r=raw?.re;
+  if(!raw||!key)return null;
+  if(r&&typeof r==='object'&&!Array.isArray(r)){for(const [k,v] of Object.entries(r))if(combatType(k)===key)return typeof v==='number'&&Number.isFinite(v)?{value:v,explicit:true}:null;}
+  if(neutral&&typeof raw.n==='string'&&raw.n.trim()&&Number.isFinite(raw.hp)&&Number.isFinite(raw.lv)&&(r==null||(typeof r==='object'&&!Array.isArray(r))))return {value:0,explicit:false};
+  return null;
+}
+function combatEstimate(S,ctx,raw,{neutral=false}={}){
+  const fail=(reason,missing=[])=>({status:'unknown',reason,missing});
+  if(!S||!ctx||!raw||!Number.isFinite(raw.hp)||raw.hp<=0||!Number.isFinite(raw.lv))return fail('Missing recorded health or level.');
+  if(ctx.env?.T!==1)return fail('Select one target in Planner for this comparison.');
+  // monsterStats mutates only the scratch scope; preserve the caller's context.
+  const sc=Object.assign(Object.create(null),ctx.sc);if(ctx.sc.__unk instanceof Set)sc.__unk=new Set(ctx.sc.__unk);
+  const copy={...ctx,sc};const used=new Set();const unsupported=new Set();
+  const collect=h=>{for(const x of spHitParts(copy,h,0)){if(!(x.d>0)||x.main&&h.noRes)continue;
+    if(x.el==='elemental')for(const e of ['fire','ice','energy','earth'])used.add(e);
+    else if(typeof x.el==='string'&&x.el.trim()&&combatType(x.el)===x.el)used.add(x.el);else unsupported.add(String(x.el));}};
+  if(ctx.rate>0)for(const h of ctx.basicHitsOut||[])collect(h);
+  for(const p of ctx.spells||[])if(p.rate>0)for(const h of p.hitsOut||[])collect(h);
+  for(const p of ctx.extras||[])if(p.rate>0)for(const h of p.hitsOut||[])collect(h);
+  if(unsupported.size)return fail('Unresolved modeled damage type.',[...unsupported]);
+  const res={},missing=[],assumed=[];for(const e of used){const r=combatResistance(raw,e,neutral);if(!r)missing.push(e);else{res[e]=r.value;if(!r.explicit)assumed.push(e);}}
+  if(missing.length)return fail('Incomplete resistance data.',missing);
+  // Only apply a racial modifier when the Bestiary records a class; no invented attack rates or healing.
+  const target={name:raw.n,level:raw.lv,hp:raw.hp,exp:raw.xp||0,race:typeof raw.cl==='string'?raw.cl:'',res,atk:[],heal:[]};
+  const result=monsterStats(S,target,copy);
+  if(!Number.isFinite(result.pdps)||result.pdps<0)return fail('Planner model did not return valid damage.');
+  return {status:'modeled',dps:result.pdps,basicDps:result.pBasic,spellDps:result.pSpell,perSpell:result.perSpell,killTime:result.pdps>0?raw.hp/result.pdps:null,assumed,types:[...used],race:target.race||null,health:raw.hp,limitations:['Single target, Planner modeled rates and conditional effects','No monster healing, incoming DPS, travel, respawn or unmodeled mechanics']};
+}
 function monsterEdited(m){if(!m.orig)return false;const cur={level:m.level,hp:m.hp,exp:m.exp,res:m.res,atk:m.atk,heal:m.heal};
   const norm=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);return norm(cur)!==norm(m.orig)}
 
@@ -1409,5 +1441,5 @@ function migrateV1(v1,v1small,seed,oldfp){v1=clone(v1);
   return{state:n,rep}}
 
 
-;return {QN,STATS,SLOTS,RES_ELEMENTS,freshState,normalizeState,blankState,indexItems,candidates,equipItem,equipped,totals,itemAt,attrKey,prettyAttr,knownNames,playerContext,treeState,treeTotals,ksStartKey,ksPrimary,spellBudget,spellCost,spellRank,spellPlan,spEnvOf,ammoNeed,handInfo,monsterStats,fitsVoc,clone,exampleLoadout,ksBudget};
+;return {QN,STATS,SLOTS,RES_ELEMENTS,freshState,normalizeState,blankState,indexItems,candidates,equipItem,equipped,totals,itemAt,attrKey,prettyAttr,knownNames,playerContext,treeState,treeTotals,ksStartKey,ksPrimary,spellBudget,spellCost,spellRank,spellPlan,spEnvOf,ammoNeed,handInfo,monsterStats,combatEstimate,combatResistance,fitsVoc,clone,exampleLoadout,ksBudget};
 })();
