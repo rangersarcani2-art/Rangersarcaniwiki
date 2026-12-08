@@ -1,4 +1,4 @@
-import {scanUpgrades,sortUpgrades,talentOptions,talentKey,sockets} from './hunting-upgrade-engine.js?v=4.4';
+import {scanUpgrades,sortUpgrades,talentOptions,talentKey,sockets} from './hunting-upgrade-engine.js?v=4.4-tree1.5';
 import {rankValue} from './hunting-equipment-engine.js?v=4.2';
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
 const note=t=>el('p',t,'hi-muted'),fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'Unknown';

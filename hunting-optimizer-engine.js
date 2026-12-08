@@ -1,6 +1,7 @@
 // v5.0 — bounded, read-only multi-step what-if search. No storage/network writes.
 import {slots,eligible,replacement,metrics,rankValue} from './hunting-equipment-engine.js?v=4.2';
-import {variants,talentOptions,talentKey,sockets} from './hunting-upgrade-engine.js?v=4.4';
+import {variants,talentOptions,talentKey,sockets} from './hunting-upgrade-engine.js?v=4.4-tree1.5';
+import {checkRawRequirements} from './planner-assets/spell-requirements.js?v=1.5';
 import {advancedInvocation} from './hunting-invocation-engine.js?v=4.3';
 const finite=Number.isFinite, copy=structuredClone;
 export const categories=['Equipment','Spells','Talents','Passive Tree','Runes','Runewords','Jewels'];
@@ -13,7 +14,8 @@ export function validSnapshot(s){
  if(!b.runes.every((r,i)=>!r||(b.level>=(i+1)*5&&counts.set(r.id,(counts.get(r.id)||0)+1).get(r.id)<=5)))return false;
  const active=new Set(s.engine.equipped(s.state,s.items).map(x=>x.k));
  if(Object.keys(b.equip).some(k=>{const it=s.items.get(b.equip[k].id);return !active.has(k)||!it||!s.engine.fitsVoc(it,b.cls)||Number(it.level||0)>b.level||!s.engine.candidates(s.state,s.items,k).some(c=>c.id===it.id);}))return false;
- for(const p of sp){const x=b.spells[p.id];if(!x)continue;if(x.rank>p.level.filter(l=>l<=b.level).length||new Set(x.tal).size!==x.tal.length)return false;for(const name of x.tal){const t=p.talents.find(t=>t.name===name);if(!t||!x.rank||t.level>b.level||!(t.req||[]).every(n=>sp.some(r=>r.name===n&&b.spells[r.id]?.rank>0)))return false;}}
+ for(const p of sp){const x=b.spells[p.id];if(!x)continue;if(x.rank>p.level.filter(l=>l<=b.level).length||new Set(x.tal).size!==x.tal.length)return false;for(const name of x.tal){const t=p.talents.find(t=>t.name===name);if(!t||!x.rank||t.level>b.level||b.cls==='VOCATION_NECROMANCER'&&!(t.req||[]).every(n=>sp.some(r=>r.name===n&&b.spells[r.id]?.rank>0)))return false;}}
+ if(b.cls!=='VOCATION_NECROMANCER'&&checkRawRequirements(s.data.seed,b).length)return false;
  const defs=new Map(s.data.jewels.map(j=>[j.id,j]));const checkJewel=j=>{if(!j)return true;const d=defs.get(j.id);return !!d&&j.attrs.length<=d.tier&&new Set(j.attrs).size===j.attrs.length&&j.attrs.every(a=>d.pool[a]&&!(d.pool[a][3]>j.level));};if(Object.values(b.equip).some(e=>e.jewels.some(j=>!checkJewel(j)))||Object.entries(b.tree.jewels).some(([id,j])=>j&&(!s.tree?.live.has(+id)||s.tree.M.get(+id)?.kind!=='jewel'||!checkJewel(j))))return false;
  return true;
 }

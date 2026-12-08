@@ -1,5 +1,6 @@
 // v4.4: isolated what-if variants; all actual calculations use the existing Planner adapter.
 import {metrics,rankValue} from './hunting-equipment-engine.js?v=4.2';
+import {checkRawRequirements} from './planner-assets/spell-requirements.js?v=1.5';
 import {advancedInvocation} from './hunting-invocation-engine.js?v=4.3';
 const copy=structuredClone, finite=Number.isFinite;
 const qMap=[0,1,2,2,3];
@@ -7,7 +8,7 @@ const learned=s=>s.ctx.plans.filter(p=>p.rank>0&&!p.sp.via);
 export function talentOptions(s){return learned(s).flatMap(p=>p.sp.talents.filter(t=>t.level<=s.build.level).map(t=>({id:p.sp.id,name:t.name,label:p.sp.name+' — '+t.name,selected:p.talents.some(x=>x.name===t.name),req:t.req||[]})));}
 const token=t=>JSON.stringify([t.id,t.name]);
 export const talentKey=token;
-function talentOK(s,b){const ps=s.state.spells.filter(p=>p.voc===b.cls&&!p.via);return ps.every(p=>(b.spells[p.id]?.tal||[]).every(n=>{const t=p.talents.find(x=>x.name===n);return t&&b.spells[p.id].rank>0&&t.level<=b.level&&(t.req||[]).every(name=>{const req=ps.find(x=>x.name===name);return !!req&&!!b.spells[req.id]?.rank;});}));}
+function talentOK(s,b){if(b.cls!=='VOCATION_NECROMANCER')return checkRawRequirements(s.data.seed,b).length===0;const ps=s.state.spells.filter(p=>p.voc===b.cls&&!p.via);return ps.every(p=>(b.spells[p.id]?.tal||[]).every(n=>{const t=p.talents.find(x=>x.name===n);return t&&b.spells[p.id].rank>0&&t.level<=b.level&&(t.req||[]).every(name=>{const req=ps.find(x=>x.name===name);return !!req&&!!b.spells[req.id]?.rank;});}));}
 function runeOK(b){const counts=new Map();return b.runes.every((r,i)=>!r||(b.level>=(i+1)*5&&counts.set(r.id,(counts.get(r.id)||0)+1).get(r.id)<=5));}
 export function sockets(s){const out=[];for(const {k,it} of s.engine.equipped(s.state,s.items)){const x=s.build.equip[k];if(!x||k==='ammo')continue;for(let i=0;i<x.sockets;i++)out.push({key:`gear:${k}:${i}`,label:`${it.name} — socket ${i+1}`,jewel:x.jewels[i]||null});}for(const id of s.tree?.live||[]){const node=s.tree.M.get(id);if(node?.kind==='jewel')out.push({key:`tree:${id}`,label:`Passive socket ${id}`,jewel:s.build.tree.jewels[id]||null});}return out;}
 function placeJewel(b,key,j){const [kind,k,i]=key.split(':');if(kind==='tree')b.tree.jewels[k]=j;else{const arr=b.equip[k].jewels;while(arr.length<=+i)arr.push(null);arr[+i]=j;}}
