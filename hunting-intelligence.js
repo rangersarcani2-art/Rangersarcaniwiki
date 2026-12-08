@@ -1,4 +1,4 @@
-import {mountActiveBuild,readActiveBuild} from './hunting-active-build.js?v=5.0-look1.2';
+import {mountActiveBuild,readActiveBuild} from './hunting-active-build.js?v=5.0-look1.3';
 import {mountClassIntelligence} from './hunting-class-intelligence.js?v=1.2';
 import * as E from './hunting-intelligence-engine.js?v=2.0';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};

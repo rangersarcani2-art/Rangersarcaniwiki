@@ -93,3 +93,17 @@
 .hi-strategy-redesign .hi-build-detail{margin:9px 0;padding:0;border:1px solid #3b5267;border-radius:7px;background:#0e2030;overflow:hidden}.hi-strategy-redesign .hi-build-detail>summary{padding:13px 14px;margin:0;color:#e3c58a;background:#172b3b;cursor:pointer;font:600 13px/1.5 system-ui,sans-serif}.hi-strategy-redesign .hi-build-detail-body{padding:10px;min-width:0}.hi-strategy-redesign .hi-build-detail[open]>summary{border-bottom:1px solid #3b5267}.hi-strategy-redesign .hi-build-detail-body select{max-width:100%}.hi-strategy-redesign .hi-build-detail-body .hi-tablewrap{overflow-x:auto}
 .hi-strategy-redesign .hi-build-refresh button:focus-visible,.hi-strategy-redesign .hi-build-refresh summary:focus-visible{outline:2px solid #f1d59a;outline-offset:-3px}
 @media(max-width:650px){.hi-strategy-redesign .hi-build-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.hi-strategy-redesign .hi-build-guide-grid,.hi-strategy-redesign .hi-build-gear-grid{grid-template-columns:1fr}.hi-strategy-redesign .hi-build-nav .hi-button{padding:9px 6px;gap:5px}.hi-strategy-redesign .hi-build-icon{flex-basis:22px;font-size:17px}.hi-strategy-redesign .hi-build-nav-label small{display:none}}
+
+/* v1.3: compact, accessible Invocation previews */
+.hi-strategy-redesign .hi-invocation-stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0 10px;padding:12px 5px;background:#0b1b2b;border:1px solid #344d61;border-radius:7px}
+.hi-strategy-redesign .hi-invocation-step{--element:#d5b77c;min-width:0;display:grid;justify-items:center;align-content:start;gap:6px;color:var(--element);position:relative}
+.hi-strategy-redesign .hi-invocation-step:not(:last-child)::after{content:'›';position:absolute;right:-5px;top:8px;color:#8599ac;font-size:20px}
+.hi-strategy-redesign .hi-invocation-orb{display:grid;place-items:center;width:34px;height:34px;max-width:100%;border:1px solid var(--element);border-radius:50%;font:19px/1 system-ui,sans-serif;background:#172b3b;box-shadow:0 0 9px color-mix(in srgb,var(--element) 20%,transparent)}
+.hi-strategy-redesign .hi-invocation-step-label{font:10px/1.3 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+.hi-strategy-redesign .hi-invocation-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hi-strategy-redesign .hi-invocation-actions .hi-button{font-size:11px;white-space:normal}
+.hi-strategy-redesign .hi-invocation-media:empty{display:none}.hi-strategy-redesign .hi-invocation-media img,.hi-strategy-redesign .hi-invocation-media video{display:block;width:100%;max-height:300px;object-fit:contain;margin:10px 0;border-radius:6px;background:#091724}
+.hi-strategy-redesign .hi-invocation-playing .hi-invocation-orb{animation:ra-invocation-pulse .62s ease-in-out both;animation-delay:calc(var(--step) * .65s)}
+@keyframes ra-invocation-pulse{0%,100%{transform:scale(1);box-shadow:none}45%{transform:scale(1.13);box-shadow:0 0 14px 3px var(--element)}}
+@media(prefers-reduced-motion:reduce){.hi-strategy-redesign .hi-invocation-playing .hi-invocation-orb{animation:none;outline:2px solid var(--element);outline-offset:2px}}
+.hi-strategy-redesign .hi-invocation-step[data-element=fire]{--element:#f0a27a}.hi-strategy-redesign .hi-invocation-step[data-element=ice]{--element:#9cdef8}.hi-strategy-redesign .hi-invocation-step[data-element=energy]{--element:#c3b0fa}.hi-strategy-redesign .hi-invocation-step[data-element=earth]{--element:#a8d19b}

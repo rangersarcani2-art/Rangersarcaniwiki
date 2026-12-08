@@ -6,13 +6,13 @@
 </style><script src="minimap.js"></script>
 <link rel="stylesheet" href="monsters.css?v=7.1"><link rel="stylesheet" href="library-links.css"><link rel="stylesheet" href="wiki-experience.css?v=2.0" data-ra-experience>
 <script defer src="global-search.js?v=5.1"></script>
-<link rel="stylesheet" href="hunting-intelligence.css?v=1.0"><link rel="stylesheet" href="exp-strategy-redesign.css?v=1.2"></head><body><header><a href="frontpage.html">✦ RANGERS ARCANI WIKI ✦</a><nav><a href="frontpage.html">Home</a><a href="quests.html">Quests</a><a href="exp-spots.html">EXP Spots</a></nav></header><main><a class="back" href="exp-spots.html">← Back to EXP Spots</a><p id="message" role="status">Loading hunting guide...</p><article id="guide" hidden></article></main><footer>RANGERS ARCANI WIKI — HUNTING GROUNDS</footer><dialog id="viewer" aria-label="Full size image"><button id="close" type="button">✕ Close</button><img id="full" alt=""><p id="caption"></p></dialog><script type="module">
+<link rel="stylesheet" href="hunting-intelligence.css?v=1.0"><link rel="stylesheet" href="exp-strategy-redesign.css?v=1.3"></head><body><header><a href="frontpage.html">✦ RANGERS ARCANI WIKI ✦</a><nav><a href="frontpage.html">Home</a><a href="quests.html">Quests</a><a href="exp-spots.html">EXP Spots</a></nav></header><main><a class="back" href="exp-spots.html">← Back to EXP Spots</a><p id="message" role="status">Loading hunting guide...</p><article id="guide" hidden></article></main><footer>RANGERS ARCANI WIKI — HUNTING GROUNDS</footer><dialog id="viewer" aria-label="Full size image"><button id="close" type="button">✕ Close</button><img id="full" alt=""><p id="caption"></p></dialog><script type="module">
 import {url,restoreFilters,filterBar,shareButton,toolbar,action,mapLink,guideActions,monsterQuestPanel} from './connected-wiki.js?v=1.0';
 
 import {journalControls} from './journal-controls.js?v=1.0';
 import {supabase} from './supabase.js';
 import {showEncounters} from './library-links.js';
-import {renderAnalysis} from './hunting-intelligence.js?v=5.0-look1.2';
+import {renderAnalysis} from './hunting-intelligence.js?v=5.0-look1.3';
 const $=id=>document.getElementById(id);const fmt=v=>Number(v??0).toLocaleString('en-US');
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function safeImage(value){try{const u=new URL(value);if(u.protocol==='https:')return u.href}catch{}return null;}
