@@ -402,7 +402,7 @@
     goalSelect=h('select',{id:'live-goal',class:'fx-select',onchange:function(e){changeGoal(e.target.value);}},Object.keys(goals).map(k=>h('option',{value:k,text:k==='hybrid'?'Hybrid build':goals[k].name,selected:k===liveState.goal})));
     head.replaceChildren(el('span','ux-eyebrow','BUILD SETUP'),h('div',{class:'bp-head-row'},
       h('label',{class:'fx-field'},el('span','fx-field-label','Class'),cls),h('label',{class:'fx-field'},el('span','fx-field-label','Level'),lvl),uxButton('↑ Level up',()=>{if(B.level<999){B.level++;lvl.value=String(B.level);changed();}},'fx-chip smart-level-up'),
-      h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),goalSelect)),hybridControls(),
+      h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),goalSelect)),...(liveState.goal==='hybrid'?[hybridControls()]:[el('p','fx-small','Choose Hybrid build to combine multiple goals.')]),
       h('details',{class:'ux-disclosure'},h('summary',null,'Build files'),h('div',{class:'ux-file-actions'},uxButton('Import build',()=>{fileInput.value='';fileInput.click();}),uxButton('Export build',exportBuild),uxButton('New build',()=>{if(!confirm('Start a new suggested build? You can undo this change.'))return;B=example(B.cls,B.level);tree=null;skillHost=null;setNotice('Started a new suggested build.');changed();}))));
   }
 
