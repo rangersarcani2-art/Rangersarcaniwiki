@@ -599,7 +599,9 @@
     detail.appendChild(h('div',{class:'fx-chips'},h('button',{type:'button',class:'fx-chip',disabled:rank<=0,onclick:()=>rankChange(rank-1)},'− Rank'),h('button',{type:'button',class:'fx-chip',disabled:rank>=maxRank||remaining<=0,onclick:()=>rankChange(rank+1)},'+ Rank'),rank?h('button',{type:'button',class:'fx-chip',onclick:()=>proposal(d=>{d.spells[sp.id].on=sel.on===false;},sel.on===false?'Enable in rotation':'Disable in rotation')},sel.on===false?'Enable rotation':'Disable rotation'):null));
     detail.appendChild(preview);
     if(sp.talents.length)detail.appendChild(h('div',{class:'lab-talents'},el('span','inv-kicker','TALENTS · 1 POINT EACH'),sp.talents.map(function(t){var on=(sel.tal||[]).includes(t.name),need=(t.req||[]).filter(n=>{var other=S.spells.find(x=>x.voc===B.cls&&x.name===n);return other&&!(B.spells[other.id]||{}).rank;});return h('div',{class:'lab-talent'+(on?' is-learned':'')},h('div',null,el('strong',null,t.name),el('small','fx-muted','Lv '+t.level+(need.length?' · Requires '+need.join(', '):'')),h('details',{class:'ux-talent-details'},h('summary',null,'Talent effect'),h('p',{class:'fx-small'},markup(talentText(t,t.desc||''))))),h('button',{type:'button',class:'fx-chip',disabled:!rank||(!on&&(t.level>B.level||remaining<=0||need.length>0)),onclick:()=>proposal(d=>{var v=d.spells[sp.id];v.tal=(v.tal||[]).filter(n=>n!==t.name);if(!on)v.tal.push(t.name);},(on?'Remove ':'Learn ')+t.name)},on?'−':'+'));})));
-    skillHost.replaceChildren(el('p','lab-budget',R.spellUsed+' / '+R.spellBudget+' spell points · '+remaining+' left'),grid,detail,el('p','fx-small','Class abilities and talents from the game data. Conditional effects and healing may not be reflected in DPS.'));
+    var visualHost=el('div','ra-st-planner-host');
+    skillHost.replaceChildren(visualHost,el('p','lab-budget',R.spellUsed+' / '+R.spellBudget+' spell points · '+remaining+' left'),grid,detail,el('p','fx-small','Class abilities and talents from the game data. Conditional effects and healing may not be reflected in DPS.'));
+    var treeBuild=advCopy(B);import('./visual-spell-tree.js?v=1.5').then(function(m){if(visualHost.isConnected) m.mountSpellTree(visualHost,{build:treeBuild,onEdit:function(n){liveState.selected=n.owner;renderLabSkills();var target=skillHost.querySelector('.lab-skill-detail');if(target)target.scrollIntoView({block:'start'});}});}).catch(function(){visualHost.textContent='Visual tree unavailable; existing editor remains available.';});
   }
   function liveNearby(base){var ts=R.ts,left=treeLeft();if(!ts||ts.dead||left<=0)return [];var prev=new Map(),dist=new Map(),queue=[ts.start].concat(Array.from(ts.live));queue.forEach(id=>{prev.set(id,null);dist.set(id,0);});var out=[];
     for(var i=0;i<queue.length;i++){var n=ts.M.get(queue[i]);if(!n||dist.get(n.id)>=8)continue;(n.adj||[]).forEach(id=>{var v=ts.M.get(id);if(!v||v.kind==='start'||prev.has(id))return;prev.set(id,n.id);dist.set(id,dist.get(n.id)+1);queue.push(id);});}
@@ -827,6 +829,8 @@
   /* ---------- spells ---------- */
   var GROUP_ORDER = { attack: 0, offensive: 0, damage: 0, support: 1, buff: 1, healing: 2, passive: 3 };
   function renderSpells(target) {
+    var visualHost=el('div','ra-st-planner-host'),treeBuild=advCopy(B);target.append(visualHost);
+    import('./visual-spell-tree.js?v=1.5').then(function(m){if(visualHost.isConnected)m.mountSpellTree(visualHost,{build:treeBuild,onEdit:function(n){ui.open['sp:'+n.owner]=true;renderBody();var b=document.getElementById('bp-sp-'+n.owner);if(b){b.scrollIntoView({block:'start'});b.focus({preventScroll:true});}}});}).catch(function(){visualHost.textContent='Visual tree unavailable; existing editor remains available.';});
     var c = R.ctx;
     var plans = c.plans.slice().sort(function (a, b) { return (a.avail > 0 ? 0 : 1) - (b.avail > 0 ? 0 : 1) || a.sp.level[0] - b.sp.level[0] || a.sp.name.localeCompare(b.sp.name); });
     target.appendChild(h("div", { class: "bp-spell-head" },
