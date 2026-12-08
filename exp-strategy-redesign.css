@@ -57,3 +57,39 @@
 @media(max-width:600px){.hi-strategy-redesign .hi-strategy-cards,.hi-strategy-redesign .hi-class-skill-list{grid-template-columns:1fr}.hi-strategy-redesign .hi-class-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.hi-strategy-redesign .hi-class-choice{min-height:65px}.hi-strategy-redesign .hi-strategy-emblem{flex-basis:40px;height:40px;font-size:25px}.hi-strategy-redesign .hi-strategy-header{gap:10px}.hi-strategy-redesign .hi-class-controls{grid-template-columns:minmax(0,1fr) minmax(80px,100px)}}
 @media(max-width:350px){.hi-strategy-redesign .hi-class-choices,.hi-strategy-redesign .hi-class-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.hi-strategy-redesign .hi-class-controls label:first-child{grid-column:1/-1}}
 .hi-strategy-redesign .hi-class-spell-icon{display:inline-block;flex:0 0 32px;width:32px;height:32px;background-image:url('planner-assets/spell-icons.webp');background-repeat:no-repeat;border-radius:4px;box-shadow:0 0 0 1px #526b7e;image-rendering:auto}
+
+/* v1.1: guide-first presentation; technical data remains accessible. */
+.hi-strategy-redesign .hi-class-detail[data-kind="metrics"]{margin:10px 0 0;background:transparent;border:0;border-top:1px solid #344d61;border-radius:0}
+.hi-strategy-redesign .hi-class-detail[data-kind="metrics"]>summary{padding:9px 0;background:transparent;font-size:12px;color:#a8bed0;border:0}
+.hi-strategy-redesign .hi-class-detail[data-kind="metrics"] .hi-class-skill-meta{margin:0 0 6px}
+.hi-strategy-redesign .hi-class-detail[data-kind="method"]>summary{background:transparent;color:#a8bed0;font-size:12px}
+.hi-strategy-redesign .hi-class-detail[data-kind="method"]>p{padding:0 14px 12px}
+.hi-strategy-redesign .hi-build-disclosure,.hi-strategy-redesign .hi-technical-disclosure{border:1px solid #40576c;border-radius:7px;background:#102334;padding:0;overflow:hidden}
+.hi-strategy-redesign .hi-build-disclosure>summary,.hi-strategy-redesign .hi-technical-disclosure>summary{padding:14px;color:#e5cb96;background:#172b3b;font-weight:600;cursor:pointer;margin:0}
+.hi-strategy-redesign .hi-build-body,.hi-strategy-redesign .hi-technical-disclosure>.hi-advanced{padding:12px}
+.hi-strategy-redesign .hi-build-body .hi-strategy-section-label{margin-top:0}
+.hi-strategy-redesign .hi-class-invocation-tip{border-left:3px solid #bca3e6;background:#1d263b;padding:12px 14px;border-radius:5px;margin:12px 0;color:#dac9f3}
+
+/* v1.2 — personal build guide, with expandable quantitative tools. */
+.hi-strategy-redesign .hi-build-refresh{font-family:system-ui,sans-serif;color:#dce7f1}
+.hi-strategy-redesign .hi-build-refresh>h3{font:normal clamp(23px,3vw,30px)/1.2 Georgia,serif;color:#e5cb96;margin:5px 0 7px}
+.hi-strategy-redesign .hi-build-refresh .hi-controls{gap:7px;flex-wrap:wrap;align-items:center}
+.hi-strategy-redesign .hi-build-identity{display:flex;align-items:center;gap:14px;padding:15px;margin:12px 0;background:linear-gradient(125deg,#20384b,#102334);border:1px solid #53677a;border-radius:9px}
+.hi-strategy-redesign .hi-build-identity-icon{flex:0 0 47px;height:47px;display:grid;place-items:center;border:1px solid #997d4d;color:#e5cb96;border-radius:9px;font:30px Georgia,serif;background:#29332f}
+.hi-strategy-redesign .hi-build-identity small{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#c3a977}
+.hi-strategy-redesign .hi-build-identity h4{font:normal 23px/1.3 Georgia,serif;color:#f0d7a4;margin:3px 0}
+.hi-strategy-redesign .hi-build-identity p{font-size:12px;color:#b9cddd;margin:0!important}
+.hi-strategy-redesign .hi-build-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.hi-strategy-redesign .hi-build-nav .hi-button{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;background:#112536;border:1px solid #3b5267;border-radius:7px;padding:11px 9px;min-height:64px;color:#d7e5ef;white-space:normal}
+.hi-strategy-redesign .hi-build-nav .hi-button[aria-pressed=true]{border-color:#d6b77a;background:#263743;box-shadow:inset 0 0 0 1px #d6b77a;color:#f1dbab}
+.hi-strategy-redesign .hi-build-icon{display:grid;place-items:center;flex:0 0 29px;height:29px;font:21px Georgia,serif;color:#d5b77c;background:#172b3b;border-radius:5px}
+.hi-strategy-redesign .hi-build-nav-label{display:grid;gap:3px}.hi-strategy-redesign .hi-build-nav-label strong{font:600 13px/1.25 system-ui,sans-serif}.hi-strategy-redesign .hi-build-nav-label small{font:11px/1.35 system-ui,sans-serif;color:#a8bed0}
+.hi-strategy-redesign .hi-build-panel{padding:0;margin:0 0 12px;border:0;background:transparent}
+.hi-strategy-redesign .hi-build-section-title{font:normal 21px/1.3 Georgia,serif;color:#e5cb96;margin:17px 0 5px}
+.hi-strategy-redesign .hi-build-guide-grid,.hi-strategy-redesign .hi-build-gear-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.hi-strategy-redesign .hi-build-guide-card{--build-accent:#a8c9df;padding:14px;background:linear-gradient(145deg,#172e3e,#102334);border:1px solid #3b5267;border-left:3px solid var(--build-accent);border-radius:7px}
+.hi-strategy-redesign .hi-build-guide-card[data-kind=good]{--build-accent:#a8d5af}.hi-strategy-redesign .hi-build-guide-card[data-kind=caution]{--build-accent:#e9b18a}.hi-strategy-redesign .hi-build-guide-card[data-kind=defence]{--build-accent:#9cc8f4}
+.hi-strategy-redesign .hi-build-guide-card small{display:block;color:#a8bed0;font:600 11px/1.4 system-ui,sans-serif}.hi-strategy-redesign .hi-build-guide-card strong{display:block;font:normal 18px/1.35 Georgia,serif;color:var(--build-accent);margin:7px 0 5px}.hi-strategy-redesign .hi-build-guide-card p{font:13px/1.6 system-ui,sans-serif;color:#d0dde8;margin:0!important}.hi-strategy-redesign .hi-build-guide-card a{display:inline-block;margin-top:8px;font-size:12px}
+.hi-strategy-redesign .hi-build-detail{margin:9px 0;padding:0;border:1px solid #3b5267;border-radius:7px;background:#0e2030;overflow:hidden}.hi-strategy-redesign .hi-build-detail>summary{padding:13px 14px;margin:0;color:#e3c58a;background:#172b3b;cursor:pointer;font:600 13px/1.5 system-ui,sans-serif}.hi-strategy-redesign .hi-build-detail-body{padding:10px;min-width:0}.hi-strategy-redesign .hi-build-detail[open]>summary{border-bottom:1px solid #3b5267}.hi-strategy-redesign .hi-build-detail-body select{max-width:100%}.hi-strategy-redesign .hi-build-detail-body .hi-tablewrap{overflow-x:auto}
+.hi-strategy-redesign .hi-build-refresh button:focus-visible,.hi-strategy-redesign .hi-build-refresh summary:focus-visible{outline:2px solid #f1d59a;outline-offset:-3px}
+@media(max-width:650px){.hi-strategy-redesign .hi-build-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.hi-strategy-redesign .hi-build-guide-grid,.hi-strategy-redesign .hi-build-gear-grid{grid-template-columns:1fr}.hi-strategy-redesign .hi-build-nav .hi-button{padding:9px 6px;gap:5px}.hi-strategy-redesign .hi-build-icon{flex-basis:22px;font-size:17px}.hi-strategy-redesign .hi-build-nav-label small{display:none}}
