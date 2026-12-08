@@ -25,7 +25,7 @@
   var GRID = [["neck", "head", null], ["lhand", "armor", "rhand"], ["ring1", "legs", "ring2"], ["ammo", "feet", null]];
   var SLOT_LABEL = { neck: "Amulet", head: "Helmet", lhand: "Weapon", armor: "Armor", rhand: "Off-hand", ring1: "Ring", legs: "Legs", ring2: "Ring", feet: "Boots", ammo: "Ammunition" };
   var TABS = [["overview","Overview"],["gear","Equipment"],["development","Development"],["rotation","Rotation"],["runes","Runes"],["compare","Compare"],["advisor","Advisor"],["stats","All stats"],["spells","Skills"],["tree","Passive tree"]];
-  var UX_INFO={overview:["01 / OVERVIEW","Your build at a glance","Review your character and choose what to work on next."],gear:["02 / EQUIPMENT","Equip your character","Choose a slot, preview an item and equip it when you are ready."],development:["03 / DEVELOPMENT","Develop your character","Spend skill and passive points together. Preview the impact before applying."],spells:["03 / DEVELOPMENT","Skills & talents","Choose abilities, ranks and talents for your class."],tree:["03 / DEVELOPMENT","Passive tree","Explore connected paths and preview point investments."],rotation:["04 / ROTATION","Plan your spell sequence","Choose an Invocation combo, build a sequence and review its effects."],runes:["05 / RUNES","Runes & rune words","Choose runes and discover bonuses from completed words."],compare:["06 / ANALYSIS","Compare builds","See what changed since your last edit or against a pinned reference."],advisor:["06 / ANALYSIS","Find improvements","Scan legal changes for your selected build goal."],stats:["06 / ANALYSIS","Detailed statistics","Inspect all calculated attributes and their sources."]};
+  var UX_INFO={overview:["01 / OVERVIEW","Your build at a glance","Review your character and choose what to work on next."],gear:["02 / EQUIPMENT","Equip your character","Choose a slot, preview an item and equip it when you are ready."],development:["03 / DEVELOPMENT","Develop your character","Spend skill and passive points together. Preview the impact before applying."],spells:["03 / DEVELOPMENT","Skills & talents","Choose abilities, ranks and talents for your class."],tree:["03 / DEVELOPMENT","Passive tree","Explore connected paths and preview point investments."],rotation:["04 / ROTATION","Plan your spell sequence","Follow the recommended skill sequence for your current build and goal."],runes:["05 / RUNES","Runes & rune words","Choose runes and discover bonuses from completed words."],compare:["06 / ANALYSIS","Compare builds","See what changed since your last edit or against a pinned reference."],advisor:["06 / ANALYSIS","Find improvements","Scan legal changes for your selected build goal."],stats:["06 / ANALYSIS","Detailed statistics","Inspect all calculated attributes and their sources."]};
   var ELEMENT_COLORS = { physical: "#c9c2b2", fire: "#ff8c2a", ice: "#88b0ef", energy: "#c06ae0", earth: "#7fbf3f", holy: "#f2d36b", death: "#9c86c9", bleed: "#d9534f", toxic: "#a6d13a", lifedrain: "#e0607e", manadrain: "#5f8fe0" };
 
   var D = null, KS = null, S = null, byId = null, known = null, runeById = null, jewelById = null, wordByName = null, setByItem = null;
@@ -360,6 +360,7 @@
   function navigate(tab,scroll){if(!TABS.some(t=>t[0]===tab))return; if(ui.tab!==tab){tree=null;skillHost=null;ui.panel=null;advisor.serial++;}ui.tab=tab;renderTabs();renderBody();smartMark();if(scroll&&stage){stage.scrollIntoView({block:'start'});}}
   function saveUXGoal(){try{localStorage.setItem('ra-wiki-planner-goal',liveState.goal);}catch(e){}}
   function page() {
+    restoreHybrid();
     try{var goal=localStorage.getItem('ra-wiki-planner-goal');if(Object.prototype.hasOwnProperty.call(goals,goal)){liveState.goal=goal;advisor.goal=goal;}}catch(e){}
     fileInput = h("input", { type: "file", accept: ".json,application/json", hidden: true, id: "bp-file" });
     fileInput.addEventListener("change", importFile);
@@ -398,10 +399,10 @@
     });
     var lvl = h("input", { id: "bp-level", class: "fx-search bp-num", type: "number", min: "1", max: "999", value: String(B.level), inputmode: "numeric" });
     lvl.addEventListener("change", function () { B.level = clamp(lvl.value, 1, 999); lvl.value = String(B.level); changed(); });
-    goalSelect=h('select',{id:'live-goal',class:'fx-select',onchange:function(e){liveState.goal=e.target.value;advisor.goal=e.target.value;saveUXGoal();renderLive();scheduleTips();if(tree)tree.update();renderDevSummary();if(ui.tab==='overview'||ui.tab==='advisor'||ui.tab==='compare')renderBody();}},Object.keys(goals).map(k=>h('option',{value:k,text:goals[k].name,selected:k===liveState.goal})));
+    goalSelect=h('select',{id:'live-goal',class:'fx-select',onchange:function(e){changeGoal(e.target.value);}},Object.keys(goals).map(k=>h('option',{value:k,text:k==='hybrid'?'Hybrid build':goals[k].name,selected:k===liveState.goal})));
     head.replaceChildren(el('span','ux-eyebrow','BUILD SETUP'),h('div',{class:'bp-head-row'},
       h('label',{class:'fx-field'},el('span','fx-field-label','Class'),cls),h('label',{class:'fx-field'},el('span','fx-field-label','Level'),lvl),uxButton('↑ Level up',()=>{if(B.level<999){B.level++;lvl.value=String(B.level);changed();}},'fx-chip smart-level-up'),
-      h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),goalSelect)),
+      h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),goalSelect)),hybridControls(),
       h('details',{class:'ux-disclosure'},h('summary',null,'Build files'),h('div',{class:'ux-file-actions'},uxButton('Import build',()=>{fileInput.value='';fileInput.click();}),uxButton('Export build',exportBuild),uxButton('New build',()=>{if(!confirm('Start a new suggested build? You can undo this change.'))return;B=example(B.cls,B.level);tree=null;skillHost=null;setNotice('Started a new suggested build.');changed();}))));
   }
 
@@ -447,7 +448,7 @@
     var dev=['development','spells','tree'].includes(ui.tab);
     if(dev)heading.append(h('div',{class:'ux-subnav'},...['development','spells','tree'].map(k=>h('button',{type:'button',id:'bp-sub-'+k,class:'fx-chip','aria-pressed':String(ui.tab===k),onclick:()=>navigate(k,false)},({development:'Side by side',spells:'Skills only',tree:'Passive tree only'})[k]))));
     if(dev)heading.append(h('div',{class:'ux-subnav ux-context-link'},uxButton('Test spell rotation →',()=>navigate('rotation',true))));
-    var fn = {overview:renderOverview,compare:renderCompare,advisor: renderAdvisor, gear: renderGear, development: renderDevelopment, rotation: function(target){if(window.RARotationStudio)window.RARotationStudio.render(target,B,R.ctx,D);else target.appendChild(el("p","fx-small","Rotation Studio script missing."));}, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab]||renderOverview;
+    var fn = {overview:renderOverview,compare:renderCompare,advisor: renderAdvisor, gear: renderGear, development: renderDevelopment, rotation: function(target){if(window.RARotationStudio)window.RARotationStudio.render(target,B,R.ctx,D,goals[liveState.goal]);else target.appendChild(el("p","fx-small","Rotation Studio script missing."));}, spells: renderSpells, tree: renderTree, runes: renderRunes, stats: renderStats }[ui.tab]||renderOverview;
     if ((ui.tab === "tree" || ui.tab === "development") && tree && body.contains(treeSide)) { tree.update(); renderTreeSide(); if(ui.tab==="development") renderLabSkills(); return; }
     body.replaceChildren(); fn(body);smartMark();
   }
@@ -483,19 +484,26 @@
     spell: {name:'Spell damage', desc:'Prioritise the damage of your class spells, not auto attacks.', w:{spell:0.8,dps:0.2}},
     double: {name:'Double Hit', desc:'Prioritise double hit chance and total DPS.', w:{double:0.6,dps:0.4}},
     tank: {name:'Survivability', desc:'Prioritise health + barrier and armor. Does not model healing, dodge or every defensive effect.', w:{pool:0.65,armor:0.35}},
-    mana: {name:'Mana sustain', desc:'Prioritise mana regeneration relative to consumption, while retaining damage.', w:{sustain:0.7,dps:0.3}}
+    mana: {name:'Mana sustain', desc:'Prioritise mana regeneration relative to consumption, while retaining damage.', w:{sustain:0.7,dps:0.3}},
+    barrier: {name:'Barrier recovery',desc:'Prioritise recorded flat and percent barrier regeneration, plus maximum barrier. Conditional recovery is not simulated.',w:{barrierFlat:0.35,barrierPct:0.35,barrier:0.3}}
   };
+  var hybridIds=['bleed','crit','barrier'];
+  function updateHybrid(){var v=window.RABuildGoalRotation.hybrid(goals,hybridIds);if(v)goals.hybrid=v;}
+  updateHybrid();
+  function restoreHybrid(){try{var v=JSON.parse(localStorage.getItem('ra-wiki-planner-hybrid-goals'));if(Array.isArray(v)){var valid=[...new Set(v)].filter(k=>k!=='hybrid'&&goals[k]).slice(0,3);if(valid.length>=2)hybridIds=valid;}}catch(e){}updateHybrid();}
+  function changeGoal(v){liveState.goal=v;advisor.goal=v;saveUXGoal();renderHead();renderLive();scheduleTips();if(tree)tree.update();renderDevSummary();if(['overview','advisor','compare','rotation','gear'].includes(ui.tab))renderBody();}
+  function hybridControls(){if(liveState.goal!=='hybrid')return null;var keys=Object.keys(goals).filter(k=>k!=='hybrid');return h('div',{class:'ra61-hybrid'},el('span','fx-field-label','Hybrid priorities'),...['Primary','Secondary','Optional third'].map((label,i)=>h('label',{class:'fx-field'},el('span','fx-field-label',label),h('select',{class:'fx-select',onchange:e=>{var next=hybridIds.slice();next[i]=e.target.value;next=next.filter(Boolean);if(new Set(next).size!==next.length||next.length<2){renderHead();return;}hybridIds=next;updateHybrid();try{localStorage.setItem('ra-wiki-planner-hybrid-goals',JSON.stringify(hybridIds));}catch(e){}changeGoal('hybrid');}},...(i===2?[h('option',{value:'',selected:!hybridIds[i]},'None')]:[]),...keys.filter(k=>k===hybridIds[i]||!hybridIds.includes(k)).map(k=>h('option',{value:k,selected:k===hybridIds[i]},goals[k].name))))),el('p','fx-small','Primary focus is strongest. Secondary and optional third guide trade-offs.'))}
   function advCopy(x){return JSON.parse(JSON.stringify(x));}
   function advMetrics(r){
     var c=r.ctx, bleed=0,dot=0, critHits=0,hitCount=0;
-    function hits(hs,rate,fraction){(hs||[]).forEach(function(h){if(!h.dot&&!h.cond&&h.dmg>0&&Number.isFinite(h.c)){var n=(h.eff==null?h.hits||0:h.eff)*(h.tgt||1)*rate;hitCount+=n;critHits+=n*h.c;}if(!h.dot&&!h.cond)return;var v=(h.dmg||0)*(h.bf==null?1:h.bf)*(h.eff==null?h.hits||0:h.eff)*(h.tgt||1)*rate*(fraction==null?1:fraction);dot+=v;if(h.el==='bleed')bleed+=v;});}
+    function hits(hs,rate,fraction){(hs||[]).forEach(function(h){if(!h.dot&&!h.cond&&h.dmg>0&&Number.isFinite(h.c)){var n=(h.eff==null?h.hits||0:h.eff)*(h.tgt||1)*rate;hitCount+=n;critHits+=n*h.c;}if(!h.dot&&!h.cond&&h.el!=='bleed')return;var v=(h.dmg||0)*(h.bf==null?1:h.bf)*(h.eff==null?h.hits||0:h.eff)*(h.tgt||1)*rate*(h.dot&&fraction!=null?fraction:1);if(h.dot||h.cond)dot+=v;if(h.el==='bleed')bleed+=v;});}
     (c.basicHitsOut||[]).length&&hits(c.basicHitsOut,c.rate||0,1);
     (c.plans||[]).forEach(function(p){if(p.on&&p.rank&&p.rate>0)hits(p.hitsOut,p.rate,p.dotFrac);});
     (c.extras||[]).forEach(function(x){hits(x.hitsOut,x.rate||0,1);});
-    return {dps:c.dps||0,spell:c.spellDps||0,crit:c.critChance||0,effectiveCrit:hitCount?100*critHits/hitCount:c.critChance||0,multi:c.critMulti||1,double:c.doubleChance||0,bleed:bleed,dot:dot,pool:(c.hp||0)+(c.barrier||0),armor:c.sc.armor||0,sustain:(c.manaRegen||0)-(c.manaNeed||0),mana:c.mana||0,hp:c.hp||0,barrier:c.barrier||0,basic:c.basicDps||0};
+    return {...window.RABuildGoalRotation.barrierMetrics(c),dps:c.dps||0,spell:c.spellDps||0,crit:c.critChance||0,effectiveCrit:hitCount?100*critHits/hitCount:c.critChance||0,multi:c.critMulti||1,double:c.doubleChance||0,bleed:bleed,dot:dot,pool:(c.hp||0)+(c.barrier||0),armor:c.sc.armor||0,sustain:(c.manaRegen||0)-(c.manaNeed||0),mana:c.mana||0,hp:c.hp||0,barrier:c.barrier||0,basic:c.basicDps||0};
   }
-  var advFloor={dps:25,spell:25,crit:10,effectiveCrit:10,multi:1,double:10,bleed:25,dot:25,pool:100,armor:50,sustain:10};
-  var advNames={dps:'Total DPS',spell:'Spell DPS',crit:'Crit chance',effectiveCrit:'Rotation crit chance*',multi:'Crit multiplier',double:'Double hit',bleed:'Bleed DPS*',dot:'DoT DPS*',pool:'Health + barrier',armor:'Armor',sustain:'Net mana/s'};
+  var advFloor={dps:25,spell:25,crit:10,effectiveCrit:10,multi:1,double:10,bleed:25,dot:25,pool:100,armor:50,sustain:10,barrier:50,barrierFlat:5,barrierPct:1};
+  var advNames={dps:'Total DPS',spell:'Spell DPS',crit:'Crit chance',effectiveCrit:'Rotation crit chance*',multi:'Crit multiplier',double:'Double hit',bleed:'Bleed DPS*',dot:'DoT DPS*',pool:'Health + barrier',armor:'Armor',sustain:'Net mana/s',barrier:'Maximum barrier',barrierFlat:'Flat barrier regeneration',barrierPct:'Percent barrier regeneration'};
   function advFormat(k,v){return fmtNum(v,k==='multi'?3:1)+(k==='crit'||k==='effectiveCrit'||k==='double'?'%':k==='multi'?'×':'');}
   function advScore(m,base,goal){return Object.keys(goal.w).reduce(function(s,k){return s+goal.w[k]*(m[k]-base[k])/Math.max(advFloor[k],Math.abs(base[k]));},0)*100;}
   // Reuse the full planner calculation, but never save a trial or leave it active.
@@ -545,7 +553,7 @@
     function selector(id,options,current,fn){return h('select',{id:id,class:'fx-select',onchange:function(e){fn(e.target.value);renderBody();}},options.map(function(o){return h('option',{value:o[0],text:o[1],selected:o[0]===current});}));}
     var scan=h('button',{class:'fx-chip adv-primary',id:'adv-scan',type:'button',onclick:analyze},'Find upgrades');
     var stats=Array.from(new Set(Object.keys(goal.w).concat(['dps','crit','multi','sustain'])));
-    target.appendChild(h('section',{class:'adv-hero'},el('span','adv-eyebrow','BUILD INTELLIGENCE · '+className(B.cls)+' · LEVEL '+B.level),el('h2','adv-title','Build Advisor'),el('p','fx-muted',goal.desc),h('div',{class:'adv-controls'},h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),selector('adv-goal',Object.keys(goals).map(k=>[k,goals[k].name]),advisor.goal,v=>{advisor.goal=v;liveState.goal=v;saveUXGoal();if(goalSelect)goalSelect.value=v;renderLive();scheduleTips();})),h('label',{class:'fx-field'},el('span','fx-field-label','What to improve'),selector('adv-scope',[['spells','Class spells & talents'],['gear','Equipment'],['tree','Keystones']],advisor.scope,v=>advisor.scope=v)),advisor.scope==='gear'?h('label',{class:'fx-field'},el('span','fx-field-label','Compare quality'),selector('adv-quality',[['same','Same as equipped (empty: Common)']].concat(QUALITY.map((q,i)=>[String(i),q])),advisor.quality,v=>advisor.quality=v)):null,scan,advisor.undo&&advisor.after===JSON.stringify(B)?h('button',{class:'fx-chip',type:'button',onclick:function(){B=advCopy(advisor.undo);advisor.undo=null;renderHead();changed();}},'Undo last applied change'):null),h('div',{class:'adv-metrics'},stats.map(k=>h('div',null,el('span','fx-field-label',advNames[k]),el('strong',null,advFormat(k,metric[k]))))),status,progress));
+    target.appendChild(h('section',{class:'adv-hero'},el('span','adv-eyebrow','BUILD INTELLIGENCE · '+className(B.cls)+' · LEVEL '+B.level),el('h2','adv-title','Build Advisor'),el('p','fx-muted',goal.desc),h('div',{class:'adv-controls'},h('label',{class:'fx-field'},el('span','fx-field-label','Build goal'),selector('adv-goal',Object.keys(goals).map(k=>[k,goals[k].name]),advisor.goal,v=>changeGoal(v))),h('label',{class:'fx-field'},el('span','fx-field-label','What to improve'),selector('adv-scope',[['spells','Class spells & talents'],['gear','Equipment'],['tree','Keystones']],advisor.scope,v=>advisor.scope=v)),advisor.scope==='gear'?h('label',{class:'fx-field'},el('span','fx-field-label','Compare quality'),selector('adv-quality',[['same','Same as equipped (empty: Common)']].concat(QUALITY.map((q,i)=>[String(i),q])),advisor.quality,v=>advisor.quality=v)):null,scan,advisor.undo&&advisor.after===JSON.stringify(B)?h('button',{class:'fx-chip',type:'button',onclick:function(){B=advCopy(advisor.undo);advisor.undo=null;renderHead();changed();}},'Undo last applied change'):null),h('div',{class:'adv-metrics'},stats.map(k=>h('div',null,el('span','fx-field-label',advNames[k]),el('strong',null,advFormat(k,metric[k]))))),status,progress));
     var mine=S.spells.filter(sp=>sp.voc===B.cls&&!sp.via);var learned=mine.filter(sp=>(B.spells[sp.id]||{}).rank>0);
     target.appendChild(h('div',{class:'adv-summary'},el('span',null,'Class skills: '+learned.length+' / '+mine.length+' learned'),el('span',null,'Spell points: '+initial.used+' / '+initial.budget),el('span',null,'Keystones: '+initial.tree+' / '+treeBudget()),h('button',{class:'fx-link',type:'button',onclick:function(){navigate('spells',true);}},'Review class spells →')));
     if(metric.sustain<0)target.appendChild(el('p','adv-warning','Mana warning: the current rotation consumes more mana than it regenerates. DPS assumes the engine’s rotation model.'));
@@ -611,7 +619,7 @@
   }
   /* Adaptive Intelligence 6.0 — transient advice, never writes the build during a scan. */
   var smart={serial:0,timer:null,key:'',rows:[],unlocks:[],last:null,progress:'',reviewed:new Set(),checked:0,total:0,failed:0,done:false,levelEvent:null};
-  function smartKey(){return liveState.goal+'|'+JSON.stringify(B);}
+  function smartKey(){return liveState.goal+'|'+JSON.stringify(goals[liveState.goal].w)+'|'+JSON.stringify(B);}
   function smartSlot(k){return SLOT_LABEL[k]+(k==='ring1'?' I':k==='ring2'?' II':'');}
   function smartValidRows(){return smart.key===smartKey()?smart.rows:[];}
   function smartTop(kind,slot){return smartValidRows().filter(x=>x.kind===kind&&(!slot||x.slot===slot)).sort((a,b)=>b.score-a.score);}
