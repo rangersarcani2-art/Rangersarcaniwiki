@@ -1,0 +1,7 @@
+.ra-hunting-tips { margin: 1.15rem 0; color: inherit; }
+.ra-ht-heading { margin: 0 0 .75rem; font-size: 1.15rem; }
+.ra-ht-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 210px),1fr)); gap: .75rem; }
+.ra-ht-card { border: 1px solid var(--border, #b9975455); border-radius: .65rem; padding: .85rem 1rem; background: var(--card-bg, transparent); }
+.ra-ht-label { display:block; font-size:.72rem; font-weight:600; letter-spacing:.045em; text-transform:uppercase; opacity:.75; }
+.ra-ht-main { display:block; font-size:1rem; margin-top:.3rem; }
+.ra-ht-description { font-size:.88rem; line-height:1.55; margin:.4rem 0 0; }
